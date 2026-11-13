@@ -28,6 +28,7 @@
     const neu = el('button', 'profilkarte neu', '<span class="plus">+</span><span class="pname">Neues Kind</span><span class="pinfo">Zauberer erschaffen</span>');
     neu.onclick = () => erstellen(null);
     liste.appendChild(neu);
+    $('#p-import').onclick = () => G.sicherungImportieren();
   }
 
   /* ===== Avatar erstellen / bearbeiten ===== */

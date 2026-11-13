@@ -39,3 +39,7 @@
 .klassenwahl .pflicht { display: none; font-weight: 800; color: var(--rot-d); }
 .klassenwahl.fehlt .pflicht { display: block; }
 .klassenwahl.fehlt > span { color: var(--rot-d); }
+
+/* Unauffälliger Link unter der Profilliste */
+.textlink { display: block; margin: 22px auto 0; background: none; color: rgba(255,255,255,.8); font-weight: 800; text-decoration: underline; text-underline-offset: 3px; padding: 8px 12px; }
+.textlink:hover { color: #fff; }

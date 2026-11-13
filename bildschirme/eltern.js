@@ -75,6 +75,11 @@
     });
     const akt = ZZ.aktivesEvent();
     $('#el-event-info').textContent = akt ? 'Gerade aktiv: ' + akt.titel : 'Gerade ist kein Event aktiv.';
+    // Spielstand sichern
+    sicherungsStatus();
+    G.speicherDauerhaftAnfragen().then(sicherungsStatus);   // Eltern sind da: Browser um dauerhaften Speicher bitten
+    $('#el-export').onclick = async () => { const w = await G.sicherungExportieren(); if (w) { G.sprechToast(w === 'teilen' ? 'Im Menü „In Dateien sichern“ wählen.' : 'Spielstand wurde heruntergeladen.'); sicherungsStatus(); } };
+    $('#el-import').onclick = () => G.sicherungImportieren();
     $('#el-ton').textContent = Z.ton ? 'Ton: an' : 'Ton: aus';
     $('#el-ton').onclick = () => { Z.ton = !Z.ton; Z.D.ton = Z.ton; speichern(); eltern(); };
     $('#el-reset').onclick = () => {
@@ -89,6 +94,19 @@
     };
   }
 
+
+  /* Zeigt, wann zuletzt gesichert wurde und ob der Browser die Daten dauerhaft aufbewahrt */
+  async function sicherungsStatus() {
+    const box = $('#el-sicherung-status');
+    if (!box) return;
+    const zuletzt = Z.D.letzteSicherung;
+    const tage = zuletzt ? Math.floor((Date.now() - new Date(zuletzt)) / 864e5) : null;
+    const dauerhaft = await G.speicherIstDauerhaft();
+    box.innerHTML =
+      '<div class="' + (tage === null || tage > 30 ? 'warn' : 'ok') + '">' + (zuletzt ? 'Zuletzt gesichert: ' + esc(G.sicherungsDatum(zuletzt)) + (tage > 30 ? ' – Zeit für eine neue Sicherung!' : '') : 'Noch nie gesichert.') + '</div>' +
+      (dauerhaft === null ? '' : '<div class="' + (dauerhaft ? 'ok' : 'hinweis-klein') + '">' + (dauerhaft ? 'Der Browser bewahrt die Daten dauerhaft auf.' : 'Der Browser darf die Daten bei Platzmangel löschen – regelmäßig sichern.') + '</div>');
+    $('#el-speicherfehler').hidden = !ZZ.speicherFehler;
+  }
 
   Object.assign(G, { eltern, elternTor });
 })();

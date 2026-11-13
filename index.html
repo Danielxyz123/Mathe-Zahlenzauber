@@ -25,6 +25,7 @@
   <section class="screen" id="s-profile" hidden>
     <div class="logo"><h1>Zahlenzauber</h1><p>Wer spielt heute?</p></div>
     <div class="profilliste" id="profilliste"></div>
+    <button class="textlink" id="p-import">Spielstand aus Datei laden</button>
   </section>
 
   <!-- Erstellen -->
@@ -104,6 +105,16 @@
         <button class="knopf rot" id="el-loeschen">Profil löschen</button>
       </div>
     </div>
+    <div class="blatt">
+      <h3>Spielstand sichern</h3>
+      <p class="anleitung">Der Spielstand liegt nur in diesem Browser auf diesem Gerät. Sichere ihn ab und zu als Datei – damit kannst du ihn wiederherstellen oder auf ein anderes Gerät mitnehmen. Gesichert werden <b>alle</b> Profile.</p>
+      <div class="sicherung-status" id="el-sicherung-status"></div>
+      <div class="fehlerbox" id="el-speicherfehler" hidden>Der Spielstand konnte zuletzt <b>nicht gespeichert</b> werden (Speicher voll oder gesperrt, z. B. im privaten Fenster). Bitte jetzt sichern und ein normales Browserfenster verwenden.</div>
+      <div class="reihe" style="justify-content:flex-start;margin-top:12px">
+        <button class="knopf gruen" id="el-export">Spielstand sichern</button>
+        <button class="knopf hell" id="el-import">Spielstand laden</button>
+      </div>
+    </div>
     <div class="blatt anleitung">
       <h3>So funktioniert die Auswahl</h3>
       <p>Module, deren Klassen zur eingestellten Klasse passen, sind automatisch aktiv. Mit dem Häkchen schaltest du einzelne Module zusätzlich an oder aus. Jedes Modul hat eigene Schwierigkeitsstufen: Nach 4 richtigen Antworten in Folge geht es eine Stufe hoch, nach 2 Fehlern in Folge eine zurück. Module mit vielen Fehlern kommen häufiger dran.</p>
@@ -163,6 +174,7 @@
 <!-- Spiel: gemeinsamer Zustand, Oberfläche, Bildschirme, Start -->
 <script src="kern/spielstand.js"></script>
 <script src="kern/oberflaeche.js"></script>
+<script src="kern/sicherung.js"></script>
 <script src="bildschirme/profil.js"></script>
 <script src="bildschirme/karte.js"></script>
 <script src="bildschirme/kampf.js"></script>

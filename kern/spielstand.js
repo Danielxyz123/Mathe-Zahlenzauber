@@ -48,7 +48,13 @@
     alleAbzeichen().forEach(b => { if (Z.P.abzeichen.indexOf(b.id) < 0 && b.ok(Z.P.statistik, Z.P)) { Z.P.abzeichen.push(b.id); Z.P.muenzen += b.m; neu.push(b); } });
     return neu;
   }
-  function speichern() { ZZ.speichern(); }
+  /* Schlägt das Speichern fehl, einmal pro Sitzung einen Hinweis zeigen (Details im Elternbereich) */
+  let gewarnt = false;
+  function speichern() {
+    const ok = ZZ.speichern();
+    if (!ok && !gewarnt && G.sprechToast) { gewarnt = true; G.sprechToast('Achtung: Der Spielstand konnte nicht gespeichert werden.'); }
+    return ok;
+  }
   function level(xp) { let l = 1, n = 40; while (xp >= n) { xp -= n; l++; n = 40 + l * 15; } return { l, rest: xp, noetig: n }; }
   function gebiet(id) { Z.P.gebiete[id] = Z.P.gebiete[id] || { siege: 0, boss: false }; return Z.P.gebiete[id]; }
   function freigeschaltet(i) { return i === 0 || gebiet(GEBIETE[i - 1].id).boss; }

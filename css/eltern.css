@@ -22,3 +22,11 @@
 .fehlerbox { margin-top: 14px; background: #ffe9ee; border-radius: 14px; padding: 12px 14px; font-size: .9rem; color: var(--rot-s); }
 .anleitung { font-size: .92rem; color: var(--tinte-weich); line-height: 1.55; }
 .anleitung h3 { color: var(--tinte); }
+
+/* Spielstand sichern */
+.sicherung-status { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-weight: 700; font-size: .92rem; }
+.sicherung-status > div { padding: 8px 12px; border-radius: 12px; }
+.sicherung-status .ok { background: #e3f8ec; color: var(--gruen-s); }
+.sicherung-status .warn { background: #fff3d1; color: #8a5a00; }
+.sicherung-status .hinweis-klein { background: var(--panel-2); color: var(--tinte-weich); }
+.overlay-karte .warnung { background: #fff3d1; color: #8a5a00; border-radius: 12px; padding: 10px 12px; font-weight: 700; }

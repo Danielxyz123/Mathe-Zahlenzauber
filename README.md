@@ -71,7 +71,8 @@ das Skript neu ausführen. `dist/` ist von Git ausgenommen.
 
 Hinweise:
 - Der Spielstand hängt an Ort und Namen der Datei. Wird sie verschoben, umbenannt
-  oder durch eine neue Version ersetzt, beginnt das Spiel von vorn.
+  oder durch eine neue Version ersetzt, beginnt das Spiel von vorn. Vorher im
+  Elternbereich sichern und in der neuen Datei wieder laden.
 - Am Computer (Chrome, Edge, Firefox) und auf Android (Datei in Chrome öffnen)
   klappt das gut. Die Vorschau in Mail-, WhatsApp- oder Dateien-Apps führt das Spiel
   meist nicht aus, auf dem iPhone ist ein Link auf eine Web-Adresse besser.
@@ -93,6 +94,7 @@ kern/
   ereignisse.js     Allgemeine Logik für Jahreszeiten-Events
   spielstand.js     Gemeinsamer Zustand, Profile, Stufen, Ränge, Abzeichen-Prüfung
   oberflaeche.js    Fenster, Hinweise, Ton, Vorlesen, Kopfzeile
+  sicherung.js      Spielstand als Datei sichern und laden, Speicher-Status
   start.js          Navigation, Schnittstelle ZZ.ui für Erweiterungen, Spielbeginn
 grafik/
   bild.js           Bilder für Aufgaben (Uhr, Geld, Zwanzigerfeld, Lineal …)
@@ -169,8 +171,28 @@ oder Uhrzeiten werden als Auswahl (`typ: 'auswahl'`) gestellt.
 `kampfStart`, `arena`, `richtig`, `sieg` und `karte` (Details in `kern/engine.js`).
 Hilfsfunktionen des Spiels stehen unter `ZZ.ui` bereit (overlay, toast, speichern, karte …).
 
-## Speicher
+## Speicher und Sicherung
 
-Spielstände liegen im `localStorage` des Geräts (Schlüssel `zahlenzauber.v1`).
-Es werden keine Daten an einen Server geschickt. Ältere Spielstände werden beim
-Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
+Spielstände liegen im `localStorage` des Browsers (Schlüssel `zahlenzauber.v1`), alle
+Profile zusammen unter diesem einen Schlüssel. Es werden keine Daten an einen Server
+geschickt. Gespeichert wird laufend, z. B. nach jeder Antwort. Ältere Spielstände werden
+beim Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
+
+**Sichern und Laden** (`kern/sicherung.js`):
+- *Elternbereich → Spielstand sichern* lädt alle Profile als Datei
+  `zahlenzauber-spielstand-JJJJ-MM-TT.json` herunter. Auf iPhone/iPad öffnet sich
+  stattdessen das Teilen-Menü („In Dateien sichern“).
+- *Spielstand laden* gibt es im Elternbereich und auf dem Startbildschirm
+  („Spielstand aus Datei laden“), damit man auf einem neuen Gerät ohne Profil laden kann.
+  Vor dem Laden zeigt das Spiel, welche Profile in der Datei sind, und fragt nach.
+  Der Spielstand des Geräts wird dabei vollständig ersetzt.
+- Die Datei wird vor dem Laden geprüft: falsches Format, Dateien anderer Spiele,
+  neuere Versionen, doppelte oder namenlose Profile werden mit einer Meldung abgelehnt.
+  Fehlende Felder bekommen Standardwerte, damit das Spiel sicher startet.
+- Dateiaufbau: `{ "app": "zahlenzauber", "format": 1, "exportiert": "…", "daten": { … } }`.
+  Ändert sich der Aufbau, `FORMAT` in `kern/sicherung.js` erhöhen und die Umstellung
+  in `migriere` ergänzen.
+- Der Elternbereich zeigt, wann zuletzt gesichert wurde (Erinnerung nach 30 Tagen), und
+  bittet den Browser, die Daten dauerhaft aufzubewahren (`navigator.storage.persist()`).
+- Schlägt das Speichern fehl (Speicher voll, privates Fenster), erscheint ein Hinweis im
+  Spiel und eine Warnung im Elternbereich.

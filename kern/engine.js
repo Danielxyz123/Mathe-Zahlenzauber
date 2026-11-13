@@ -78,8 +78,12 @@ window.ZZ = (function () {
     if (!daten.profile) daten.profile = [];
     return daten;
   }
+  /* Gibt true zurück, wenn gespeichert wurde. Bei false (Speicher voll, gesperrt, privates Fenster)
+     merkt sich die Engine den Fehler, damit Spiel und Elternbereich darauf hinweisen können. */
+  let speicherFehler = false;
   function speichern() {
-    try { localStorage.setItem(KEY, JSON.stringify(daten)); } catch (e) { /* ignorieren */ }
+    try { localStorage.setItem(KEY, JSON.stringify(daten)); speicherFehler = false; return true; }
+    catch (e) { speicherFehler = true; console.warn('[Zahlenzauber] Speichern fehlgeschlagen', e); return false; }
   }
 
   /* ---------- Welche Module passen zu einem Profil? ---------- */
@@ -199,7 +203,7 @@ window.ZZ = (function () {
   }
   function abzeichen(def) { if (def && def.id && typeof def.ok === 'function') extraAbzeichen.push(def); }
 
-  return { BEREICHE, TYPEN, modul, module, fehler, h, laden, speichern, get daten() { return daten; },
+  return { BEREICHE, TYPEN, modul, module, fehler, h, laden, speichern, KEY, get daten() { return daten; }, get speicherFehler() { return speicherFehler; },
            modulAktiv, aktiveModule, stand, neueAufgabe, pruefe, bewerte,
            bei, ausloesen, event, events, item, items, abzeichen, extraAbzeichen };
 })();
