@@ -34,7 +34,8 @@
   function erstellen(profil) {
     zeige('s-erstellen');
     const a = Object.assign({ haut: HAUT[1], haar: HAAR[1], frisur: 'kurz', robe: '#4d8bff', hut: 'zauberhut', zauber: '#ffd23f' }, profil ? profil.avatar : {});
-    let klasse = profil ? profil.klasse : 1;
+    // Neues Profil: keine Klasse vorauswählen, das Kind (oder die Eltern) muss bewusst wählen
+    let klasse = profil ? profil.klasse : null;
     $('#e-titel').textContent = profil ? 'Zauberer bearbeiten' : 'Erschaffe deinen Zauberer';
     $('#e-name').value = profil ? profil.name : '';
     const vorschau = () => { $('#e-vorschau').innerHTML = ZZ.kunst.avatar(Object.assign({}, STANDARD, a, { rang: profil ? rang(profil) : 0 }), 'avatar gross'); };
@@ -56,13 +57,16 @@
     const kl = $('#e-klasse'); kl.innerHTML = '';
     [1, 2, 3, 4].forEach(k => {
       const b = el('button', 'wahl breit' + (k === klasse ? ' an' : ''), 'Klasse ' + k);
-      b.onclick = () => { klasse = k; kl.querySelectorAll('.wahl').forEach((x, i) => x.classList.toggle('an', i + 1 === k)); };
+      b.onclick = () => { klasse = k; kl.querySelectorAll('.wahl').forEach((x, i) => x.classList.toggle('an', i + 1 === k)); kl.parentNode.classList.remove('fehlt'); };
       kl.appendChild(b);
     });
+    kl.parentNode.classList.remove('fehlt');
     vorschau();
+    const wackel = e => { e.classList.add('wackeln'); setTimeout(() => e.classList.remove('wackeln'), 500); };
     $('#e-fertig').onclick = () => {
       const name = $('#e-name').value.trim();
-      if (!name) { $('#e-name').focus(); $('#e-name').classList.add('wackeln'); setTimeout(() => $('#e-name').classList.remove('wackeln'), 500); return; }
+      if (!name) { $('#e-name').focus(); wackel($('#e-name')); return; }
+      if (!klasse) { kl.parentNode.classList.add('fehlt'); wackel(kl); kl.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       if (profil) { profil.name = name; profil.avatar = a; profil.klasse = klasse; Z.P = profil; }
       else { Z.P = neuesProfil(name, klasse, a); Z.D.profile.push(Z.P); }
       Z.D.aktiv = Z.P.id; speichern(); karte();

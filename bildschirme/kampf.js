@@ -68,7 +68,10 @@
     Z.kampf.aufgabe = a; Z.kampf.letzte = a.modul.id; Z.kampf.eingabe = ''; Z.kampf.sperre = false;
     let html = '<div class="aufgabe-kopf"><span class="modulname">' + esc(a.modul.titel) + '</span><button class="vorlesen" id="vorlesen" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>';
     if (a.hinweis) html += '<div class="hinweis">' + a.hinweis + '</div>';
-    html += '<div class="frage">' + a.frage + '</div>';
+    // Lange Textfragen in normaler Schrift, Rechnungen weiter groß
+    const reinerText = String(a.frage).replace(/<[^>]+>/g, '');
+    const langerText = !/class="(sachtext|fragetext|musterreihe)"/.test(a.frage) && /[a-zäöüß]{3,}/i.test(reinerText) && reinerText.length > 32;
+    html += '<div class="frage">' + (langerText ? '<span class="fragetext">' + a.frage + '</span>' : a.frage) + '</div>';
     if (a.bild) html += '<div class="bild">' + a.bild + '</div>';
     if (a.typ === 'auswahl') {
       html += '<div class="optionen">' + a.optionen.map((o, i) => {
@@ -93,7 +96,7 @@
     if (!Z.kampf || Z.kampf.sperre || !Z.kampf.aufgabe || Z.kampf.aufgabe.typ === 'auswahl') return;
     if (z === 'del') Z.kampf.eingabe = Z.kampf.eingabe.slice(0, -1);
     else if (z === 'ok') { if (Z.kampf.eingabe) antworten(Z.kampf.eingabe); return; }
-    else if (Z.kampf.eingabe.length < 5) Z.kampf.eingabe += z;
+    else if (Z.kampf.eingabe.length < 7) Z.kampf.eingabe += z;   // 7 Ziffern: Zahlenraum bis 1 Million (Klasse 4)
     eingabeZeigen();
   }
   document.addEventListener('keydown', e => {

@@ -34,3 +34,8 @@
 .titelzeile { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; color: #fff; }
 .titelzeile h2 { font-size: 1.7rem; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
 .zurueck { background: rgba(255,255,255,.14); color: #fff; font-weight: 800; padding: 8px 14px; border-radius: 12px; backdrop-filter: blur(6px); }
+
+/* Klassenwahl beim Anlegen ist Pflicht */
+.klassenwahl .pflicht { display: none; font-weight: 800; color: var(--rot-d); }
+.klassenwahl.fehlt .pflicht { display: block; }
+.klassenwahl.fehlt > span { color: var(--rot-d); }

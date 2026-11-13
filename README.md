@@ -9,10 +9,11 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
 
 ## Funktionen
 
-- **20 Aufgabenmodule** nach den KMK-Bildungsstandards Primarstufe: Zahlen & Rechnen,
-  Raum & Form, Muster & Strukturen, Größen & Messen, Daten & Zufall, Sachaufgaben
-  (z. B. Plus/Minus bis 10, 20, 100 und 1000, Einmaleins, Uhr, Geld, Längen,
-  Formen, Zahlenfolgen, Strichlisten, Diagramme, Textaufgaben mit Vorlesen)
+- **59 Aufgabenmodule für Klasse 1–4** nach den KMK-Bildungsstandards Primarstufe,
+  mit den Themen, die in den gängigen Grundschul-Mathebüchern vorkommen
+  (Übersicht unten). Beim Anlegen eines Profils wird die Klasse gewählt; passende
+  Module sind dann automatisch aktiv. Viele Module passen den Zahlenraum der Klasse an
+  (Klasse 1 bis 20, Klasse 2 bis 100, Klasse 3 bis 1000, Klasse 4 bis 1 000 000).
 - **Adaptive Schwierigkeit:** Nach 4 richtigen Antworten in Folge geht es eine Stufe
   hoch, nach 2 Fehlern in Folge eine zurück. Schwache Module kommen häufiger dran.
 - **4 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg),
@@ -28,6 +29,20 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
 - **Elternbereich** (geschützt durch eine Malaufgabe): Klasse einstellen, Module an-
   und abschalten, Trefferquote je Modul sehen, Ton, Lernstand zurücksetzen, Profil löschen
 - **Mehrere Profile** auf einem Gerät
+
+## Aufgabenmodule
+
+In Klammern: Klassen, für die das Modul automatisch aktiv ist. Im Elternbereich lässt
+sich jedes Modul zusätzlich an- oder abschalten.
+
+| Bereich | Module |
+|---|---|
+| Zahlen & Rechnen | Plus bis 10 (1) · Minus bis 10 (1) · Mengen auf einen Blick (1) · Zahlen zerlegen (1) · Plus und Minus bis 20 (1, 2) · Größer, kleiner, gleich (1, 2) · Nachbarzahlen (1, 2) · Zehner und Einer (1, 2) · Verdoppeln und Halbieren (1, 2) · Tausch- und Umkehraufgaben (1, 2) · Gerade und ungerade Zahlen (2) · Plus und Minus bis 100 (2, 3) · Das Einmaleins (2, 3) · Geteilt durch (2, 3) · Zahlenstrahl (1–4) · Zahlenmauern (1–4) · Rechnen bis 1000 (3, 4) · Stellenwerttafel (3, 4) · Runden (3, 4) · Große Zahlen vergleichen (3, 4) · Mal und geteilt mit großen Zahlen (3, 4) · Teilen mit Rest (3, 4) · Schriftlich addieren (3, 4) · Schriftlich subtrahieren (3, 4) · Überschlagen (3, 4) · Punkt vor Strich und Klammern (3, 4) · Teiler und Vielfache (3, 4) · Schriftlich multiplizieren (4) · Schriftlich dividieren (4) |
+| Raum & Form | Formen erkennen (1, 2) · Links, rechts, oben, unten (1) · Geometrische Körper (1–4) · Achsensymmetrie (2–4) · Würfelgebäude (2–4) · Fläche und Umfang (3, 4) · Würfelnetze (3, 4) · Planquadrate und Wege (3, 4) |
+| Muster & Strukturen | Formenmuster fortsetzen (1) · Zahlenfolgen (1–3) · Zahlenrätsel (2–4) · Zahlenfolgen für Profis (3, 4) · Tabellen fortsetzen (3, 4) |
+| Größen & Messen | Geld zählen (1, 2) · Uhrzeit lesen (1, 2) · Kalender (1–3) · Längen messen (2, 3) · Zeitspannen und Zeit umrechnen (2–4) · Rechnen mit Geld (2–4) · Größen schätzen (2–4) · Gewichte: g, kg und t (3, 4) · Hohlmaße: Liter und Milliliter (3, 4) · Längen: mm, cm, m und km (3, 4) |
+| Daten & Zufall | Strichlisten lesen (1, 2) · Diagramme lesen (2, 3) · Wahrscheinlichkeit (2–4) · Wie viele Möglichkeiten? (2–4) · Tabellen und Diagramme (2–4) |
+| Sachaufgaben | Sachaufgaben (1–3) · Sachaufgaben für Profis (3, 4) |
 
 ## Starten
 
@@ -52,7 +67,8 @@ werden: Alles in den `www/`-Ordner des Capacitor-Projekts kopieren.
 
 ```
 index.html          Grundgerüst: Bildschirme, Navigation, Reihenfolge der Dateien
-css/                Design, eine Datei je Bereich (basis.css = Farben, Schriften, Knöpfe)
+css/                Design, eine Datei je Bereich (basis.css = Farben, Schriften, Knöpfe,
+                    aufgaben.css = Tabellen und Textfragen in Aufgaben)
 kern/
   engine.js         Aufgabenmodule, Lernstand, Schwierigkeit, Speicher, Andockpunkte
   balance.js        Alle Tempo-Werte: Lebenspunkte, Münzen, Erfahrung, Tierwachstum, Chancen
@@ -62,6 +78,8 @@ kern/
   start.js          Navigation, Schnittstelle ZZ.ui für Erweiterungen, Spielbeginn
 grafik/
   bild.js           Bilder für Aufgaben (Uhr, Geld, Zwanzigerfeld, Lineal …)
+  bild-erweitert.js Weitere Bilder (Zahlenstrahl, Zahlenmauer, Stellentafel, Körper,
+                    Würfelgebäude, Kästchengitter, Dose, Messbecher, Tabellen …)
   kunst.js          Avatar, Monster, Landschaften, Münzen, Medaillen
 daten/              Reine Spieldaten ohne Logik
   gebiete.js        Gebiete der Karte und ihre Monster
@@ -73,7 +91,11 @@ bildschirme/        Ein Bildschirm pro Datei
 tiere/
   _basis.js         Gemeinsames: Stufen, Ei, Mutterleib, Zeichenbausteine
   dino.js …         Eine Tierart pro Datei
-modules/            Aufgabenmodule (eine Datei je Lehrplan-Bereich) + _vorlage.js
+modules/            Aufgabenmodule + _vorlage.js
+  zahlen.js, zahlen-start.js, zahlenraum.js, rechnen-gross.js   Zahlen & Rechnen
+  formen-muster.js, geometrie.js                                Raum & Form, Muster
+  groessen.js, groessen-mehr.js                                 Größen & Messen
+  daten-sach.js, muster-daten.js, sachaufgaben-gross.js         Daten, Muster, Sachaufgaben
 events/             Jahreszeiten-Events (herbst.js, winter.js)
 extras/             Zusatzfunktionen (ueberraschungen.js)
 ```
@@ -116,7 +138,10 @@ ZZ.modul({
 ```
 
 Fehlerhafte Module werden abgelehnt und im Elternbereich angezeigt (`ZZ.fehler`).
-Alle Felder sind in `modules/_vorlage.js` beschrieben.
+Alle Felder sind in `modules/_vorlage.js` beschrieben. Module für mehrere Klassen
+können über `ctx.klasse` den Zahlenraum anpassen (Beispiel: `modules/zahlenraum.js`).
+Antworten im Zahlenfeld sind ganze Zahlen mit höchstens 7 Ziffern; Text, Kommazahlen
+oder Uhrzeiten werden als Auswahl (`typ: 'auswahl'`) gestellt.
 
 ### Andockpunkte für Erweiterungen
 

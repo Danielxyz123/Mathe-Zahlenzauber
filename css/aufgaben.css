@@ -1,0 +1,19 @@
+/* =====================================================================
+   ZAHLENZAUBER – Zusätzliche Darstellungen für Aufgaben (Klasse 1–4)
+   ===================================================================== */
+/* Längere Fragen in normaler Schriftgröße statt Riesenschrift */
+.fragetext { display: block; font-family: var(--f-text); font-weight: 800; font-size: clamp(1.15rem, 4.8vw, 1.5rem); line-height: 1.4; max-width: 30em; margin: 0 auto; }
+
+/* Tabellen in Aufgaben (Fahrplan, Wertetabellen) */
+.zz-tabelle { border-collapse: collapse; margin: 0 auto; font-family: var(--f-display); font-size: clamp(1rem, 4vw, 1.25rem); background: #fff; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 2px var(--linie); }
+.zz-tabelle th, .zz-tabelle td { padding: 8px 14px; border: 2px solid var(--linie); text-align: center; font-variant-numeric: tabular-nums; }
+.zz-tabelle th { background: #e3dcff; color: var(--tinte); font-weight: 600; }
+.zz-tabelle td { color: var(--tinte); }
+
+/* Bilder als Antwortknöpfe (Symmetrie, Würfelnetze) */
+.option .aufgabenbild { max-width: 100%; }
+
+@media (max-width: 480px) {
+  .zz-tabelle { font-size: 1rem; }
+  .zz-tabelle th, .zz-tabelle td { padding: 6px 8px; }
+}

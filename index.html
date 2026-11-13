@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/tiere.css">
 <link rel="stylesheet" href="css/events.css">
 <link rel="stylesheet" href="css/eltern.css">
+<link rel="stylesheet" href="css/aufgaben.css">
 </head>
 <body>
 
@@ -33,7 +34,7 @@
       <div class="vorschau" id="e-vorschau"></div>
       <div>
         <label class="feldgruppe"><span>Name</span><input class="feld" id="e-name" maxlength="16" autocomplete="off"></label>
-        <div class="feldgruppe"><span>Klasse</span><div class="wahlen" id="e-klasse"></div></div>
+        <div class="feldgruppe klassenwahl"><span>In welche Klasse gehst du?</span><div class="wahlen" id="e-klasse"></div><small class="pflicht">Bitte wähle deine Klasse aus.</small></div>
         <div class="feldgruppe"><span>Hautfarbe</span><div class="wahlen" id="e-haut"></div></div>
         <div class="feldgruppe"><span>Haarfarbe</span><div class="wahlen" id="e-haar"></div></div>
         <div class="feldgruppe"><span>Frisur</span><div class="wahlen" id="e-frisur"></div></div>
@@ -123,6 +124,7 @@
 <script src="kern/balance.js"></script>
 <!-- Grafik -->
 <script src="grafik/bild.js"></script>
+<script src="grafik/bild-erweitert.js"></script>
 <script src="grafik/kunst.js"></script>
 <!-- Tiere: neue Tierart als Datei in tiere/ anlegen und hier eintragen -->
 <script src="tiere/_basis.js"></script>
@@ -146,6 +148,13 @@
 <script src="modules/groessen.js"></script>
 <script src="modules/formen-muster.js"></script>
 <script src="modules/daten-sach.js"></script>
+<script src="modules/zahlen-start.js"></script>
+<script src="modules/zahlenraum.js"></script>
+<script src="modules/rechnen-gross.js"></script>
+<script src="modules/groessen-mehr.js"></script>
+<script src="modules/geometrie.js"></script>
+<script src="modules/muster-daten.js"></script>
+<script src="modules/sachaufgaben-gross.js"></script>
 <!-- Jahreszeiten-Events: neue Datei in events/ anlegen und hier eintragen -->
 <script src="events/herbst.js"></script>
 <script src="events/winter.js"></script>
