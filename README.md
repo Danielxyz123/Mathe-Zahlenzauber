@@ -58,6 +58,24 @@ Dann im Browser <http://localhost:8000> öffnen.
 (Fredoka, Nunito) kommen von Google Fonts; ohne Internet nimmt der Browser
 Ersatzschriften, das Spiel funktioniert trotzdem.
 
+### Als einzelne Datei verschicken
+
+```bash
+python tools/einzeldatei.py
+```
+
+Das Skript bettet alle CSS- und JavaScript-Dateien in eine einzige Datei
+`dist/zahlenzauber.html` ein (rund 330 KB). Sie läuft per Doppelklick ohne Server
+und kann per E-Mail oder Messenger verschickt werden. Nach jeder Änderung am Spiel
+das Skript neu ausführen. `dist/` ist von Git ausgenommen.
+
+Hinweise:
+- Der Spielstand hängt an Ort und Namen der Datei. Wird sie verschoben, umbenannt
+  oder durch eine neue Version ersetzt, beginnt das Spiel von vorn.
+- Am Computer (Chrome, Edge, Firefox) und auf Android (Datei in Chrome öffnen)
+  klappt das gut. Die Vorschau in Mail-, WhatsApp- oder Dateien-Apps führt das Spiel
+  meist nicht aus, auf dem iPhone ist ein Link auf eine Web-Adresse besser.
+
 ### Als App (Android / iPhone)
 
 Der Ordnerinhalt kann unverändert mit [Capacitor](https://capacitorjs.com/) verpackt
@@ -98,6 +116,8 @@ modules/            Aufgabenmodule + _vorlage.js
   daten-sach.js, muster-daten.js, sachaufgaben-gross.js         Daten, Muster, Sachaufgaben
 events/             Jahreszeiten-Events (herbst.js, winter.js)
 extras/             Zusatzfunktionen (ueberraschungen.js)
+tools/
+  einzeldatei.py    Baut das Spiel als eine HTML-Datei nach dist/
 ```
 
 Die Reihenfolge der `<script>`-Zeilen in `index.html` ist wichtig: erst der Kern,
