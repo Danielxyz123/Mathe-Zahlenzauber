@@ -4,7 +4,7 @@
 Aufruf (im Projektordner):
     python tools/einzeldatei.py
 
-Ergebnis: dist/zahlenzauber.html
+Ergebnis: release/zahlenzauber.html
 
 Alle lokalen Stylesheets (<link rel="stylesheet" href="css/...">) und Skripte
 (<script src="..."></script>) aus index.html werden in der gleichen Reihenfolge
@@ -19,7 +19,7 @@ from pathlib import Path
 
 PROJEKT = Path(__file__).resolve().parent.parent
 QUELLE = PROJEKT / "index.html"
-ZIEL = PROJEKT / "dist" / "zahlenzauber.html"
+ZIEL = PROJEKT / "release" / "zahlenzauber.html"
 
 LINK = re.compile(r'<link\s+rel="stylesheet"\s+href="([^"]+)"\s*/?>')
 SKRIPT = re.compile(r'<script\s+src="([^"]+)"\s*>\s*</script>')
