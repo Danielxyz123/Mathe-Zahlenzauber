@@ -1,0 +1,24 @@
+/* Zahlenzauber – Elternbereich */
+/* Eltern */
+.elternsumme { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 4px; }
+@media (max-width: 560px) { .elternsumme { grid-template-columns: repeat(2, 1fr); } }
+.elternsumme div { background: var(--panel-2); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; }
+.elternsumme b { font-family: var(--f-display); font-weight: 600; font-size: 1.6rem; font-variant-numeric: tabular-nums; color: var(--blau-d); }
+.elternsumme span { font-size: .8rem; font-weight: 700; color: var(--tinte-weich); }
+.modulgruppe { margin-top: 20px; }
+.modulgruppe h3 { font-size: 1.1rem; margin-bottom: 8px; }
+.tabelle { overflow-x: auto; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 2px var(--linie); }
+.tabelle table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .9rem; }
+.tabelle th { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .8px; color: var(--tinte-weich); padding: 10px 12px; border-bottom: 2px solid var(--linie); }
+.tabelle td { padding: 10px 12px; border-bottom: 1px solid var(--linie); vertical-align: top; }
+.tabelle tr:last-child td { border-bottom: 0; }
+.tabelle td small { display: block; color: var(--tinte-weich); font-weight: 500; margin-top: 2px; }
+.tabelle input { width: 22px; height: 22px; accent-color: var(--blau); }
+.zahl { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quote { font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.quote.gut { background: #d8f7e6; color: #17804a; }
+.quote.mittel { background: #fff1c7; color: #8a6200; }
+.quote.schwach { background: #ffe0e6; color: #b8264a; }
+.fehlerbox { margin-top: 14px; background: #ffe9ee; border-radius: 14px; padding: 12px 14px; font-size: .9rem; color: var(--rot-s); }
+.anleitung { font-size: .92rem; color: var(--tinte-weich); line-height: 1.55; }
+.anleitung h3 { color: var(--tinte); }

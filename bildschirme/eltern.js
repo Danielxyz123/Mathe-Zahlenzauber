@@ -1,0 +1,94 @@
+/* =====================================================================
+   ZAHLENZAUBER – Bildschirm: Elternbereich
+   ===================================================================== */
+(function () {
+  'use strict';
+  const G = ZZ.spiel, Z = G.zustand, B = ZZ.balance;
+  const $ = (...a) => G.$(...a);
+  const el = (...a) => G.el(...a);
+  const esc = (...a) => G.esc(...a);
+  const overlay = (...a) => G.overlay(...a);
+  const profilWahl = (...a) => G.profilWahl(...a);
+  const schliesseOverlay = (...a) => G.schliesseOverlay(...a);
+  const speichern = (...a) => G.speichern(...a);
+  const zeige = (...a) => G.zeige(...a);
+
+  /* ===== Eltern ===== */
+  function elternTor() {
+    const a = ZZ.h.zufall(12, 19), b = ZZ.h.zufall(3, 9);
+    const k = overlay('<h2>Elternbereich</h2><p>Bitte lösen, um fortzufahren:</p><p class="torfrage">' + a + ' · ' + b + ' = ?</p><input id="tor" class="feld" inputmode="numeric" autocomplete="off" aria-label="Ergebnis"><div class="reihe"><button class="knopf" id="tor-ok">Öffnen</button><button class="knopf hell" id="tor-ab">Abbrechen</button></div>');
+    const f = k.querySelector('#tor'); f.focus();
+    const pr = () => { if (parseInt(f.value, 10) === a * b) { schliesseOverlay(); eltern(); } else { f.value = ''; f.classList.add('wackeln'); setTimeout(() => f.classList.remove('wackeln'), 500); } };
+    k.querySelector('#tor-ok').onclick = pr;
+    f.addEventListener('keydown', e => { if (e.key === 'Enter') pr(); });
+    k.querySelector('#tor-ab').onclick = schliesseOverlay;
+  }
+
+  function eltern() {
+    zeige('s-eltern');
+    $('#el-name').textContent = Z.P.name;
+    const kl = $('#el-klasse'); kl.innerHTML = '';
+    [1, 2, 3, 4].forEach(k => {
+      const b = el('button', 'wahl breit' + (Z.P.klasse === k ? ' an' : ''), 'Klasse ' + k);
+      b.onclick = () => { Z.P.klasse = k; speichern(); eltern(); };
+      kl.appendChild(b);
+    });
+    // Zusammenfassung
+    let r = 0, f = 0;
+    Object.values(Z.P.stand || {}).forEach(s => { r += s.richtig; f += s.falsch; });
+    $('#el-summe').innerHTML = '<div><b>' + (r + f) + '</b><span>Aufgaben gelöst</span></div><div><b>' + (r + f ? Math.round(r / (r + f) * 100) : 0) + ' %</b><span>richtig</span></div><div><b>' + ZZ.aktiveModule(Z.P).length + '</b><span>Module aktiv</span></div><div><b>' + ZZ.module.length + '</b><span>Module gesamt</span></div>';
+    // Module nach Bereich
+    const c = $('#el-module'); c.innerHTML = '';
+    Object.keys(ZZ.BEREICHE).forEach(bk => {
+      const ms = ZZ.module.filter(m => m.bereich === bk);
+      if (!ms.length) return;
+      const sek = el('section', 'modulgruppe', '<h3>' + ZZ.BEREICHE[bk].name + '</h3>');
+      const tab = el('div', 'tabelle');
+      tab.innerHTML = '<table><thead><tr><th>Aktiv</th><th>Modul</th><th>Klassen</th><th>Typ</th><th>Stufe</th><th>Richtig</th></tr></thead><tbody></tbody></table>';
+      const tb = tab.querySelector('tbody');
+      ms.forEach(m => {
+        const s = (Z.P.stand || {})[m.id];
+        const n = s ? s.richtig + s.falsch : 0;
+        const q = n ? Math.round(s.richtig / n * 100) : null;
+        const auto = m.klassen.indexOf(Z.P.klasse) >= 0;
+        const ov = (Z.P.modulWahl || {})[m.id];
+        const tr = el('tr', '', '<td><input type="checkbox" id="mod-' + m.id + '"' + (ZZ.modulAktiv(Z.P, m) ? ' checked' : '') + ' aria-label="' + esc(m.titel) + ' aktiv"></td>' +
+          '<td><b>' + esc(m.titel) + '</b><small>' + esc(m.thema) + (m.beschreibung ? ' · ' + esc(m.beschreibung) : '') + (ov !== undefined ? ' · <em>manuell ' + (ov ? 'an' : 'aus') + '</em>' : '') + '</small></td>' +
+          '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : 1) + ' / ' + m.stufen + '</td>' +
+          '<td class="zahl">' + (q === null ? '–' : '<span class="quote ' + (q >= 80 ? 'gut' : q >= 60 ? 'mittel' : 'schwach') + '">' + q + ' %</span> <small>(' + n + ')</small>') + '</td>');
+        tr.querySelector('input').onchange = e => {
+          Z.P.modulWahl = Z.P.modulWahl || {};
+          if (e.target.checked === auto) delete Z.P.modulWahl[m.id]; else Z.P.modulWahl[m.id] = e.target.checked;
+          speichern(); eltern();
+        };
+        tb.appendChild(tr);
+      });
+      sek.appendChild(tab); c.appendChild(sek);
+    });
+    $('#el-fehler').innerHTML = ZZ.fehler.length ? '<b>Diese Module konnten nicht geladen werden:</b><br>' + ZZ.fehler.map(esc).join('<br>') : '';
+    $('#el-fehler').hidden = !ZZ.fehler.length;
+    const ew = $('#el-event'); ew.innerHTML = '';
+    [['', 'Automatisch nach Datum']].concat(ZZ.events.map(e => [e.id, e.titel]), [['aus', 'Keine Events']]).forEach(([id, name]) => {
+      const b = el('button', 'wahl breit' + ((Z.D.eventTest || '') === id ? ' an' : ''), esc(name));
+      b.onclick = () => { if (id) Z.D.eventTest = id; else delete Z.D.eventTest; speichern(); eltern(); };
+      ew.appendChild(b);
+    });
+    const akt = ZZ.aktivesEvent();
+    $('#el-event-info').textContent = akt ? 'Gerade aktiv: ' + akt.titel : 'Gerade ist kein Event aktiv.';
+    $('#el-ton').textContent = Z.ton ? 'Ton: an' : 'Ton: aus';
+    $('#el-ton').onclick = () => { Z.ton = !Z.ton; Z.D.ton = Z.ton; speichern(); eltern(); };
+    $('#el-reset').onclick = () => {
+      const k = overlay('<h2>Lernstand zurücksetzen?</h2><p>Stufen und Statistik aller Module von ' + esc(Z.P.name) + ' werden gelöscht. Münzen, Tiere und Ausrüstung bleiben.</p><div class="reihe"><button class="knopf rot" id="j">Zurücksetzen</button><button class="knopf hell" id="n">Abbrechen</button></div>');
+      k.querySelector('#j').onclick = () => { Z.P.stand = {}; speichern(); schliesseOverlay(); eltern(); };
+      k.querySelector('#n').onclick = schliesseOverlay;
+    };
+    $('#el-loeschen').onclick = () => {
+      const k = overlay('<h2>' + esc(Z.P.name) + ' löschen?</h2><p>Das ganze Profil mit allen Fortschritten wird entfernt.</p><div class="reihe"><button class="knopf rot" id="j">Löschen</button><button class="knopf hell" id="n">Abbrechen</button></div>');
+      k.querySelector('#j').onclick = () => { Z.D.profile = Z.D.profile.filter(p => p !== Z.P); Z.P = null; Z.D.aktiv = null; speichern(); schliesseOverlay(); profilWahl(); };
+      k.querySelector('#n').onclick = schliesseOverlay;
+    };
+  }
+
+
+  Object.assign(G, { eltern, elternTor });
+})();

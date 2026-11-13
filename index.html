@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zahlenzauber</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/basis.css">
+<link rel="stylesheet" href="css/profil.css">
+<link rel="stylesheet" href="css/karte.css">
+<link rel="stylesheet" href="css/kampf.css">
+<link rel="stylesheet" href="css/laden.css">
+<link rel="stylesheet" href="css/zauberbuch.css">
+<link rel="stylesheet" href="css/tiere.css">
+<link rel="stylesheet" href="css/events.css">
+<link rel="stylesheet" href="css/eltern.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Profilwahl -->
+  <section class="screen" id="s-profile" hidden>
+    <div class="logo"><h1>Zahlenzauber</h1><p>Wer spielt heute?</p></div>
+    <div class="profilliste" id="profilliste"></div>
+  </section>
+
+  <!-- Erstellen -->
+  <section class="screen" id="s-erstellen" hidden>
+    <div class="titelzeile"><h2 id="e-titel">Erschaffe deinen Zauberer</h2><button class="zurueck" id="e-zurueck">Zurück</button></div>
+    <div class="blatt erstellen">
+      <div class="vorschau" id="e-vorschau"></div>
+      <div>
+        <label class="feldgruppe"><span>Name</span><input class="feld" id="e-name" maxlength="16" autocomplete="off"></label>
+        <div class="feldgruppe"><span>Klasse</span><div class="wahlen" id="e-klasse"></div></div>
+        <div class="feldgruppe"><span>Hautfarbe</span><div class="wahlen" id="e-haut"></div></div>
+        <div class="feldgruppe"><span>Haarfarbe</span><div class="wahlen" id="e-haar"></div></div>
+        <div class="feldgruppe"><span>Frisur</span><div class="wahlen" id="e-frisur"></div></div>
+        <div class="feldgruppe"><span>Umhang</span><div class="wahlen" id="e-robe"></div></div>
+        <button class="knopf gold" id="e-fertig">Los geht's!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Karte -->
+  <section class="screen" id="s-karte" hidden>
+    <div class="kopf" id="kopf"></div>
+    <button class="event-banner" id="event-banner" hidden></button>
+    <div class="quest" id="quest"></div>
+    <div class="gebiete" id="gebiete"></div>
+  </section>
+
+  <!-- Kampf -->
+  <section class="screen" id="s-kampf" hidden>
+    <div class="kampfleiste"><button class="zurueck" id="k-flucht">Zurück zur Karte</button></div>
+    <div class="arena" id="arena"></div>
+    <div class="aufgabe" id="aufgabe" aria-live="polite"></div>
+  </section>
+
+  <!-- Ausrüstung -->
+  <section class="screen" id="s-ausruestung" hidden>
+    <div class="kopf" id="kopf-a"></div>
+    <div class="blatt ausruestung">
+      <div class="vorschau"><div id="a-vorschau"></div><button class="knopf hell" id="a-bearbeiten">Aussehen ändern</button></div>
+      <div id="a-shop"></div>
+    </div>
+  </section>
+
+  <!-- Zauberbuch -->
+  <section class="screen" id="s-buch" hidden>
+    <div class="kopf" id="kopf-b"></div>
+    <div class="blatt rangkarte" id="b-rang"></div>
+    <div class="statgrid" id="b-stats"></div>
+    <div class="blatt"><h3>Deine Woche</h3><p class="legende"><i class="l-richtig"></i>richtig <i class="l-alle"></i>gelöst</p><div class="woche" id="b-woche"></div></div>
+    <div class="blatt"><h3>Deine Zauberkünste</h3><div class="kuenste" id="b-kuenste"></div></div>
+    <div class="blatt"><h3>Abzeichen <span class="zaehler" id="b-abz-zahl"></span></h3><div class="abzeichen" id="b-abz"></div></div>
+  </section>
+
+  <!-- Tiere -->
+  <section class="screen" id="s-tiere" hidden>
+    <div class="kopf" id="kopf-t"></div>
+    <div class="blatt"><div class="abschnitt-kopf"><h3>Deine Tiere</h3><span class="zaehler" id="t-futter"></span></div><div class="haustiere" id="t-meine"></div></div>
+    <div class="blatt"><div class="abschnitt-kopf"><h3>Neue Tiere</h3><span class="zaehler">Eier und Tierbabys</span></div><div class="eier" id="t-eier"></div></div>
+    <div class="blatt"><div class="abschnitt-kopf"><h3>Monster-Album</h3><span class="zaehler" id="t-zahl"></span></div><div class="tierliste" id="t-liste"></div></div>
+  </section>
+
+  <!-- Eltern -->
+  <section class="screen" id="s-eltern" hidden>
+    <div class="titelzeile"><h2>Elternbereich: <span id="el-name"></span></h2></div>
+    <div class="blatt">
+      <div class="feldgruppe"><span>Klasse</span><div class="wahlen" id="el-klasse"></div></div>
+      <div class="elternsumme" id="el-summe"></div>
+      <div class="fehlerbox" id="el-fehler" hidden></div>
+      <div id="el-module"></div>
+    </div>
+    <div class="blatt">
+      <h3>Einstellungen</h3>
+      <div class="feldgruppe" style="margin-top:12px"><span>Jahreszeiten-Event (zum Ausprobieren)</span><div class="wahlen" id="el-event"></div><small class="anleitung" id="el-event-info"></small></div>
+      <div class="reihe" style="justify-content:flex-start;margin-top:10px">
+        <button class="knopf hell" id="el-ton">Ton</button>
+        <button class="knopf hell" id="el-reset">Lernstand zurücksetzen</button>
+        <button class="knopf rot" id="el-loeschen">Profil löschen</button>
+      </div>
+    </div>
+    <div class="blatt anleitung">
+      <h3>So funktioniert die Auswahl</h3>
+      <p>Module, deren Klassen zur eingestellten Klasse passen, sind automatisch aktiv. Mit dem Häkchen schaltest du einzelne Module zusätzlich an oder aus. Jedes Modul hat eigene Schwierigkeitsstufen: Nach 4 richtigen Antworten in Folge geht es eine Stufe hoch, nach 2 Fehlern in Folge eine zurück. Module mit vielen Fehlern kommen häufiger dran.</p>
+    </div>
+  </section>
+</div>
+
+<nav class="nav" id="nav">
+  <button data-nav="karte"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z" fill="#9fdc7a" stroke="#3b2f7a" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="#3b2f7a" stroke-width="2"/></svg>Karte</button>
+  <button data-nav="buch"><svg viewBox="0 0 24 24"><path d="M4 4.5Q4 3 5.5 3H18v15H5.5Q4 18 4 19.5Z" fill="#5b8cff" stroke="#3b2f7a" stroke-width="2" stroke-linejoin="round"/><path d="M4 19.5Q4 21 5.5 21H18v-3" fill="#fff" stroke="#3b2f7a" stroke-width="2" stroke-linejoin="round"/><path d="M11 7l1.2 2.4 2.6.4-1.9 1.8.5 2.6L11 13l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4Z" fill="#ffc93c"/></svg>Zauberbuch</button>
+  <button data-nav="ausruestung"><svg viewBox="0 0 24 24"><path d="M5 20 Q12 17 19 20 L14 3 Q12 1 10 3Z" fill="#8e5bea" stroke="#3b2f7a" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2" fill="#ffd23f"/></svg>Laden</button>
+  <button data-nav="tiere"><svg viewBox="0 0 24 24"><path d="M4 18 Q2 8 9 6 Q12 5 15 6 Q22 8 20 18 Q12 22 4 18Z" fill="#8fdc6a" stroke="#3b2f7a" stroke-width="2"/><circle cx="9" cy="12" r="1.8" fill="#3b2f7a"/><circle cx="15" cy="12" r="1.8" fill="#3b2f7a"/></svg>Tiere</button>
+  <button data-nav="eltern"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2" fill="#ffd23f" stroke="#3b2f7a" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#3b2f7a" stroke-width="2"/></svg>Eltern</button>
+</nav>
+
+<!-- Kern -->
+<script src="kern/engine.js"></script>
+<script src="kern/balance.js"></script>
+<!-- Grafik -->
+<script src="grafik/bild.js"></script>
+<script src="grafik/kunst.js"></script>
+<!-- Tiere: neue Tierart als Datei in tiere/ anlegen und hier eintragen -->
+<script src="tiere/_basis.js"></script>
+<script src="tiere/dino.js"></script>
+<script src="tiere/pferd.js"></script>
+<script src="tiere/spinne.js"></script>
+<script src="tiere/drache.js"></script>
+<script src="tiere/katze.js"></script>
+<script src="tiere/hund.js"></script>
+<script src="tiere/hai.js"></script>
+<script src="tiere/eule.js"></script>
+<!-- Spieldaten -->
+<script src="daten/gebiete.js"></script>
+<script src="daten/laden.js"></script>
+<script src="daten/raenge.js"></script>
+<script src="daten/abzeichen.js"></script>
+<!-- Event-System -->
+<script src="kern/ereignisse.js"></script>
+<!-- Aufgabenmodule: neue Datei in modules/ anlegen und hier eintragen -->
+<script src="modules/zahlen.js"></script>
+<script src="modules/groessen.js"></script>
+<script src="modules/formen-muster.js"></script>
+<script src="modules/daten-sach.js"></script>
+<!-- Jahreszeiten-Events: neue Datei in events/ anlegen und hier eintragen -->
+<script src="events/herbst.js"></script>
+<script src="events/winter.js"></script>
+<!-- Extras -->
+<script src="extras/ueberraschungen.js"></script>
+<!-- Spiel: gemeinsamer Zustand, Oberfläche, Bildschirme, Start -->
+<script src="kern/spielstand.js"></script>
+<script src="kern/oberflaeche.js"></script>
+<script src="bildschirme/profil.js"></script>
+<script src="bildschirme/karte.js"></script>
+<script src="bildschirme/kampf.js"></script>
+<script src="bildschirme/laden.js"></script>
+<script src="bildschirme/zauberbuch.js"></script>
+<script src="bildschirme/tiere.js"></script>
+<script src="bildschirme/eltern.js"></script>
+<script src="kern/start.js"></script>
+</body></html>

@@ -1,0 +1,18 @@
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editoren
+.vscode/
+.idea/
+*.swp
+
+# Lokale Claude-Code-Einstellungen
+.claude/settings.local.json
+.claude/launch.json
+
+# Falls später mit Capacitor/npm verpackt wird
+node_modules/
+dist/
+*.log

@@ -1,0 +1,90 @@
+/* Zahlenzauber – Grundlagen: Farben, Schriften, Knöpfe, Panels, Navigation, Fenster */
+/* Layout: eine App-Spalte (max. 760px) über einem violetten Nachthimmel mit Lichtflecken; schwebende weiße Panels, plastische Knöpfe, Gebiete als illustrierte Szenen */
+:root {
+  --himmel-1: #1b1150;
+  --himmel-2: #4a23a0;
+  --panel: #ffffff;
+  --panel-2: #f5f2ff;
+  --tinte: #2b2350;
+  --tinte-weich: #7a72a0;
+  --linie: #ebe6fb;
+  --blau: #5b8cff; --blau-d: #3a5fd9; --blau-s: #2a43a8;
+  --gruen: #34c77b; --gruen-d: #22a462; --gruen-s: #17804a;
+  --gold: #ffc93c; --gold-d: #f2a900; --gold-s: #c98a00;
+  --rot: #ff5c7a; --rot-d: #e93d5f; --rot-s: #b8264a;
+  --lila: #8e5bea;
+  --f-display: 'Fredoka', 'Trebuchet MS', system-ui, sans-serif;
+  --f-text: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --radius: 24px;
+  --schatten: 0 12px 32px rgba(18, 8, 60, .28), 0 2px 6px rgba(18, 8, 60, .12);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  background: radial-gradient(1200px 600px at 85% -10%, rgba(255, 143, 199, .35), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(91, 140, 255, .35), transparent 60%), linear-gradient(170deg, var(--himmel-2), var(--himmel-1) 70%);
+  background-attachment: fixed;
+  color: var(--tinte);
+  font-family: var(--f-text);
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+}
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; background-image: radial-gradient(circle, rgba(255,255,255,.7) 0 1px, transparent 1.6px), radial-gradient(circle, rgba(255,255,255,.4) 0 1px, transparent 1.4px); background-size: 220px 220px, 140px 140px; background-position: 0 0, 70px 90px; }
+.app { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 104px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; font-weight: 600; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* Plastische Knöpfe */
+.knopf { --c: var(--blau); --d: var(--blau-d); --s: var(--blau-s);
+  background: linear-gradient(180deg, var(--c), var(--d)); color: #fff; font-family: var(--f-display); font-weight: 600; font-size: 1.1rem; letter-spacing: .2px;
+  padding: 12px 22px; border-radius: 16px; position: relative;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 5px 0 var(--s), 0 10px 18px rgba(18,8,60,.25);
+  text-shadow: 0 1px 0 rgba(0,0,0,.15); transition: transform .08s, box-shadow .08s; }
+.knopf:active { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 1px 0 var(--s), 0 4px 8px rgba(18,8,60,.2); }
+.knopf.rot { --c: var(--rot); --d: var(--rot-d); --s: var(--rot-s); }
+.knopf.gold { --c: var(--gold); --d: var(--gold-d); --s: var(--gold-s); color: #5a3d00; text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+.knopf.gruen { --c: var(--gruen); --d: var(--gruen-d); --s: var(--gruen-s); }
+.knopf.hell { --c: #ffffff; --d: #efeafd; --s: #cfc6ee; color: var(--tinte); text-shadow: none; }
+.reihe { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+
+/* Panels */
+.blatt { background: var(--panel); border-radius: var(--radius); padding: 20px; box-shadow: var(--schatten); }
+.blatt + .blatt { margin-top: 16px; }
+
+
+/* Navigation */
+.nav { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: min(560px, calc(100% - 24px)); display: flex; justify-content: space-around; gap: 4px; background: rgba(255,255,255,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: 24px; padding: 8px; box-shadow: 0 14px 34px rgba(18,8,60,.4); z-index: 5; }
+.nav button { flex: 1; min-width: 0; background: none; border-radius: 18px; padding: 6px 4px; font-family: var(--f-display); font-weight: 600; font-size: .8rem; color: var(--tinte-weich); display: flex; flex-direction: column; align-items: center; gap: 2px; transition: background .15s, color .15s; }
+.nav button svg { width: 28px; height: 28px; transition: transform .2s; }
+.nav button.an { background: linear-gradient(180deg, #f0eaff, #e3d8ff); color: var(--tinte); }
+.nav button.an svg { transform: translateY(-2px) scale(1.08); }
+
+
+/* Overlays */
+.overlay { position: fixed; inset: 0; background: rgba(20, 10, 60, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; z-index: 20; animation: verblassen .2s; }
+@keyframes verblassen { from { opacity: 0; } }
+.overlay-karte { background: var(--panel); border-radius: 28px; padding: 24px; max-width: 440px; width: 100%; text-align: center; box-shadow: 0 24px 60px rgba(10, 4, 40, .5); max-height: 90vh; overflow-y: auto; animation: aufploppen .4s cubic-bezier(.3,1.5,.5,1); }
+@keyframes aufploppen { from { transform: scale(.85); opacity: 0; } }
+.overlay-karte h2 { font-size: 1.9rem; margin-bottom: 8px; }
+.overlay-karte p { font-weight: 700; margin: 8px 0; color: var(--tinte); }
+.overlay-karte .reihe { margin-top: 16px; }
+.sieg-bild { position: relative; display: grid; place-items: center; }
+.sieg-bild::before { content: ""; position: absolute; width: 200px; height: 200px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(255,201,60,.35) 0 12deg, transparent 12deg 30deg); animation: drehen 12s linear infinite; mask: radial-gradient(circle, #000 30%, transparent 70%); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); }
+@keyframes drehen { to { transform: rotate(360deg); } }
+.sieg-bild .monster.gross { position: relative; width: 140px; height: 140px; animation: wippen 1.2s ease-in-out infinite; }
+.monster.gross.huepft { animation: weghuepfen 1.6s ease-in-out infinite; }
+@keyframes weghuepfen { 50% { transform: translate(18px, -16px) rotate(8deg); } }
+.belohnung { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; font-family: var(--f-display); font-weight: 600; font-size: 1.35rem; margin-top: 4px; }
+.belohnung span { display: inline-flex; align-items: center; gap: 6px; background: #fff6d8; border-radius: 999px; padding: 6px 16px 6px 10px; }
+.belohnung .xp { background: #e6efff; color: var(--blau-d); padding-left: 16px; }
+.lob { color: var(--gruen-d) !important; }
+.neu-tier { background: #f3edff; border-radius: 16px; padding: 10px 14px; }
+.torfrage { font-family: var(--f-display); font-size: 2rem; }
+.toast { position: fixed; left: 50%; bottom: calc(110px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--tinte); color: #fff; font-weight: 800; padding: 12px 20px; border-radius: 999px; z-index: 30; animation: einblenden .25s; max-width: calc(100% - 32px); text-align: center; box-shadow: 0 10px 24px rgba(18,8,60,.35); }
+.truhe svg { animation: wippen 1s ease-in-out infinite; filter: drop-shadow(0 8px 10px rgba(18,8,60,.25)); }
+
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
