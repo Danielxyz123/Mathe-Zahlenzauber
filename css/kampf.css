@@ -4,10 +4,10 @@
 .arena { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-radius: 28px; padding: 14px 16px 10px; min-height: 240px; overflow: hidden; box-shadow: var(--schatten); }
 .seite { display: flex; flex-direction: column; justify-content: flex-end; }
 .seite.rechts { align-items: flex-end; text-align: right; }
-.herzen { display: flex; gap: 4px; margin-bottom: auto; background: rgba(255,255,255,.75); backdrop-filter: blur(6px); padding: 5px 8px; border-radius: 999px; align-self: flex-start; }
+.herzen { display: flex; gap: 4px; margin-bottom: auto; background: rgba(255,255,255,.75); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 5px 8px; border-radius: 999px; align-self: flex-start; }
 .herz { width: 24px; height: 22px; fill: var(--rot); filter: drop-shadow(0 2px 0 var(--rot-s)); transition: transform .3s; }
 .herz.leer { fill: #d9d2ee; filter: none; transform: scale(.85); }
-.mname { font-family: var(--f-display); font-weight: 600; font-size: 1.1rem; background: rgba(255,255,255,.85); backdrop-filter: blur(6px); border-radius: 999px; padding: 3px 12px; }
+.mname { font-family: var(--f-display); font-weight: 600; font-size: 1.1rem; background: rgba(255,255,255,.85); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 999px; padding: 3px 12px; }
 .bossmarke { font-size: .72rem; background: linear-gradient(180deg, var(--rot), var(--rot-d)); color: #fff; border-radius: 999px; padding: 1px 8px; vertical-align: 2px; }
 .hpbalken { width: min(180px, 100%); height: 14px; background: rgba(255,255,255,.85); border-radius: 999px; overflow: hidden; margin: 8px 0 auto; box-shadow: inset 0 1px 3px rgba(18,8,60,.2); padding: 2px; }
 .hpbalken span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--rot), #ff9a5d); box-shadow: inset 0 2px 0 rgba(255,255,255,.4); transition: width .45s cubic-bezier(.3,1.4,.5,1); }

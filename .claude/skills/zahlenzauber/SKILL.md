@@ -12,6 +12,7 @@ Mathe-Abenteuer für Grundschulkinder: Zauberer-Avatar, Karte mit 4 Gebieten, K�
 ## Wünsche des Nutzers (immer beachten)
 
 - Antworten knapp halten.
+- **Muss auf Safari 15 laufen (iPad Air 2, iOS 15.8.8)** – dazu auf aktuellen iPhones/Android/PCs. Jede Änderung an JS/CSS gegen die Safari-15-Fallen unter „Stolperfallen“ prüfen; im Zweifel ältere, breit unterstützte Schreibweise wählen.
 - **Vor dem Online-Stellen gründlich testen** (siehe Testablauf) und erst nach Zustimmung pushen.
 - Ziel der Schwierigkeit: Kind schafft ~3 von 4 Aufgaben – nie frustrierend schwer, nie langweilig.
 - Klasse 1 bleibt im Zahlenraum bis 20.
@@ -72,6 +73,13 @@ Startstufe nach Klasse; Einstufung (2 richtige in Folge bis zum ersten Fehler); 
 7. Commit, `git push origin HEAD:main HEAD`, dann warten, bis die Live-Seite die Änderung ausliefert (curl mit Cache-Buster), und live einmal laden.
 
 ## Stolperfallen
+
+- **Ältestes Zielgerät: iPad Air 2 mit iOS 15.8 (Safari 15).** Dort getestete Fallen:
+  - Kein negativer `z-index` für Hintergründe (Landschaft lag sonst über Text und „Kämpfen“). Hintergrund `z-index: 0`, Inhalte `position: relative; z-index: 1`.
+  - `color-mix()` u. Ä. nur in `@supports`: eine Zeile mit `var()` + unbekannter Funktion macht die ganze Eigenschaft leer, die Ersatzzeile davor greift dann nicht.
+  - `backdrop-filter` immer zusätzlich mit `-webkit-backdrop-filter`.
+  - Kein JS ab ES2022+ (kein Lookbehind, `.at()`, `findLast`, `structuredClone`, Klassen-`static {}`); Safari-16-CSS (Container Queries, Nesting, `:has` nur ab 15.4) meiden.
+  - Startfehler-/Fehlerleiste in `index.html` (altes JS) zeigt Fehler auf Geräten an – Nutzer kann Foto schicken.
 
 - Python-Heredocs in Git Bash: Sonderzeichen wie „·“ und Backslash-Escapes gehen kaputt → für solche Stellen das Edit-Werkzeug nehmen; Dateien mit `newline=''` lesen/schreiben (Zeilenenden erhalten). Danach nach `Ã`/`â€` suchen.
 - `node` ist nicht installiert; JavaScript im Browser-Pane testen.

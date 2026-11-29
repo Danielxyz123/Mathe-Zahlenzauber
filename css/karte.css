@@ -23,7 +23,10 @@
 /* Gebiete als Szenen */
 .gebiete { display: flex; flex-direction: column; gap: 16px; }
 .gebiet { position: relative; isolation: isolate; display: grid; grid-template-columns: 150px 1fr auto; align-items: end; gap: 14px; border-radius: 26px; padding: 14px 16px 14px 10px; min-height: 150px; overflow: hidden; box-shadow: var(--schatten); }
-.gebiet > .szene, .arena > .szene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+/* Landschaft unten (Ebene 0), Inhalte darüber (Ebene 1). Kein negativer z-index:
+   Safari 15 (z. B. iPad Air 2) hat die Landschaft sonst über Text, Monster und Knöpfe gelegt. */
+.gebiet > .szene, .arena > .szene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.gebiet > .gebiet-bild, .gebiet > .gebiet-text, .gebiet > .gebiet-knoepfe, .arena > .seite { position: relative; z-index: 1; }
 @media (max-width: 560px) { .gebiet { grid-template-columns: 110px 1fr; } .gebiet-knoepfe { grid-column: 1 / -1; } }
 .gebiet-bild { position: relative; height: 104px; }
 .gebiet-bild .monster.klein { position: absolute; bottom: 0; width: 72px; height: 72px; left: 0; filter: drop-shadow(0 6px 6px rgba(18,8,60,.2)); animation: atmen 2.6s ease-in-out infinite; }
