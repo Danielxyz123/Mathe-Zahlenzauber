@@ -9,7 +9,7 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
 
 ## Funktionen
 
-- **59 Aufgabenmodule für Klasse 1–4** nach den KMK-Bildungsstandards Primarstufe,
+- **68 Aufgabenmodule für Klasse 1–4** nach den KMK-Bildungsstandards Primarstufe,
   mit den Themen, die in den gängigen Grundschul-Mathebüchern vorkommen
   (Übersicht unten). Beim Anlegen eines Profils wird die Klasse gewählt; passende
   Module sind dann automatisch aktiv. Viele Module passen den Zahlenraum der Klasse an
@@ -34,6 +34,9 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
   - Module können pro Klasse eine Höchststufe haben (`stufenFuer: { 1: 2 }`), z. B. kein
     Mal und Geteilt in Klasse 1. Module, die ihren Zahlenraum selbst an die Klasse anpassen,
     tragen `skaliert: true` und starten höchstens eine Stufe höher.
+- **Für Leseanfänger (Klasse 1):** Jede Aufgabe wird automatisch vorgelesen (Elternbereich:
+  „Aufgaben vorlesen“ automatisch / immer / nie). Lesefreie Module (`lesefrei: true`) zeigen
+  Bilder statt Text, bringen einen natürlichen Sprechtext mit (`sprich`) und haben große Bild-Antworten.
 - **Quartale im Schuljahr** (`daten/lehrplan.js`): Neue Themen kommen im Lauf des Jahres
   dazu (z. B. Klasse 2: Einmaleins ab dem 2., Geteilt ab dem 3. Quartal), und neue Themen
   der eigenen Klasse öffnen ihre Stufen schrittweise. Das Quartal läuft automatisch nach Datum
@@ -48,7 +51,10 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
 - **Zauberwesen** (`daten/wesen.js`, `grafik/wesen.js`, `extras/zauberwesen.js`): 12 eigene
   Sammelwesen mit je 3 Formen in 7 Elementen. Das aktive Wesen kämpft mit, sammelt Kraft durch
   richtige Antworten und Siege und entwickelt sich mit genug Kraft und besiegten Bossen
-  (`balance.wesen`). Nach Siegen tauchen wilde Wesen auf; Sammelbuch im Tier-Bildschirm.
+  (`balance.wesen`: Form 2 ab 50 Kraft + 1 Boss, Form 3 ab 150 Kraft + 2 Bosse). Wilde Wesen
+  tauchen nur nach fehlerfreien Siegen auf (20 %); Sammelbuch im Tier-Bildschirm.
+- **Elternkonto** (freiwillig, `kern/konto.js`, Supabase): Anmeldung mit E-Mail und Passwort,
+  der Spielstand aller Kinder wird automatisch zwischen Geräten abgeglichen (siehe unten).
 - **4 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg),
   jedes mit eigenen Monstern und einem Boss, der das nächste Gebiet freischaltet
 - **Avatar & Laden:** Haut, Haare, Frisur, Umhang, Hüte, Brillen, Muster – bezahlt
@@ -66,15 +72,15 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
 
 ## Aufgabenmodule
 
-In Klammern: Klassen, für die das Modul automatisch aktiv ist. Im Elternbereich lässt
+In Klammern: Klassen, für die das Modul automatisch aktiv ist. 🔊 = fast ohne Lesen (Bilder, wird vorgelesen). Im Elternbereich lässt
 sich jedes Modul zusätzlich an- oder abschalten.
 
 | Bereich | Module |
 |---|---|
-| Zahlen & Rechnen | Plus bis 10 (1) · Minus bis 10 (1) · Mengen auf einen Blick (1) · Zahlen zerlegen (1) · Plus und Minus bis 20 (1, 2) · Größer, kleiner, gleich (1, 2) · Nachbarzahlen (1, 2) · Zehner und Einer (1, 2) · Verdoppeln und Halbieren (1, 2) · Tausch- und Umkehraufgaben (1, 2) · Gerade und ungerade Zahlen (2) · Plus und Minus bis 100 (2, 3) · Das Einmaleins (2, 3) · Geteilt durch (2, 3) · Zahlenstrahl (1–4) · Zahlenmauern (1–4) · Rechnen bis 1000 (3, 4) · Stellenwerttafel (3, 4) · Runden (3, 4) · Große Zahlen vergleichen (3, 4) · Mal und geteilt mit großen Zahlen (3, 4) · Teilen mit Rest (3, 4) · Schriftlich addieren (3, 4) · Schriftlich subtrahieren (3, 4) · Überschlagen (3, 4) · Punkt vor Strich und Klammern (3, 4) · Teiler und Vielfache (3, 4) · Schriftlich multiplizieren (4) · Schriftlich dividieren (4) |
+| Zahlen & Rechnen | 🔊 Zählen (1) · 🔊 Wo sind mehr? (1) · 🔊 Zahl und Menge (1) · 🔊 Rechnen mit Bildern (1) · 🔊 Froschsprünge (1, 2) · 🔊 Gerecht teilen (1, 2) · 🔊 Rechendreiecke (1–3) · 🔊 Rechenketten (1–4) · Plus bis 10 (1) · Minus bis 10 (1) · Mengen auf einen Blick (1) · Zahlen zerlegen (1) · Plus und Minus bis 20 (1, 2) · Größer, kleiner, gleich (1, 2) · Nachbarzahlen (1, 2) · Zehner und Einer (1, 2) · Verdoppeln und Halbieren (1, 2) · Tausch- und Umkehraufgaben (1, 2) · Gerade und ungerade Zahlen (2) · Plus und Minus bis 100 (2, 3) · Das Einmaleins (2, 3) · Geteilt durch (2, 3) · Zahlenstrahl (1–4) · Zahlenmauern (1–4) · Rechnen bis 1000 (3, 4) · Stellenwerttafel (3, 4) · Runden (3, 4) · Große Zahlen vergleichen (3, 4) · Mal und geteilt mit großen Zahlen (3, 4) · Teilen mit Rest (3, 4) · Schriftlich addieren (3, 4) · Schriftlich subtrahieren (3, 4) · Überschlagen (3, 4) · Punkt vor Strich und Klammern (3, 4) · Teiler und Vielfache (3, 4) · Schriftlich multiplizieren (4) · Schriftlich dividieren (4) |
 | Raum & Form | Formen erkennen (1, 2) · Links, rechts, oben, unten (1) · Geometrische Körper (1–4) · Achsensymmetrie (2–4) · Würfelgebäude (2–4) · Fläche und Umfang (3, 4) · Würfelnetze (3, 4) · Planquadrate und Wege (3, 4) |
 | Muster & Strukturen | Formenmuster fortsetzen (1) · Zahlenfolgen (1–3) · Zahlenrätsel (2–4) · Zahlenfolgen für Profis (3, 4) · Tabellen fortsetzen (3, 4) |
-| Größen & Messen | Geld zählen (1, 2) · Uhrzeit lesen (1, 2) · Kalender (1–3) · Längen messen (2, 3) · Zeitspannen und Zeit umrechnen (2–4) · Rechnen mit Geld (2–4) · Größen schätzen (2–4) · Gewichte: g, kg und t (3, 4) · Hohlmaße: Liter und Milliliter (3, 4) · Längen: mm, cm, m und km (3, 4) |
+| Größen & Messen | 🔊 Länger oder kürzer (1) · Geld zählen (1, 2) · Uhrzeit lesen (1, 2) · Kalender (1–3) · Längen messen (2, 3) · Zeitspannen und Zeit umrechnen (2–4) · Rechnen mit Geld (2–4) · Größen schätzen (2–4) · Gewichte: g, kg und t (3, 4) · Hohlmaße: Liter und Milliliter (3, 4) · Längen: mm, cm, m und km (3, 4) |
 | Daten & Zufall | Strichlisten lesen (1, 2) · Diagramme lesen (2, 3) · Wahrscheinlichkeit (2–4) · Wie viele Möglichkeiten? (2–4) · Tabellen und Diagramme (2–4) |
 | Sachaufgaben | Sachaufgaben (1–3) · Sachaufgaben für Profis (3, 4) |
 
@@ -156,6 +162,8 @@ kern/
   start.js          Navigation, Schnittstelle ZZ.ui für Erweiterungen, Spielbeginn
 grafik/
   bild.js           Bilder für Aufgaben (Uhr, Geld, Zwanzigerfeld, Lineal …)
+  bild-objekte.js   Bilder ohne Lesen: Gegenstände in Fünfergruppen, Froschsprünge, Rechendreieck,
+                    Rechenkette, Stifte, Teilen
   bild-erweitert.js Weitere Bilder (Zahlenstrahl, Zahlenmauer, Stellentafel, Körper,
                     Würfelgebäude, Kästchengitter, Dose, Messbecher, Tabellen …)
   kunst.js          Avatar, Monster, Landschaften, Münzen, Medaillen
@@ -178,6 +186,7 @@ modules/            Aufgabenmodule + _vorlage.js
   formen-muster.js, geometrie.js                                Raum & Form, Muster
   groessen.js, groessen-mehr.js                                 Größen & Messen
   daten-sach.js, muster-daten.js, sachaufgaben-gross.js         Daten, Muster, Sachaufgaben
+  lesefrei.js       Aufgaben fast ohne Lesen (Bilder + Vorlesen), vor allem Klasse 1
 events/             Jahreszeiten-Events (herbst.js, winter.js)
 extras/             Zusatzfunktionen (ueberraschungen.js, zauberwesen.js)
 tools/

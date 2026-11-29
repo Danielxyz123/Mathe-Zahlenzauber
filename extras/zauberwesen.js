@@ -61,7 +61,9 @@
       } else if (n) ctx.html.push('<p class="tier-info">' + esc(l.namen[w.form]) + ': noch ' + n.fehltXp + ' Kraft bis zur Entwicklung</p>');
     }
     // Wildes Wesen (erst, wenn das Kind schon eins hat)
-    if (anzahl(P) && !P.wesenBegegnung && Math.random() < B.begegnung) {
+    // Wildes Wesen nur als Belohnung für gute Leistung (fehlerfreier Sieg, siehe balance.wesen)
+    const leistung = (k.falsch || 0) <= (B.begegnungMaxFehler === undefined ? 99 : B.begegnungMaxFehler);
+    if (anzahl(P) && !P.wesenBegegnung && leistung && Math.random() < B.begegnung) {
       const moeglich = W.WESEN.filter(l => !daten(P)[l.id] && l.gebiete.indexOf(k.g.id) >= 0);
       const gew = moeglich.map(l => l.selten ? B.seltenFaktor : 1), summe = gew.reduce((a, b) => a + b, 0);
       let r = Math.random() * summe, wahl = null;

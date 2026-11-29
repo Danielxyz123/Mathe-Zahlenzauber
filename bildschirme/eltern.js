@@ -40,6 +40,13 @@
       b.onclick = () => { Z.P.quartal = q; speichern(); eltern(); };
       qw.appendChild(b);
     });
+    // Vorlesen: auto (Klasse 1 an) | immer | nie
+    const vw = $('#el-vorlesen'); vw.innerHTML = '';
+    [['auto', 'Automatisch' + (Z.P.klasse === 1 ? ' (an)' : ' (aus)')], ['immer', 'Immer'], ['nie', 'Nie']].forEach(([wert, text]) => {
+      const b = el('button', 'wahl' + ((Z.P.vorlesen || 'auto') === wert ? ' an' : ''), text);
+      b.onclick = () => { Z.P.vorlesen = wert; speichern(); eltern(); };
+      vw.appendChild(b);
+    });
     const mo = new Date().getMonth();
     $('#el-quartal-info').textContent = 'Gerade aktiv: ' + ZZ.quartal(Z.P) + '. Quartal' + (Z.P.quartal ? ' (fest eingestellt)' : ' (nach Datum)') +
       '. Neue Themen kommen im Lauf des Schuljahres dazu und werden schrittweise schwerer.' + (mo === 7 || mo === 8 ? ' Neues Schuljahr? Bitte oben die Klasse anpassen.' : '');
@@ -63,7 +70,7 @@
         const auto = m.klassen.indexOf(Z.P.klasse) >= 0;
         const ov = (Z.P.modulWahl || {})[m.id];
         const tr = el('tr', '', '<td><input type="checkbox" id="mod-' + m.id + '"' + (ZZ.modulAktiv(Z.P, m) ? ' checked' : '') + ' aria-label="' + esc(m.titel) + ' aktiv"></td>' +
-          '<td><b>' + esc(m.titel) + '</b><small>' + esc(m.thema) + (m.beschreibung ? ' · ' + esc(m.beschreibung) : '') + (ov !== undefined ? ' · <em>manuell ' + (ov ? 'an' : 'aus') + '</em>' : '') + '</small></td>' +
+          '<td><b>' + esc(m.titel) + '</b>' + (m.lesefrei ? ' <span class="lesefrei-marke" title="wird vorgelesen, fast ohne Text">🔊 ohne Lesen</span>' : '') + '<small>' + esc(m.thema) + (m.beschreibung ? ' · ' + esc(m.beschreibung) : '') + (ov !== undefined ? ' · <em>manuell ' + (ov ? 'an' : 'aus') + '</em>' : '') + '</small></td>' +
           '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : ZZ.startStufe(m, Z.P)) + ' / ' + ZZ.maxStufe(m, Z.P) + '</td>' +
           '<td class="zahl">' + (q === null ? '–' : '<span class="quote ' + (q >= 80 ? 'gut' : q >= 60 ? 'mittel' : 'schwach') + '">' + q + ' %</span> <small>(' + n + ')</small>') + (s && s.zuSchwer ? '<small title="als zu schwer markiert">⚑ ' + s.zuSchwer + '× zu schwer</small>' : '') + '</td>');
         tr.querySelector('input').onchange = e => {
@@ -90,6 +97,7 @@
     G.speicherDauerhaftAnfragen().then(sicherungsStatus);   // Eltern sind da: Browser um dauerhaften Speicher bitten
     $('#el-export').onclick = async () => { const w = await G.sicherungExportieren(); if (w) { G.sprechToast(w === 'teilen' ? 'Im Menü „In Dateien sichern“ wählen.' : 'Spielstand wurde heruntergeladen.'); sicherungsStatus(); } };
     $('#el-import').onclick = () => G.sicherungImportieren();
+    if (G.konto) G.konto.elternAbschnitt();
     rueckmeldungen();
     dateiStatus();
     $('#el-datei-neu').onclick = async () => { if (await G.speicherdatei.anlegen()) G.sprechToast('Speicherdatei angelegt. Ab jetzt wird automatisch gespeichert.'); dateiStatus(); sicherungsStatus(); };

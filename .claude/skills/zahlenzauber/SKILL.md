@@ -22,6 +22,11 @@ Mathe-Abenteuer für Grundschulkinder: Zauberer-Avatar, Karte mit 4 Gebieten, K�
 - Commits nur mit der GitHub-Noreply-Adresse (`45572823+Danielxyz123@users.noreply.github.com`, ist in der lokalen git-Config gesetzt), nie mit der privaten E-Mail. Commit-Nachrichten auf Deutsch.
 - Release-Dateien heißen versioniert, z. B. `release/zahlenzauber_V3.html`; `release/zahlenzauber_V2.html` ist eine lokale Datei des Nutzers und wird nicht committet.
 
+## Elternkonto / Server
+
+Freiwilliges Elternkonto (E-Mail + Passwort) über Supabase; Code `kern/konto.js`, Konfiguration `daten/server.js` (nur URL + publishable key), Datenbank `supabase/einrichtung.sql`.
+**Alle Login-/Server-Details** (Projekt, Einstellungen, To-dos) stehen im **privaten** Repo `Danielxyz123/Zahlenzauber_Secrets` (lokal `C:\A_Daten\Git\Zahlenzauber_Secrets`, `README.md`). Änderungen an Supabase-Einstellungen dort nachtragen. Niemals secret/service_role key oder Passwörter in das öffentliche Spiel-Repo.
+
 ## Aufbau (wichtigste Dateien)
 
 | Datei | Inhalt |
@@ -51,6 +56,7 @@ Gemeinsamer Zustand: `ZZ.spiel.zustand` (`P` = aktives Profil, `D` = alle Daten,
 - Preise in der Frage mit Komma → Antwort in Euro mit `komma: true`, nicht in Cent.
 - Zahlenmauern: immer genau ein leerer Stein, mit einem Rechenschritt lösbar.
 - Neues Modul: in `index.html` eintragen, ggf. in `daten/lehrplan.js` ein Startquartal setzen, README-Tabelle ergänzen.
+- **Klasse 1 kann noch nicht sicher lesen:** Aufgaben für Klasse 1 möglichst `lesefrei: true` (Bilder statt Text, kurze Frage) und **immer** mit `sprich` (natürlicher Vorlesetext). Klasse 1 liest automatisch vor (`profil.vorlesen` auto|immer|nie). Bild-Bausteine in `grafik/bild-objekte.js` (menge, bildPlus, grosseZahl, froschStrahl, rechendreieck, rechenkette, stift, teilen; neue Gegenstände in `DINGE`/`NAMEN`). Bei mehreren Bild-Antworten `platzFuer` setzen, damit Gegenstände gleich groß sind (sonst vergleicht das Kind Größe statt Anzahl). Zahlenstrahlen schmal halten (≤ 12 Schritte sichtbar), sonst sind Zahlen auf dem Handy unlesbar.
 
 ## Schwierigkeit (engine.js, `ANPASSUNG`)
 
@@ -60,7 +66,7 @@ Startstufe nach Klasse; Einstufung (2 richtige in Folge bis zum ersten Fehler); 
 
 ## Zauberwesen
 
-12 Linien × 3 Formen, Elemente Feuer/Wasser/Pflanze/Blitz/Luft/Stein/Stern. Start: Auswahl aus 3 (`start: true`) nach dem ersten Sieg oder im Tier-Bildschirm. Aktives Wesen kämpft mit, Kraft: richtig +1, Sieg +3, Boss +8. Entwicklung: Form 2 bei 25 Kraft + 1 Boss, Form 3 bei 80 Kraft + 2 Bosse; Animation auf der Karte. Wilde Wesen nach Siegen (30 %, `gebiete`, `selten`). Profilfelder: `wesen`, `wesenAktiv`, `wesenEntwicklung`, `wesenBegegnung`, `wesenSpaeter`. Neues Wesen = Eintrag in `daten/wesen.js` (Teile: ohren, schwanz, extras – siehe Kopfkommentar).
+12 Linien × 3 Formen, Elemente Feuer/Wasser/Pflanze/Blitz/Luft/Stein/Stern. Start: Auswahl aus 3 (`start: true`) nach dem ersten Sieg oder im Tier-Bildschirm. Aktives Wesen kämpft mit, Kraft: richtig +1, Sieg +3, Boss +8. Entwicklung: Form 2 bei 50 Kraft + 1 Boss, Form 3 bei 150 Kraft + 2 Bosse; Animation auf der Karte. Wilde Wesen nur nach **fehlerfreien** Siegen (20 %, `begegnungMaxFehler`, `gebiete`, `selten`) – der Nutzer will, dass Wesen Leistung erfordern. Profilfelder: `wesen`, `wesenAktiv`, `wesenEntwicklung`, `wesenBegegnung`, `wesenSpaeter`. Neues Wesen = Eintrag in `daten/wesen.js` (Teile: ohren, schwanz, extras – siehe Kopfkommentar).
 
 ## Testablauf (vor jedem Online-Stellen)
 

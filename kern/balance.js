@@ -33,8 +33,9 @@ ZZ.balance = {
   ueberraschung: { schillernd: 0.08, truhe: 0.25, fund: 0.15 },
   wesen: {
     xpProRichtig: 1, xpSieg: 3, xpBoss: 8,      // Kraft für das aktive Zauberwesen
-    entwicklung: [{ xp: 25, bosse: 1 }, { xp: 80, bosse: 2 }],   // Form 1 → 2 und Form 2 → 3: Kraft und besiegte Bosse
-    begegnung: 0.3,                            // Chance auf ein wildes Wesen nach einem Sieg
+    entwicklung: [{ xp: 50, bosse: 1 }, { xp: 150, bosse: 2 }],  // Form 1 → 2 und Form 2 → 3: Kraft und besiegte Bosse
+    begegnung: 0.2,                            // Chance auf ein wildes Wesen nach einem Sieg …
+    begegnungMaxFehler: 0,                     // … aber nur, wenn der Kampf höchstens so viele Fehler hatte (0 = fehlerfrei)
     seltenFaktor: 0.25                         // seltene Wesen tauchen so viel seltener auf
   }
 };

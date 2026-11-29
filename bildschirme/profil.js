@@ -33,6 +33,10 @@
     const pd = $('#p-datei');
     pd.hidden = !(G.speicherdatei && G.speicherdatei.kann() && !Z.D.profile.length);
     pd.onclick = () => G.speicherdatei.oeffnen();
+    // Elternkonto: auf neuen Geräten anmelden, um die Kinder-Profile der Familie zu holen
+    const pk = $('#p-konto');
+    pk.hidden = !(G.konto && G.konto.aktiv() && !G.konto.sitzung());
+    pk.onclick = () => G.konto.anmeldeDialog('anmelden');
   }
 
   /* ===== Avatar erstellen / bearbeiten ===== */

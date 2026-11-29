@@ -317,6 +317,10 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .loesung small { font-weight: 700; color: var(--tinte-weich); }
 .ziffern .ok.breit { grid-column: span 3; height: 56px; }
 .ziffern .komma { font-size: 2rem; line-height: 1; }
+/* Bild-Antworten (lesefreie Aufgaben): untereinander, volle Breite, große Bilder */
+.optionen.bilder { grid-template-columns: 1fr; max-width: 520px; margin: 0 auto; }
+.optionen.bilder .option { padding: 8px 14px; min-height: 0; }
+.optionen.bilder .aufgabenbild { max-height: 120px; }
 
 </style>
 <style>/* css/laden.css */
@@ -632,6 +636,19 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .feedback-liste em { color: var(--gruen-s); font-style: normal; font-weight: 800; }
 #el-feedback-text { width: 100%; margin-top: 10px; resize: vertical; font: inherit; }
 
+/* Elternkonto */
+#konto-dlg .feld { width: 100%; margin-top: 10px; font: inherit; }
+.konto-ok { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: .88rem; font-weight: 700; color: var(--tinte-weich); text-align: left; }
+.konto-ok input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--blau); }
+.konto-fehler { min-height: 1.2em; margin: 8px 0 0; color: var(--rot-s); font-weight: 800; font-size: .9rem; }
+.konto-links { margin-top: 12px; font-size: .9rem; font-weight: 700; }
+.konto-links a, .konto-ok a { color: var(--blau-d); }
+.konto-wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+@media (max-width: 480px) { .konto-wahl { grid-template-columns: 1fr; } }
+.konto-wahl .knopf { display: flex; flex-direction: column; gap: 4px; height: auto; padding: 12px; text-align: center; }
+.konto-wahl small { font-weight: 700; font-size: .8rem; opacity: .85; line-height: 1.3; }
+.lesefrei-marke { font-size: .7rem; font-weight: 800; background: #e6f6ff; color: #1f66d1; border-radius: 999px; padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
+
 </style>
 <style>/* css/aufgaben.css */
 /* =====================================================================
@@ -719,6 +736,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     <div class="logo"><h1>Zahlenzauber</h1><p>Wer spielt heute?</p></div>
     <div class="profilliste" id="profilliste"></div>
     <button class="knopf gruen" id="p-datei" style="display:block;margin:24px auto 0" hidden>Speicherdatei öffnen</button>
+    <button class="knopf hell" id="p-konto" style="display:block;margin:18px auto 0" hidden>Mit Elternkonto anmelden</button>
     <button class="textlink" id="p-import">Spielstand aus Datei laden</button>
   </section>
 
@@ -795,11 +813,24 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     </div>
     <div class="blatt">
       <h3>Einstellungen</h3>
+      <div class="feldgruppe" style="margin-top:12px"><span>Aufgaben vorlesen</span><div class="wahlen" id="el-vorlesen"></div><small class="anleitung">Für Kinder, die noch nicht sicher lesen: Jede Aufgabe wird automatisch vorgelesen. „Automatisch“ = in Klasse 1 an.</small></div>
       <div class="feldgruppe" style="margin-top:12px"><span>Jahreszeiten-Event (zum Ausprobieren)</span><div class="wahlen" id="el-event"></div><small class="anleitung" id="el-event-info"></small></div>
       <div class="reihe" style="justify-content:flex-start;margin-top:10px">
         <button class="knopf hell" id="el-ton">Ton</button>
         <button class="knopf hell" id="el-reset">Lernstand zurücksetzen</button>
         <button class="knopf rot" id="el-loeschen">Profil löschen</button>
+      </div>
+    </div>
+    <div class="blatt" id="el-konto-blatt" hidden>
+      <h3>Elternkonto</h3>
+      <p class="anleitung">Mit einem Elternkonto sind alle Kinder-Profile auf jedem Gerät und in jedem Browser dabei – einfach dort anmelden. Gespeichert werden nur die E-Mail-Adresse und der Spielstand. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+      <div class="sicherung-status" id="el-konto-status"></div>
+      <div class="reihe" style="justify-content:flex-start;margin-top:12px">
+        <button class="knopf gruen" id="el-konto-an">Anmelden</button>
+        <button class="knopf hell" id="el-konto-neu">Konto anlegen</button>
+        <button class="knopf" id="el-konto-sync" hidden>Jetzt abgleichen</button>
+        <button class="knopf hell" id="el-konto-ab" hidden>Abmelden</button>
+        <button class="knopf rot" id="el-konto-loeschen" hidden>Konto löschen</button>
       </div>
     </div>
     <div class="blatt">
@@ -1262,8 +1293,9 @@ ZZ.balance = {
   ueberraschung: { schillernd: 0.08, truhe: 0.25, fund: 0.15 },
   wesen: {
     xpProRichtig: 1, xpSieg: 3, xpBoss: 8,      // Kraft für das aktive Zauberwesen
-    entwicklung: [{ xp: 25, bosse: 1 }, { xp: 80, bosse: 2 }],   // Form 1 → 2 und Form 2 → 3: Kraft und besiegte Bosse
-    begegnung: 0.3,                            // Chance auf ein wildes Wesen nach einem Sieg
+    entwicklung: [{ xp: 50, bosse: 1 }, { xp: 150, bosse: 2 }],  // Form 1 → 2 und Form 2 → 3: Kraft und besiegte Bosse
+    begegnung: 0.2,                            // Chance auf ein wildes Wesen nach einem Sieg …
+    begegnungMaxFehler: 0,                     // … aber nur, wenn der Kampf höchstens so viele Fehler hatte (0 = fehlerfrei)
     seltenFaktor: 0.25                         // seltene Wesen tauchen so viel seltener auf
   }
 };
@@ -1682,6 +1714,163 @@ ZZ.bild = (function () {
   }
 
   Object.assign(B, { wuerfel, zahlenhaus, zahlenstrahl, zahlenmauer, stellentafel, schriftlich, kaestchen, symbolInnen, koerper, wuerfelgebaeude, urne, messbecher, saeulenSkala, tabelle, tsd });
+})(ZZ.bild);
+
+</script>
+<script>/* grafik/bild-objekte.js */
+/* =====================================================================
+   ZAHLENZAUBER – Bild-Baukasten für Aufgaben ohne Lesen (vor allem Klasse 1)
+   Gegenstände (Apfel, Stern, Fisch …), Mengen in Fünfergruppen, Froschsprünge,
+   Rechendreiecke, Rechenketten, Stifte und gerechtes Teilen.
+   Neuer Gegenstand: unten in DINGE eine Zeichenfunktion und in NAMEN Einzahl/Mehrzahl ergänzen.
+   Alles im Stil von grafik/bild.js (SVG, ctx.bild.<name>).
+   ===================================================================== */
+(function (B) {
+  'use strict';
+  const svg = (w, hgt, inner, maxH, klasse) =>
+    '<svg class="aufgabenbild' + (klasse ? ' ' + klasse : '') + '" viewBox="0 0 ' + w + ' ' + hgt + '" style="max-height:' + (maxH || 170) + 'px" xmlns="http://www.w3.org/2000/svg" role="img">' + inner + '</svg>';
+  const TINTE = '#2b2350', LINIE = '#4a3f80';
+  const txt = (x, y, t, gr, farbe) => '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="' + (gr || 18) + '" fill="' + (farbe || TINTE) + '">' + t + '</text>';
+
+  /* ---------- Gegenstände: jeweils in ein Feld 40 × 40, Mitte (x, y) ---------- */
+  const DINGE = {
+    apfel: (x, y) => '<path d="M' + x + ' ' + (y - 9) + ' q-14 -8 -16 6 q0 16 16 17 q16 -1 16 -17 q-2 -14 -16 -6z" fill="#ff5d73" stroke="#b8304a" stroke-width="2"/>' +
+      '<path d="M' + x + ' ' + (y - 9) + ' q1 -6 4 -9" stroke="#6b3e1f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M' + (x + 3) + ' ' + (y - 14) + ' q8 -4 10 2 q-6 3 -10 -2z" fill="#3fbf5a"/>' +
+      '<ellipse cx="' + (x - 6) + '" cy="' + (y - 2) + '" rx="3" ry="5" fill="#fff" opacity=".5"/>',
+    stern: (x, y) => '<polygon points="' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => { const w = (i * 36 - 90) * Math.PI / 180, r = i % 2 ? 7.5 : 17; return (x + r * Math.cos(w)).toFixed(1) + ',' + (y + 1 + r * Math.sin(w)).toFixed(1); }).join(' ') + '" fill="#ffd23f" stroke="#c98a00" stroke-width="2" stroke-linejoin="round"/>',
+    ball: (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="15" fill="#4d8bff" stroke="#2556b0" stroke-width="2"/><path d="M' + (x - 15) + ' ' + y + ' q15 -9 30 0 M' + (x - 13) + ' ' + (y + 7) + ' q13 6 26 0" stroke="#fff" stroke-width="3" fill="none"/>',
+    fisch: (x, y) => '<path d="M' + (x + 8) + ' ' + y + ' l12 -9 v18z" fill="#ff9a3d" stroke="#c9601a" stroke-width="2" stroke-linejoin="round"/><ellipse cx="' + (x - 3) + '" cy="' + y + '" rx="14" ry="10" fill="#ffb347" stroke="#c9601a" stroke-width="2"/>' +
+      '<circle cx="' + (x - 9) + '" cy="' + (y - 2) + '" r="2.4" fill="' + TINTE + '"/>',
+    vogel: (x, y) => '<circle cx="' + x + '" cy="' + (y + 2) + '" r="13" fill="#5aa9ff" stroke="#2f6fc0" stroke-width="2"/><circle cx="' + (x + 6) + '" cy="' + (y - 9) + '" r="8" fill="#5aa9ff" stroke="#2f6fc0" stroke-width="2"/>' +
+      '<path d="M' + (x + 13) + ' ' + (y - 10) + ' l7 2 l-7 3z" fill="#ffb020"/><circle cx="' + (x + 8) + '" cy="' + (y - 11) + '" r="1.8" fill="' + TINTE + '"/><path d="M' + (x - 9) + ' ' + (y + 1) + ' q8 -6 12 4" stroke="#2f6fc0" stroke-width="2.5" fill="none"/>',
+    blume: (x, y) => [0, 72, 144, 216, 288].map(w => { const r = w * Math.PI / 180; return '<circle cx="' + (x + 9 * Math.cos(r)).toFixed(1) + '" cy="' + (y + 9 * Math.sin(r)).toFixed(1) + '" r="7" fill="#ff8fc7" stroke="#d1508f" stroke-width="1.5"/>'; }).join('') +
+      '<circle cx="' + x + '" cy="' + y + '" r="6" fill="#ffd23f" stroke="#c98a00" stroke-width="1.5"/>',
+    keks: (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="15" fill="#e8b46a" stroke="#a8742c" stroke-width="2"/>' + [[-6, -5], [5, -6], [0, 3], [-7, 7], [7, 6]].map(([a, b]) => '<circle cx="' + (x + a) + '" cy="' + (y + b) + '" r="2.4" fill="#6b3e1f"/>').join(''),
+    herz: (x, y) => '<path d="M' + x + ' ' + (y + 14) + ' l-14 -14 q-6 -8 0 -13 q7 -5 14 3 q7 -8 14 -3 q6 5 0 13z" fill="#ff5d73" stroke="#b8304a" stroke-width="2" stroke-linejoin="round"/>'
+  };
+  const NAMEN = { apfel: ['Apfel', 'Äpfel'], stern: ['Stern', 'Sterne'], ball: ['Ball', 'Bälle'], fisch: ['Fisch', 'Fische'], vogel: ['Vogel', 'Vögel'],
+    blume: ['Blume', 'Blumen'], keks: ['Keks', 'Kekse'], herz: ['Herz', 'Herzen'] };
+  const dingName = (name, n) => (NAMEN[name] || [name, name])[n === 1 ? 0 : 1];
+
+  /* Platz für n Dinge: Reihen zu höchstens 10, nach je 5 eine Lücke (Fünferbündelung zum schnellen Zählen) */
+  function plaetze(n, proReihe) {
+    const pr = proReihe || 10, p = [];
+    for (let i = 0; i < n; i++) { const sp = i % pr, r = Math.floor(i / pr); p.push([24 + sp * 42 + (sp >= 5 ? 14 : 0), 24 + r * 44]); }
+    return { p, w: 24 + (Math.min(n, pr) - 1) * 42 + (Math.min(n, pr) > 5 ? 14 : 0) + 24, h: 24 + (Math.ceil(n / pr) - 1) * 44 + 24 };
+  }
+  /* Menge: n Dinge, die letzten „weg“ davon durchgestrichen (wegnehmen).
+     opt.platzFuer = m: Bildfläche so groß wie für m Dinge – damit Gegenstände in mehreren
+     Antwortbildern gleich groß sind (sonst würde 1 Ball riesig, 5 Bälle klein dargestellt). */
+  function menge(name, n, opt) {
+    const o = opt || {}, zeichne = DINGE[name] || DINGE.apfel, L = plaetze(Math.max(1, n), o.proReihe);
+    if (o.platzFuer && o.platzFuer > n) { const R = plaetze(o.platzFuer, o.proReihe); L.w = R.w; L.h = R.h; }
+    let s = '';
+    L.p.slice(0, n).forEach(([x, y], i) => {
+      const weg = o.weg && i >= n - o.weg;
+      s += '<g' + (weg ? ' opacity=".4"' : '') + '>' + zeichne(x, y) + '</g>';
+      if (weg) s += '<path d="M' + (x - 14) + ' ' + (y - 14) + ' L' + (x + 14) + ' ' + (y + 14) + ' M' + (x + 14) + ' ' + (y - 14) + ' L' + (x - 14) + ' ' + (y + 14) + '" stroke="#e0244a" stroke-width="4" stroke-linecap="round"/>';
+    });
+    return svg(Math.max(L.w, 48), L.h, s, o.maxH || Math.min(170, 54 + L.h * .9), o.klasse);
+  }
+  /* Bildrechnung: a Dinge  +  b Dinge  (für Plusaufgaben mit Bildern) */
+  function bildPlus(name, a, b) {
+    const zeichne = DINGE[name] || DINGE.apfel, L1 = plaetze(a, 5), L2 = plaetze(b, 5);
+    let s = '', dx = L1.w + 50;
+    L1.p.forEach(([x, y]) => { s += zeichne(x, y); });
+    s += txt(L1.w + 25, Math.max(L1.h, L2.h) / 2 + 10, '+', 34, LINIE);
+    L2.p.forEach(([x, y]) => { s += zeichne(x + dx, y); });
+    return svg(dx + L2.w, Math.max(L1.h, L2.h), s, 150);
+  }
+  /* Große Zahl (für „Zahl und Menge“) */
+  function grosseZahl(n) {
+    return svg(120, 110, '<rect x="4" y="4" width="112" height="102" rx="22" fill="#fff6d8" stroke="#e6c35a" stroke-width="3"/>' + txt(60, 78, n, 66, TINTE), 120);
+  }
+
+  /* Froschsprünge auf dem Zahlenstrahl: von–bis in Schritten, Frosch bei start, Bögen für die Sprünge.
+     spruenge = [+3, -2 …]; zielZeigen = false → am Ende steht „?“ */
+  function froschStrahl(von, bis, schritt, start, spruenge, zielZeigen) {
+    const n = Math.round((bis - von) / schritt), w = 40 * n + 60, x = v => 30 + (v - von) / schritt * 40, y = 160;
+    let s = '<line x1="14" y1="' + y + '" x2="' + (w - 10) + '" y2="' + y + '" stroke="' + LINIE + '" stroke-width="3"/><path d="M' + (w - 10) + ' ' + (y - 7) + ' l10 7 l-10 7" fill="' + LINIE + '"/>';
+    for (let i = 0; i <= n; i++) {
+      const v = von + i * schritt, gross = n <= 20 || v % (schritt * 5) === 0;
+      s += '<line x1="' + x(v) + '" y1="' + (y - (gross ? 9 : 5)) + '" x2="' + x(v) + '" y2="' + (y + (gross ? 9 : 5)) + '" stroke="' + LINIE + '" stroke-width="2"/>';
+      if (gross) s += txt(x(v), y + 30, v, n > 20 ? 13 : 16);
+    }
+    let pos = start;
+    spruenge.forEach((sp, i) => {
+      // Bögen gestaffelt (zweiter Sprung höher), damit sich die Schilder nicht überdecken
+      const a = x(pos), b = x(pos + sp), mitte = (a + b) / 2, hoehe = 44 + i * 34 + Math.min(16, Math.abs(b - a) / 8);
+      s += '<path d="M' + a + ' ' + (y - 10) + ' Q' + mitte + ' ' + (y - 10 - hoehe * 2) + ' ' + b + ' ' + (y - 10) + '" fill="none" stroke="' + (sp > 0 ? '#3fae4a' : '#e0743a') + '" stroke-width="3" stroke-dasharray="6 4"/>';
+      s += '<path d="M' + b + ' ' + (y - 10) + ' l' + (sp > 0 ? -9 : 9) + ' -6 l0 10z" fill="' + (sp > 0 ? '#3fae4a' : '#e0743a') + '"/>';
+      s += '<rect x="' + (mitte - 22) + '" y="' + (y - 10 - hoehe - 26) + '" width="44" height="24" rx="12" fill="#fff" stroke="' + (sp > 0 ? '#3fae4a' : '#e0743a') + '" stroke-width="2"/>' + txt(mitte, y - 10 - hoehe - 9, (sp > 0 ? '+' : '−') + Math.abs(sp), 15, sp > 0 ? '#2a8a3a' : '#b85a24');
+      pos += sp;
+    });
+    // Frosch am Start
+    const fx = x(start);
+    s += '<g><ellipse cx="' + fx + '" cy="' + (y - 16) + '" rx="14" ry="10" fill="#6cc94f" stroke="#3a8a2e" stroke-width="2"/><circle cx="' + (fx - 6) + '" cy="' + (y - 26) + '" r="5" fill="#fff" stroke="#3a8a2e" stroke-width="1.5"/><circle cx="' + (fx + 6) + '" cy="' + (y - 26) + '" r="5" fill="#fff" stroke="#3a8a2e" stroke-width="1.5"/>' +
+      '<circle cx="' + (fx - 6) + '" cy="' + (y - 26) + '" r="2" fill="' + TINTE + '"/><circle cx="' + (fx + 6) + '" cy="' + (y - 26) + '" r="2" fill="' + TINTE + '"/><path d="M' + (fx - 5) + ' ' + (y - 14) + ' q5 4 10 0" stroke="#2a6a24" stroke-width="1.8" fill="none"/></g>';
+    if (!zielZeigen) s += '<circle cx="' + x(pos) + '" cy="' + y + '" r="13" fill="#fff3b0" stroke="#c98a00" stroke-width="2.5"/>' + txt(x(pos), y + 6, '?', 17, '#c98a00');
+    return svg(w, 200, s, 210);
+  }
+
+  /* Rechendreieck: innen drei Zahlen (Ecken), außen je die Summe der beiden Nachbarn.
+     innen = [a, b, c], aussen = [a+b, b+c, a+c]; null = „?“ */
+  function rechendreieck(innen, aussen) {
+    const P = [[150, 40], [60, 190], [240, 190]];                       // Ecken des Dreiecks
+    const I = [[150, 92], [100, 168], [200, 168]];                      // innere Felder
+    const A = [[78, 108], [150, 222], [222, 108]];                      // äußere Felder: (a+b) links, (b+c) unten, (a+c) rechts
+    const feld = (x, y, v, rund) => (rund ? '<circle cx="' + x + '" cy="' + y + '" r="24"' : '<rect x="' + (x - 30) + '" y="' + (y - 20) + '" width="60" height="40" rx="10"') +
+      ' fill="' + (v === null ? '#fff3b0' : '#fff') + '" stroke="' + (v === null ? '#c98a00' : LINIE) + '" stroke-width="2.5"/>' + txt(x, y + 7, v === null ? '?' : B.tsd ? B.tsd(v) : v, String(v).length > 3 ? 15 : 20, v === null ? '#c98a00' : TINTE);
+    let s = '<polygon points="' + P.map(p => p.join(',')).join(' ') + '" fill="#efe9ff" stroke="' + LINIE + '" stroke-width="3" stroke-linejoin="round"/>';
+    s += '<line x1="150" y1="92" x2="100" y2="168" stroke="#c9c3e6" stroke-width="2"/><line x1="100" y1="168" x2="200" y2="168" stroke="#c9c3e6" stroke-width="2"/><line x1="200" y1="168" x2="150" y2="92" stroke="#c9c3e6" stroke-width="2"/>';
+    I.forEach(([x, y], i) => { s += feld(x, y, innen[i], true); });
+    A.forEach(([x, y], i) => { s += feld(x, y, aussen[i], false); });
+    return svg(300, 250, s, 230);
+  }
+
+  /* Rechenkette: werte = [Start, …], schritte = ['+3', '−2', …]; null in werte = „?“ */
+  function rechenkette(werte, schritte) {
+    const bw = 62, gap = 74, w = werte.length * bw + (werte.length - 1) * gap + 8;
+    let s = '';
+    werte.forEach((v, i) => {
+      const x = 4 + i * (bw + gap);
+      s += '<rect x="' + x + '" y="34" width="' + bw + '" height="46" rx="12" fill="' + (v === null ? '#fff3b0' : i === 0 ? '#e6f6ff' : '#fff') + '" stroke="' + (v === null ? '#c98a00' : LINIE) + '" stroke-width="2.5"/>';
+      // null = gesuchtes Feld („?“), '' = leeres Zwischenfeld zum Selberrechnen
+      s += txt(x + bw / 2, 65, v === null ? '?' : v === '' ? '' : (B.tsd ? B.tsd(v) : v), String(v).length > 4 ? 15 : 20, v === null ? '#c98a00' : TINTE);
+      if (i < schritte.length) {
+        const ax = x + bw + 6, bx = x + bw + gap - 6;
+        s += '<path d="M' + ax + ' 57 L' + (bx - 6) + ' 57" stroke="' + LINIE + '" stroke-width="2.5"/><path d="M' + bx + ' 57 l-9 -6 v12z" fill="' + LINIE + '"/>';
+        s += '<rect x="' + ((ax + bx) / 2 - 26) + '" y="4" width="52" height="24" rx="12" fill="#efe9ff" stroke="#8e5bea" stroke-width="1.5"/>' + txt((ax + bx) / 2, 22, schritte[i], 15, '#5b3fd0');
+      }
+    });
+    return svg(w, 86, s, 110);
+  }
+
+  /* Stift der Länge l (in Kästchen), optional mit Kästchenraster zum Abzählen */
+  function stift(l, farbe, raster) {
+    const k = 22, w = 14 * k + 16;
+    let s = '';
+    if (raster) { for (let i = 0; i <= 14; i++) s += '<line x1="' + (8 + i * k) + '" y1="4" x2="' + (8 + i * k) + '" y2="40" stroke="#d9d2ee" stroke-width="1"/>'; s += '<line x1="8" y1="4" x2="' + (8 + 14 * k) + '" y2="4" stroke="#d9d2ee"/><line x1="8" y1="40" x2="' + (8 + 14 * k) + '" y2="40" stroke="#d9d2ee"/>'; }
+    const e = 8 + l * k;
+    s += '<rect x="8" y="12" width="' + (l * k - 16) + '" height="20" rx="3" fill="' + farbe + '" stroke="' + LINIE + '" stroke-width="2"/>';
+    s += '<path d="M' + (e - 16) + ' 12 L' + e + ' 22 L' + (e - 16) + ' 32z" fill="#f6d9a8" stroke="' + LINIE + '" stroke-width="2" stroke-linejoin="round"/><path d="M' + (e - 5) + ' 19 L' + e + ' 22 L' + (e - 5) + ' 25z" fill="' + TINTE + '"/>';
+    return svg(w, 44, s, 56);
+  }
+
+  /* Gerecht teilen: n Dinge oben, k leere Teller unten */
+  function teilen(name, n, k) {
+    const zeichne = DINGE[name] || DINGE.keks, L = plaetze(n, 10);
+    let s = '';
+    L.p.forEach(([x, y]) => { s += zeichne(x, y); });
+    const tw = 86, ges = k * tw + (k - 1) * 18, x0 = Math.max(0, (Math.max(L.w, ges) - ges) / 2), ty = L.h + 30;
+    for (let i = 0; i < k; i++) {
+      const cx = x0 + tw / 2 + i * (tw + 18);
+      s += '<ellipse cx="' + cx + '" cy="' + ty + '" rx="' + (tw / 2) + '" ry="16" fill="#fff" stroke="' + LINIE + '" stroke-width="2.5"/><ellipse cx="' + cx + '" cy="' + ty + '" rx="' + (tw / 2 - 12) + '" ry="9" fill="none" stroke="#d9d2ee" stroke-width="2"/>';
+    }
+    return svg(Math.max(L.w, ges), ty + 20, s, 190);
+  }
+
+  Object.assign(B, { menge, bildPlus, grosseZahl, froschStrahl, rechendreieck, rechenkette, stift, teilen, dingName, DINGE });
 })(ZZ.bild);
 
 </script>
@@ -2707,6 +2896,8 @@ ZZ.kontakt = {
    ===================================================================== */
 ZZ.lehrplan = {
   // Klasse 1: erst Mengen und Zahlen bis 10, dann Plus/Minus, ab dem 3. Quartal bis 20, Geld und Uhr
+  // (zaehlen, mehr-weniger, zahl-menge, bild-rechnen, laengen-vergleich sind ab dem 1. Quartal dabei)
+  'frosch': { 1: 2 }, 'rechenkette': { 1: 2 }, 'teilen-bild': { 1: 3 }, 'rechendreieck': { 1: 3 },
   'minus-10': { 1: 2 }, 'nachbarzahlen': { 1: 2 }, 'aufgabenfamilie': { 1: 2 }, 'zahlenfolgen': { 1: 2 },
   'sachaufgaben': { 1: 2 }, 'zahlenmauer': { 1: 2 },
   'rechnen-20': { 1: 3 }, 'zehner-einer': { 1: 3 }, 'verdoppeln': { 1: 3 }, 'geld': { 1: 3 },
@@ -2731,6 +2922,22 @@ ZZ.lehrplan = {
   // Klasse 4: Zahlenraum bis zur Million, dann schriftlich multiplizieren, später dividieren
   'schriftlich-mal': { 4: 2 },
   'schriftlich-geteilt': { 4: 3 }
+};
+
+</script>
+<script>/* daten/server.js */
+/* =====================================================================
+   ZAHLENZAUBER – Verbindung zum Server für Elternkonten (Supabase)
+   url:        Projekt-Adresse, z. B. 'https://abcdefgh.supabase.co'
+   schluessel: der öffentliche „anon / publishable“-Schlüssel des Projekts.
+               Er darf im Quelltext stehen: Was jemand damit darf, regeln die Zugriffsregeln
+               in supabase/einrichtung.sql (jeder sieht nur seinen eigenen Spielstand).
+               NIEMALS den „service_role / secret“-Schlüssel hier eintragen!
+   Leer lassen: Das Spiel läuft ohne Konten, die Knöpfe dafür sind ausgeblendet.
+   ===================================================================== */
+ZZ.server = {
+  url: 'https://qxuxyixjfxmptxjlmgns.supabase.co',
+  schluessel: 'sb_publishable_sXFl1JdbXhARcAYUIzJK4w_zUJR5sgS'
 };
 
 </script>
@@ -4243,6 +4450,231 @@ ZZ.lehrplan = {
 })();
 
 </script>
+<script>/* modules/lesefrei.js */
+/* =====================================================================
+   ZAHLENZAUBER – Aufgaben fast ohne Lesen (vor allem Klasse 1)
+   Jede Aufgabe zeigt vor allem Bilder und hat einen Sprechtext (sprich), der in
+   Klasse 1 automatisch vorgelesen wird. Auf dem Bildschirm steht höchstens eine kurze Frage.
+   lesefrei: true markiert solche Module (Vorlese-Knopf hervorgehoben, Elternbereich).
+   Bilder kommen aus grafik/bild-objekte.js (ctx.bild.menge, froschStrahl, rechendreieck …).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const h = ZZ.h;
+  const kl = (ctx, min, max) => Math.min(max, Math.max(min, ctx.klasse || min));
+  const tsd = n => ZZ.bild.tsd(n);
+  const DINGE = () => Object.keys(ZZ.bild.DINGE);
+  const name = (d, n) => ZZ.bild.dingName(d, n);
+  /* Zählhilfe für die Erklärung: „5, 10 und noch 3 sind 13“ */
+  function zaehlweise(n) {
+    if (n < 6) return 'Es sind ' + n + '.';
+    const f = Math.floor(n / 5), rest = n % 5, schritte = Array.from({ length: f }, (_, i) => (i + 1) * 5).join(', ');
+    return 'Zähle in Fünferschritten: ' + schritte + (rest ? ' und noch ' + rest + ' sind ' + n : '') + '.';
+  }
+
+  /* ---------- Zählen ---------- */
+  ZZ.modul({
+    id: 'zaehlen', titel: 'Zählen', klassen: [1], bereich: 'zahlen', thema: 'Mengen zählen', typ: 'eingabe', stufen: 3, lesefrei: true,
+    beschreibung: 'Gegenstände zählen. Stufe 1 bis 6, Stufe 2 bis 10, Stufe 3 bis 20 – immer in Fünfergruppen angeordnet',
+    erzeuge(stufe, ctx) {
+      const d = h.wahl(DINGE()), n = stufe === 1 ? h.zufall(2, 6) : stufe === 2 ? h.zufall(5, 10) : h.zufall(11, 20);
+      return { frage: 'Wie viele?', bild: ctx.bild.menge(d, n), antwort: n,
+        sprich: 'Wie viele ' + name(d, 2) + ' siehst du?', erklaerung: zaehlweise(n) };
+    }
+  });
+
+  /* ---------- Wo sind mehr? ---------- */
+  ZZ.modul({
+    id: 'mehr-weniger', titel: 'Wo sind mehr?', klassen: [1], bereich: 'zahlen', thema: 'Mengen vergleichen', typ: 'auswahl', stufen: 3, lesefrei: true,
+    beschreibung: 'Zwei Bilder vergleichen und auf das mit mehr (oder weniger) tippen. Stufe 1 großer Unterschied, Stufe 2 knapp, Stufe 3 bis 20',
+    erzeuge(stufe, ctx) {
+      const d = h.wahl(DINGE());
+      let a, b;
+      if (stufe === 1) { a = h.zufall(1, 3); b = a + h.zufall(2, 4); }
+      else if (stufe === 2) { a = h.zufall(3, 8); b = a + h.zufall(1, 2); }
+      else { a = h.zufall(8, 17); b = a + h.zufall(1, 3); }
+      if (Math.random() < 0.5) { const t = a; a = b; b = t; }
+      const mehr = stufe === 1 || Math.random() < 0.6;
+      const richtig = mehr ? (a > b ? 'links' : 'rechts') : (a < b ? 'links' : 'rechts');
+      const groesser = Math.max(a, b), bild = n => ctx.bild.menge(d, n, { maxH: 120, proReihe: 5, platzFuer: groesser });   // gleiche Größe in beiden Bildern
+      return { frage: mehr ? 'Wo sind mehr?' : 'Wo sind weniger?', antwort: richtig,
+        optionen: [{ wert: 'links', anzeige: bild(a) }, { wert: 'rechts', anzeige: bild(b) }],
+        sprich: (mehr ? 'Wo sind mehr ' : 'Wo sind weniger ') + name(d, 2) + '? Tippe auf das Bild.',
+        erklaerung: 'Links sind ' + a + ', rechts sind ' + b + '. ' + Math.max(a, b) + ' ist mehr als ' + Math.min(a, b) + '.' };
+    }
+  });
+
+  /* ---------- Zahl und Menge ---------- */
+  ZZ.modul({
+    id: 'zahl-menge', titel: 'Zahl und Menge', klassen: [1], bereich: 'zahlen', thema: 'Zahlen und Mengen zuordnen', typ: 'auswahl', stufen: 3, lesefrei: true,
+    beschreibung: 'Zur Zahl das passende Bild finden – oder zum Bild die passende Zahl. Stufe 1 bis 5, Stufe 2 bis 10, Stufe 3 bis 20',
+    erzeuge(stufe, ctx) {
+      const max = stufe === 1 ? 5 : stufe === 2 ? 10 : 20, min = stufe === 3 ? 6 : 1;
+      const n = h.zufall(min, max), d = h.wahl(DINGE());
+      const andere = h.zahlOptionen(n, 3, Math.max(1, min - 2), max + 2, stufe === 1 ? 2 : 3);
+      if (Math.random() < 0.5) {
+        // Zahl zeigen, Bild wählen
+        return { frage: 'Welches Bild passt?', bild: ctx.bild.grosseZahl(n), antwort: String(n),
+          optionen: andere.map(z => ({ wert: String(z), anzeige: ctx.bild.menge(d, z, { maxH: 100, proReihe: 5, platzFuer: Math.max.apply(null, andere) }) })),
+          sprich: 'Wo sind genau ' + n + ' ' + name(d, n) + '? Tippe auf das Bild.', erklaerung: 'Auf dem richtigen Bild sind ' + n + ' ' + name(d, n) + '. ' + zaehlweise(n) };
+      }
+      // Bild zeigen, Zahl wählen
+      return { frage: 'Welche Zahl passt?', bild: ctx.bild.menge(d, n), antwort: String(n), optionen: andere.map(String),
+        sprich: 'Wie viele ' + name(d, 2) + ' sind das? Tippe auf die Zahl.', erklaerung: zaehlweise(n) };
+    }
+  });
+
+  /* ---------- Rechnen mit Bildern ---------- */
+  ZZ.modul({
+    id: 'bild-rechnen', titel: 'Rechnen mit Bildern', klassen: [1], bereich: 'zahlen', thema: 'Plus und Minus mit Bildern', typ: 'eingabe', stufen: 3, lesefrei: true,
+    beschreibung: 'Stufe 1 dazutun (bis 10), Stufe 2 wegnehmen (durchgestrichen), Stufe 3 bis 20 mit Rechnung darunter',
+    erzeuge(stufe, ctx) {
+      const d = h.wahl(DINGE());
+      if (stufe === 2) {
+        const n = h.zufall(4, 10), w = h.zufall(1, n - 1);
+        return { frage: n + ' − ' + w + ' = ☐', bild: ctx.bild.menge(d, n, { weg: w }), antwort: n - w,
+          sprich: 'Da sind ' + n + ' ' + name(d, n) + '. ' + w + (w === 1 ? ' wird' : ' werden') + ' weggenommen. Wie viele bleiben übrig?',
+          erklaerung: n + ' weniger ' + w + ' sind ' + (n - w) + '. Zähle die Bilder ohne Kreuz.' };
+      }
+      const a = stufe === 1 ? h.zufall(1, 6) : h.zufall(6, 10), b = stufe === 1 ? h.zufall(1, 10 - a) : h.zufall(3, 20 - a);
+      return { frage: stufe === 3 ? a + ' + ' + b + ' = ☐' : 'Wie viele zusammen?', bild: ctx.bild.bildPlus(d, a, b), antwort: a + b,
+        sprich: a + ' ' + name(d, a) + ' und ' + b + ' ' + name(d, b) + '. Wie viele sind es zusammen?',
+        erklaerung: a + ' + ' + b + ' = ' + (a + b) + '. Zähle erst links, dann rechts weiter.' };
+    }
+  });
+
+  /* ---------- Länger oder kürzer ---------- */
+  const STIFTFARBEN = ['#ff5d73', '#4d8bff', '#3fae4a', '#ffb020', '#8e5bea'];
+  ZZ.modul({
+    id: 'laengen-vergleich', titel: 'Länger oder kürzer', klassen: [1], bereich: 'groessen', thema: 'Längen vergleichen', typ: 'auswahl', stufen: 3, lesefrei: true,
+    beschreibung: 'Den längsten oder kürzesten Stift finden. Stufe 1 deutlicher Unterschied, Stufe 2 knapp, Stufe 3 Kästchen abzählen',
+    erzeuge(stufe, ctx) {
+      if (stufe === 3) {
+        const l = h.zufall(3, 13);
+        return { typ: 'eingabe', frage: 'Wie viele Kästchen lang?', bild: ctx.bild.stift(l, h.wahl(STIFTFARBEN), true), antwort: l,
+          sprich: 'Wie viele Kästchen ist der Stift lang? Zähle die Kästchen.', erklaerung: 'Der Stift reicht über ' + l + ' Kästchen.' };
+      }
+      const basis = h.zufall(4, 7), abstand = stufe === 1 ? 3 : 1;
+      const laengen = h.mische([basis, basis + abstand, basis + 2 * abstand]);
+      const farben = h.mische(STIFTFARBEN).slice(0, 3), lang = Math.random() < 0.5;
+      const ziel = lang ? Math.max.apply(null, laengen) : Math.min.apply(null, laengen);
+      return { frage: lang ? 'Welcher ist am längsten?' : 'Welcher ist am kürzesten?', antwort: String(laengen.indexOf(ziel)),
+        optionen: laengen.map((l, i) => ({ wert: String(i), anzeige: ctx.bild.stift(l, farben[i], false) })),
+        sprich: 'Welcher Stift ist am ' + (lang ? 'längsten' : 'kürzesten') + '? Tippe auf den Stift.',
+        erklaerung: 'Lege die Stifte in Gedanken nebeneinander: Der ' + (lang ? 'längste' : 'kürzeste') + ' ragt am ' + (lang ? 'weitesten' : 'wenigsten') + ' heraus.' };
+    }
+  });
+
+  /* ---------- Froschsprünge (Zahlenstrahl) ---------- */
+  ZZ.modul({
+    id: 'frosch', skaliert: true, titel: 'Froschsprünge', klassen: [1, 2], bereich: 'zahlen', thema: 'Rechnen am Zahlenstrahl', typ: 'eingabe', stufen: 3, lesefrei: true,
+    beschreibung: 'Wo landet der Frosch? Stufe 1 ein Sprung vorwärts, Stufe 2 auch rückwärts, Stufe 3 zwei Sprünge. Klasse 2 bis 100',
+    erzeuge(stufe, ctx) {
+      const k = kl(ctx, 1, 2);
+      let von, bis, schritt, start, spruenge;
+      if (k === 1) {
+        von = 0; bis = stufe === 1 ? 10 : 20; schritt = 1;
+        start = h.zufall(stufe === 1 ? 0 : 2, bis - 3);
+        // Sprungweiten begrenzt, damit der gezeigte Ausschnitt klein und gut lesbar bleibt
+        spruenge = stufe === 1 ? [h.zufall(1, bis - start)] : stufe === 2 ? [Math.random() < 0.5 ? h.zufall(1, Math.min(9, bis - start)) : -h.zufall(1, Math.min(9, start))] : null;
+        if (stufe === 3) { const a = h.zufall(1, Math.min(5, bis - start - 1)); const b = -h.zufall(1, Math.min(6, start + a)); spruenge = [a, b]; }
+      } else if (stufe < 3) {
+        von = 0; bis = 100; schritt = 10; start = h.zufall(0, 7) * 10;
+        spruenge = stufe === 1 ? [h.zufall(1, (100 - start) / 10) * 10] : [Math.random() < 0.5 && start < 100 ? h.zufall(1, (100 - start) / 10) * 10 : -h.zufall(1, Math.max(1, start / 10)) * 10];
+        if (start + spruenge[0] < 0) spruenge = [h.zufall(1, (100 - start) / 10) * 10];
+      } else {
+        von = h.zufall(0, 8) * 10; bis = von + 20; schritt = 1; start = h.zufall(von + 2, bis - 6);
+        const a = h.zufall(2, Math.min(5, bis - start - 1)), b = -h.zufall(1, Math.min(6, start + a - von)); spruenge = [a, b];
+      }
+      // Nur den Ausschnitt zeigen, in dem gesprungen wird (höchstens 12 Schritte breit) – sonst werden die Zahlen auf dem Handy winzig
+      if (schritt === 1 && bis - von > 12) {
+        let p = start; const orte = [start]; spruenge.forEach(x => { p += x; orte.push(p); });
+        const lo = Math.min.apply(null, orte), hi = Math.max.apply(null, orte);
+        if (hi - lo <= 11) { const unten = von; von = Math.max(unten, lo - 1); bis = von + 12; if (bis > unten + 20) { bis = unten + 20; von = bis - 12; } }
+      }
+      const ziel = spruenge.reduce((s, x) => s + x, start);
+      const wort = x => (x > 0 ? x + ' vorwärts' : -x + ' zurück');
+      return { frage: start + spruenge.map(x => (x > 0 ? ' + ' : ' − ') + Math.abs(x)).join('') + ' = ☐', bild: ctx.bild.froschStrahl(von, bis, schritt, start, spruenge, false), antwort: ziel,
+        sprich: 'Der Frosch sitzt auf der ' + start + '. Er springt ' + spruenge.map(wort).join(', dann ') + '. Wo landet er?',
+        erklaerung: 'Von ' + start + ' aus ' + spruenge.map(wort).join(', dann ') + ': Der Frosch landet auf der ' + ziel + '.' };
+    }
+  });
+
+  /* ---------- Gerecht teilen ---------- */
+  ZZ.modul({
+    id: 'teilen-bild', titel: 'Gerecht teilen', klassen: [1, 2], bereich: 'zahlen', thema: 'Verteilen', typ: 'eingabe', stufen: 3, stufenFuer: { 1: 2 }, lesefrei: true,
+    beschreibung: 'Kekse gerecht auf Teller verteilen. Stufe 1 auf 2 Teller, Stufe 2 auf 3 oder 4, Stufe 3 bis 5 Teller (Klasse 2)',
+    erzeuge(stufe, ctx) {
+      const k = stufe === 1 ? 2 : stufe === 2 ? h.zufall(3, 4) : h.zufall(3, 5), q = h.zufall(1, stufe === 1 ? 5 : stufe === 2 ? 4 : 6), n = k * q;
+      return { frage: 'Wie viele auf jeden Teller?', bild: ctx.bild.teilen('keks', n, k), antwort: q,
+        sprich: 'Verteile die ' + n + ' Kekse gerecht auf ' + k + ' Teller. Wie viele Kekse kommen auf jeden Teller?',
+        erklaerung: 'Lege reihum auf jeden Teller einen Keks, bis keiner übrig ist: Jeder Teller bekommt ' + q + '. (' + k + ' · ' + q + ' = ' + n + ')' };
+    }
+  });
+
+  /* ---------- Rechendreiecke ---------- */
+  ZZ.modul({
+    id: 'rechendreieck', skaliert: true, titel: 'Rechendreiecke', klassen: [1, 2, 3], bereich: 'zahlen', thema: 'Addition/Subtraktion', typ: 'eingabe', stufen: 3, lesefrei: true,
+    beschreibung: 'Zwei innere Zahlen ergeben zusammen die Zahl außen dazwischen. Immer nur ein Feld leer. Stufe 1 außen (plus), Stufe 2 innen (minus), Stufe 3 größere Zahlen',
+    erzeuge(stufe, ctx) {
+      const k = kl(ctx, 1, 3);
+      const max = { 1: [5, 10, 10], 2: [20, 40, 50], 3: [100, 300, 500] }[k][stufe - 1], rund = k === 3 ? 10 : 1;
+      const zahl = () => Math.max(1, Math.round(h.zufall(1, max) / rund) * rund);
+      const innen = [zahl(), zahl(), zahl()], aussen = [innen[0] + innen[1], innen[1] + innen[2], innen[0] + innen[2]];
+      if (k === 1 && Math.max.apply(null, aussen) > 20) return this.erzeuge(stufe, ctx);
+      const zeigI = innen.slice(), zeigA = aussen.slice();
+      let ant, erkl;
+      if (stufe === 1 || (stufe === 3 && Math.random() < 0.5)) {
+        const i = h.zufall(0, 2); zeigA[i] = null; ant = aussen[i];
+        const [p, q] = [[0, 1], [1, 2], [0, 2]][i];
+        erkl = tsd(innen[p]) + ' + ' + tsd(innen[q]) + ' = ' + tsd(ant);
+      } else {
+        const i = h.zufall(0, 2); zeigI[i] = null; ant = innen[i];
+        // passendes äußeres Feld mit bekanntem Nachbarn
+        const wahl = [[0, 1, 0], [0, 2, 2], [1, 0, 0], [1, 2, 1], [2, 1, 1], [2, 0, 2]].filter(x => x[0] === i)[0];   // [fehlend, Nachbar, äußeres Feld]
+        erkl = tsd(aussen[wahl[2]]) + ' − ' + tsd(innen[wahl[1]]) + ' = ' + tsd(ant);
+      }
+      return { frage: 'Welche Zahl fehlt?', hinweis: 'Zwei Zahlen innen ergeben zusammen die Zahl außen.', bild: ctx.bild.rechendreieck(zeigI, zeigA), antwort: ant,
+        sprich: 'Im Rechendreieck ergeben zwei Zahlen innen zusammen die Zahl außen dazwischen. Welche Zahl fehlt?', erklaerung: erkl };
+    }
+  });
+
+  /* ---------- Rechenketten ---------- */
+  ZZ.modul({
+    id: 'rechenkette', skaliert: true, titel: 'Rechenketten', klassen: [1, 2, 3, 4], bereich: 'zahlen', thema: 'Rechnen in Schritten', typ: 'eingabe', stufen: 3, lesefrei: true,
+    beschreibung: 'Von Kästchen zu Kästchen rechnen. Stufe 1 ein Schritt, Stufe 2 zwei Schritte, Stufe 3 drei Schritte. Zahlenraum passend zur Klasse, ab Klasse 2 auch mal und geteilt',
+    erzeuge(stufe, ctx) {
+      const k = kl(ctx, 1, 4);
+      const max = { 1: 20, 2: 100, 3: 1000, 4: 10000 }[k];
+      const groesse = { 1: [1, 9], 2: [2, 30], 3: [10, 300], 4: [100, 3000] }[k];
+      const rund = k === 3 ? 10 : k === 4 ? 100 : 1;
+      let wert = Math.round(h.zufall(1, max / 2) / rund) * rund || rund;
+      const werte = [wert], schritte = [], anzahl = stufe;
+      for (let i = 0; i < anzahl; i++) {
+        let op, z, neu;
+        for (let v = 0; v < 30; v++) {
+          op = k >= 2 && stufe === 3 && Math.random() < 0.35 ? h.wahl(['·', ':']) : h.wahl(['+', '−']);
+          if (op === '·') { z = h.wahl(k === 2 ? [2, 3, 5] : [2, 3, 4, 5, 10]); neu = wert * z; }
+          else if (op === ':') { z = h.wahl([2, 3, 4, 5, 10]); neu = wert % z === 0 ? wert / z : -1; }
+          else { z = Math.max(rund, Math.round(h.zufall(groesse[0], groesse[1]) / rund) * rund); neu = op === '+' ? wert + z : wert - z; }
+          if (neu >= 0 && neu <= max) break;
+          neu = -1;
+        }
+        if (neu < 0) { op = '+'; z = 0; neu = wert; }
+        if (z === 0) return this.erzeuge(stufe, ctx);
+        schritte.push(op + ' ' + tsd(z)); werte.push(neu); wert = neu;
+      }
+      const ant = werte[werte.length - 1];
+      // Zwischenergebnisse als leere Kästchen: das Kind rechnet Schritt für Schritt
+      const zeig = werte.map((w, i) => i === 0 ? w : i === werte.length - 1 ? null : '');
+      return { frage: 'Welche Zahl kommt am Ende heraus?', bild: ctx.bild.rechenkette(zeig, schritte.map(s => s.replace('−', '−'))), antwort: ant,
+        sprich: 'Rechne von Kästchen zu Kästchen. Du startest bei ' + werte[0] + '. ' + schritte.map(s => s.replace('+', 'plus').replace('−', 'minus').replace('·', 'mal').replace(':', 'geteilt durch')).join(', dann ') + '. Welche Zahl kommt am Ende heraus?',
+        erklaerung: werte.map(tsd).join(' → ') };
+    }
+  });
+})();
+
+</script>
 <!-- Jahreszeiten-Events: neue Datei in events/ anlegen und hier eintragen -->
 <script>/* events/herbst.js */
 /* Event: Blätterwirbel (Herbst) – Vorlage für weitere Events */
@@ -4447,7 +4879,9 @@ ZZ.lehrplan = {
       } else if (n) ctx.html.push('<p class="tier-info">' + esc(l.namen[w.form]) + ': noch ' + n.fehltXp + ' Kraft bis zur Entwicklung</p>');
     }
     // Wildes Wesen (erst, wenn das Kind schon eins hat)
-    if (anzahl(P) && !P.wesenBegegnung && Math.random() < B.begegnung) {
+    // Wildes Wesen nur als Belohnung für gute Leistung (fehlerfreier Sieg, siehe balance.wesen)
+    const leistung = (k.falsch || 0) <= (B.begegnungMaxFehler === undefined ? 99 : B.begegnungMaxFehler);
+    if (anzahl(P) && !P.wesenBegegnung && leistung && Math.random() < B.begegnung) {
       const moeglich = W.WESEN.filter(l => !daten(P)[l.id] && l.gebiete.indexOf(k.g.id) >= 0);
       const gew = moeglich.map(l => l.selten ? B.seltenFaktor : 1), summe = gew.reduce((a, b) => a + b, 0);
       let r = Math.random() * summe, wahl = null;
@@ -5023,6 +5457,322 @@ ZZ.lehrplan = {
 })();
 
 </script>
+<script>/* kern/konto.js */
+/* =====================================================================
+   ZAHLENZAUBER – Elternkonto (Supabase): Anmelden und Spielstand abgleichen
+   - Freiwillig. Ohne Anmeldung bleibt alles wie bisher im Browser-Speicher.
+   - Ein Konto pro Familie (E-Mail + Passwort). Gespeichert wird der ganze Spielstand
+     des Geräts (alle Kinder-Profile) als ein Datensatz in public.spielstaende.
+   - Abgleich: Jeder Stand hat einen Zeitstempel (Z.D.gespeichertAm). Z.D.abgleichStand merkt,
+     bei welchem Stand Gerät und Server zuletzt gleich waren.
+       Server neuer, Gerät unverändert → Server übernehmen.
+       Gerät neuer, Server unverändert → hochladen.
+       Beide geändert → Eltern fragen, welcher Stand bleiben soll.
+   - Kein fremdes Paket: direkte Aufrufe der Supabase-Schnittstellen (läuft auch auf Safari 15).
+   - Anmeldung liegt getrennt vom Spielstand unter localStorage['zahlenzauber.konto'].
+   ===================================================================== */
+(function () {
+  'use strict';
+  const G = ZZ.spiel, Z = G.zustand;
+  const S = ZZ.server || {};
+  const KEY = 'zahlenzauber.konto';
+  const esc = (...a) => G.esc(...a);
+  const aktiv = () => !!(S.url && S.schluessel);
+  const K = { status: 'abgemeldet', meldung: '', letzter: null };     // abgemeldet | bereit | laeuft | offline | fehler
+
+  /* ---------- Sitzung ---------- */
+  function sitzung() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.url === S.url ? s : null; } catch (e) { return null; } }
+  function sitzungSetzen(s) { try { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch (e) { /* Speicher gesperrt */ } }
+  function ausAntwort(a) {
+    return { url: S.url, zugang: a.access_token, erneuern: a.refresh_token, ablauf: Date.now() + (Number(a.expires_in) || 3600) * 1000,
+      nutzer: a.user ? { id: a.user.id, email: a.user.email } : null };
+  }
+
+  /* ---------- Schnittstelle ---------- */
+  async function anfrage(pfad, opt) {
+    const o = opt || {};
+    const kopf = { apikey: S.schluessel, 'Content-Type': 'application/json' };
+    if (o.zugang) kopf.Authorization = 'Bearer ' + o.zugang;
+    if (o.kopf) Object.keys(o.kopf).forEach(k => { kopf[k] = o.kopf[k]; });
+    let antwort;
+    try { antwort = await fetch(S.url + pfad, { method: o.methode || 'GET', headers: kopf, body: o.daten !== undefined ? JSON.stringify(o.daten) : undefined }); }
+    catch (e) { const f = new Error('offline'); f.offline = true; throw f; }
+    const text = await antwort.text();
+    let json = null; try { json = text ? JSON.parse(text) : null; } catch (e) { json = null; }
+    if (!antwort.ok) {
+      const f = new Error((json && (json.msg || json.error_description || json.message || json.error)) || ('Fehler ' + antwort.status));
+      f.status = antwort.status; f.code = json && (json.error_code || json.code); throw f;
+    }
+    return json;
+  }
+  /* gültiger Zugang (erneuert ihn bei Bedarf) */
+  async function zugang() {
+    let s = sitzung(); if (!s) return null;
+    if (s.ablauf - 60000 > Date.now()) return s.zugang;
+    try {
+      const a = await anfrage('/auth/v1/token?grant_type=refresh_token', { methode: 'POST', daten: { refresh_token: s.erneuern } });
+      s = ausAntwort(a); sitzungSetzen(s); return s.zugang;
+    } catch (e) {
+      if (!e.offline) { sitzungSetzen(null); K.status = 'abgemeldet'; }
+      throw e;
+    }
+  }
+  const nutzerId = () => { const s = sitzung(); return s && s.nutzer && s.nutzer.id; };
+
+  /* Fehlermeldungen der Schnittstelle in verständliches Deutsch */
+  function deutsch(e) {
+    const m = String(e && e.message || '').toLowerCase(), c = String(e && e.code || '');
+    if (e && e.offline) return 'Keine Verbindung zum Internet.';
+    if (c === 'invalid_credentials' || m.indexOf('invalid login') >= 0) return 'E-Mail oder Passwort stimmt nicht.';
+    if (c === 'email_not_confirmed' || m.indexOf('not confirmed') >= 0) return 'Bitte zuerst die E-Mail bestätigen (Link in der Mail), dann anmelden.';
+    if (c === 'user_already_exists' || m.indexOf('already registered') >= 0) return 'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.';
+    if (c === 'weak_password' || m.indexOf('password should') >= 0) return 'Das Passwort ist zu kurz oder zu einfach (mindestens 8 Zeichen).';
+    if (c === 'over_email_send_rate_limit' || m.indexOf('rate limit') >= 0) return 'Gerade wurden zu viele E-Mails verschickt. Bitte später noch einmal versuchen.';
+    if (m.indexOf('invalid') >= 0 && m.indexOf('email') >= 0) return 'Die E-Mail-Adresse ist ungültig.';
+    return 'Das hat nicht geklappt (' + (e && e.message || 'unbekannter Fehler') + ').';
+  }
+  const zurueckAdresse = () => location.origin + location.pathname;
+
+  /* ---------- Anmelden, Registrieren, Passwort ---------- */
+  async function anmelden(email, passwort) {
+    const a = await anfrage('/auth/v1/token?grant_type=password', { methode: 'POST', daten: { email, password: passwort } });
+    sitzungSetzen(ausAntwort(a)); K.status = 'bereit';
+    await abgleichen('anmeldung');
+  }
+  async function registrieren(email, passwort) {
+    const a = await anfrage('/auth/v1/signup?redirect_to=' + encodeURIComponent(zurueckAdresse()), { methode: 'POST', daten: { email, password: passwort } });
+    if (a && a.access_token) { sitzungSetzen(ausAntwort(a)); K.status = 'bereit'; await abgleichen('anmeldung'); return 'angemeldet'; }
+    return 'bestaetigen';      // Supabase schickt eine Bestätigungs-Mail
+  }
+  async function passwortVergessen(email) {
+    await anfrage('/auth/v1/recover?redirect_to=' + encodeURIComponent(zurueckAdresse()), { methode: 'POST', daten: { email } });
+  }
+  async function passwortSetzen(neu) {
+    await anfrage('/auth/v1/user', { methode: 'PUT', zugang: await zugang(), daten: { password: neu } });
+  }
+  async function abmelden() {
+    try { const z = await zugang(); if (z) await anfrage('/auth/v1/logout', { methode: 'POST', zugang: z }); } catch (e) { /* trotzdem lokal abmelden */ }
+    sitzungSetzen(null); K.status = 'abgemeldet'; delete Z.D.abgleichStand; G.speichern();
+  }
+  async function kontoLoeschen() {
+    await anfrage('/rest/v1/rpc/konto_loeschen', { methode: 'POST', zugang: await zugang(), daten: {} });
+    sitzungSetzen(null); K.status = 'abgemeldet'; delete Z.D.abgleichStand; G.speichern();
+  }
+
+  /* ---------- Abgleich ---------- */
+  async function serverLesen() {
+    const r = await anfrage('/rest/v1/spielstaende?select=daten,stand&user_id=eq.' + encodeURIComponent(nutzerId()), { zugang: await zugang() });
+    return r && r[0] ? r[0] : null;
+  }
+  async function serverStand() {
+    const r = await anfrage('/rest/v1/spielstaende?select=stand&user_id=eq.' + encodeURIComponent(nutzerId()), { zugang: await zugang() });
+    return r && r[0] ? Number(r[0].stand) : null;
+  }
+  async function hochladen() {
+    const stand = Z.D.gespeichertAm || Date.now();
+    const daten = Object.assign({}, Z.D); delete daten.abgleichStand; delete daten.speicherdatei;
+    await anfrage('/rest/v1/spielstaende?on_conflict=user_id', { methode: 'POST', zugang: await zugang(),
+      kopf: { Prefer: 'resolution=merge-duplicates,return=minimal' }, daten: { user_id: nutzerId(), daten, stand } });
+    Z.D.abgleichStand = stand; Z.D.gespeichertAm = stand; ZZ.speichern();
+  }
+  /* Server-Stand übernehmen: geprüft wie eine Sicherungsdatei, dann neu starten */
+  function uebernehmen(row, still) {
+    const p = G.sicherungPruefen(JSON.stringify(row.daten));
+    if (!p.ok) throw new Error('Spielstand auf dem Server ist beschädigt: ' + p.fehler);
+    const d = p.daten; d.gespeichertAm = Number(row.stand); d.abgleichStand = Number(row.stand);
+    localStorage.setItem(ZZ.KEY, JSON.stringify(d));
+    if (!still) G.overlay('<h2>Spielstand geladen</h2><p>Der Spielstand aus dem Elternkonto wird geladen …</p>', 'fest');
+    setTimeout(() => location.reload(), still ? 50 : 900);
+  }
+  /* Kurzbeschreibung je Kind, damit Eltern die Stände unterscheiden können */
+  const namen = d => (d && Array.isArray(d.profile) ? d.profile.map(x => esc(x.name) + ': ' + ((x.statistik && x.statistik.aufgaben) || 0) + ' Aufgaben, ' + (x.muenzen || 0) + ' Münzen').join('<br>') : '') || 'keine Kinder';
+  const zeit = ms => { const d = new Date(Number(ms)); return isNaN(d) || !ms ? 'unbekannt' : d.toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+
+  function konfliktFragen(row) {
+    return new Promise(fertig => {
+      const k = G.overlay('<h2>Welchen Spielstand behalten?</h2><p>Auf diesem Gerät und im Elternkonto gibt es verschiedene Spielstände.</p>' +
+        '<div class="konto-wahl"><button class="knopf" id="kw-server"><b>Aus dem Elternkonto</b><small>' + namen(row.daten) + '<br>Stand: ' + esc(zeit(row.stand)) + '</small></button>' +
+        '<button class="knopf hell" id="kw-geraet"><b>Von diesem Gerät</b><small>' + namen(Z.D) + '<br>Stand: ' + esc(zeit(Z.D.gespeichertAm)) + '</small></button></div>' +
+        '<p class="anleitung">Der andere Stand wird dabei ersetzt. Tipp: Vorher im Elternbereich „Spielstand sichern“.</p>', 'fest');
+      k.querySelector('#kw-server').onclick = () => { G.schliesseOverlay(); fertig('server'); };
+      k.querySelector('#kw-geraet').onclick = () => { G.schliesseOverlay(); fertig('geraet'); };
+    });
+  }
+
+  let laeuft = false, nochmal = false;
+  async function abgleichen(anlass) {
+    if (!aktiv() || !sitzung()) { K.status = 'abgemeldet'; return; }
+    if (laeuft) { nochmal = true; return; }
+    laeuft = true; K.status = 'laeuft'; zeigeStatus();
+    try {
+      const basis = Z.D.abgleichStand || 0, lokal = Z.D.gespeichertAm || 0, hatLokal = (Z.D.profile || []).length > 0;
+      if (anlass === 'speichern') {
+        // schneller Weg: nur den Zeitstempel prüfen, dann hochladen
+        const st = await serverStand();
+        if (st === null || st <= basis) { if (hatLokal) await hochladen(); }
+        else { const row = await serverLesen(); await entscheiden(row, basis, lokal, hatLokal, anlass); }
+      } else {
+        const row = await serverLesen();
+        if (!row) { if (hatLokal) await hochladen(); }
+        else await entscheiden(row, basis, lokal, hatLokal, anlass);
+      }
+      K.status = 'bereit'; K.meldung = ''; K.letzter = Date.now();
+    } catch (e) {
+      K.status = e.offline ? 'offline' : sitzung() ? 'fehler' : 'abgemeldet'; K.meldung = deutsch(e);
+      console.warn('[Zahlenzauber] Abgleich', e);
+    }
+    laeuft = false; zeigeStatus();
+    if (nochmal) { nochmal = false; abgleichen('speichern'); }
+  }
+  async function entscheiden(row, basis, lokal, hatLokal, anlass) {
+    const st = Number(row.stand) || 0;
+    if (st === lokal && st === basis) return;                                  // alles gleich
+    const serverNeu = st > basis, lokalNeu = lokal > basis;
+    if (!hatLokal) return uebernehmen(row, anlass === 'start');                // Gerät leer → Konto übernehmen
+    if (!basis && anlass !== 'anmeldung' && st === lokal) { Z.D.abgleichStand = st; ZZ.speichern(); return; }
+    if (serverNeu && !lokalNeu && basis) return uebernehmen(row, anlass === 'start');
+    if (lokalNeu && !serverNeu) return hochladen();
+    // beide geändert (oder erste Anmeldung mit Daten auf beiden Seiten)
+    if (JSON.stringify(row.daten.profile) === JSON.stringify(Z.D.profile)) { Z.D.abgleichStand = st; Z.D.gespeichertAm = Math.max(st, lokal); ZZ.speichern(); return hochladen(); }
+    const wahl = await konfliktFragen(row);
+    if (wahl === 'server') return uebernehmen(row, false);
+    Z.D.gespeichertAm = Date.now(); return hochladen();
+  }
+
+  /* Nach jedem Speichern im Spiel kurz warten, dann hochladen */
+  let timer = null;
+  const speichernAlt = G.speichern;
+  G.speichern = function () {
+    const r = speichernAlt.apply(this, arguments);
+    if (aktiv() && sitzung()) { clearTimeout(timer); timer = setTimeout(() => abgleichen('speichern'), 2500); }
+    return r;
+  };
+  window.addEventListener('online', () => { if (aktiv() && sitzung()) abgleichen('speichern'); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && aktiv() && sitzung() && !ZZ.spiel.zustand.kampf) abgleichen('sichtbar'); });
+
+  /* ---------- Rückkehr aus E-Mail-Links (Bestätigung, Passwort zurücksetzen) ---------- */
+  async function linkAuswerten() {
+    if (!aktiv() || !location.hash || location.hash.indexOf('=') < 0) return false;
+    const h = {}; location.hash.slice(1).split('&').forEach(t => { const i = t.indexOf('='); if (i > 0) h[decodeURIComponent(t.slice(0, i))] = decodeURIComponent(t.slice(i + 1).replace(/\+/g, ' ')); });
+    if (!h.access_token && !h.error && !h.error_description) return false;
+    history.replaceState(null, '', location.pathname + location.search);
+    if (h.error || h.error_description) { meldung('Link ungültig', (h.error_description || h.error) + '. Bitte noch einmal versuchen.'); return true; }
+    const s = { url: S.url, zugang: h.access_token, erneuern: h.refresh_token, ablauf: Date.now() + (Number(h.expires_in) || 3600) * 1000, nutzer: null };
+    sitzungSetzen(s);
+    try { const u = await anfrage('/auth/v1/user', { zugang: h.access_token }); s.nutzer = { id: u.id, email: u.email }; sitzungSetzen(s); }
+    catch (e) { sitzungSetzen(null); meldung('Anmeldung fehlgeschlagen', deutsch(e)); return true; }
+    K.status = 'bereit';
+    if (h.type === 'recovery') neuesPasswortDialog();
+    else { G.sprechToast('E-Mail bestätigt – du bist angemeldet.'); await abgleichen('anmeldung'); }
+    return true;
+  }
+
+  /* ---------- Fenster ---------- */
+  function meldung(titel, text) {
+    const k = G.overlay('<h2>' + esc(titel) + '</h2><p>' + esc(text) + '</p><div class="reihe"><button class="knopf" id="m-ok">OK</button></div>');
+    k.querySelector('#m-ok').onclick = G.schliesseOverlay;
+  }
+  function neuesPasswortDialog() {
+    const k = G.overlay('<h2>Neues Passwort</h2><p>Bitte ein neues Passwort für das Elternkonto wählen (mindestens 8 Zeichen).</p>' +
+      '<input class="feld" id="np-pw" type="password" autocomplete="new-password" placeholder="Neues Passwort">' +
+      '<input class="feld" id="np-pw2" type="password" autocomplete="new-password" placeholder="Neues Passwort wiederholen"><p class="konto-fehler" id="np-f"></p>' +
+      '<div class="reihe"><button class="knopf gruen" id="np-ok">Speichern</button></div>', 'fest');
+    k.querySelector('#np-ok').onclick = async () => {
+      const pw = k.querySelector('#np-pw').value;
+      if (pw.length < 8) { k.querySelector('#np-f').textContent = 'Mindestens 8 Zeichen.'; return; }
+      if (pw !== k.querySelector('#np-pw2').value) { k.querySelector('#np-f').textContent = 'Die beiden Passwörter sind nicht gleich.'; return; }
+      try { await passwortSetzen(pw); G.schliesseOverlay(); G.sprechToast('Neues Passwort gespeichert.'); abgleichen('anmeldung'); }
+      catch (e) { k.querySelector('#np-f').textContent = deutsch(e); }
+    };
+  }
+  /* Anmelde-/Registrier-Fenster (Startbildschirm und Elternbereich) */
+  function anmeldeDialog(modus) {
+    let m = modus || 'anmelden';
+    const k = G.overlay('<div id="konto-dlg"></div>', 'fest');
+    const box = k.querySelector('#konto-dlg');
+    const zeichnen = () => {
+      const reg = m === 'registrieren', verg = m === 'vergessen';
+      box.innerHTML = '<h2>' + (reg ? 'Elternkonto anlegen' : verg ? 'Passwort vergessen' : 'Mit Elternkonto anmelden') + '</h2>' +
+        '<p class="anleitung">' + (reg ? 'Mit einem Elternkonto sind alle Kinder-Profile auf jedem Gerät dabei. Gespeichert werden nur die E-Mail-Adresse und der Spielstand (Spitznamen und Fortschritt).'
+          : verg ? 'Wir schicken einen Link, mit dem du ein neues Passwort setzen kannst.' : 'Dann sind alle Kinder-Profile deiner Familie auf diesem Gerät.') + '</p>' +
+        '<input class="feld" id="k-mail" type="email" autocomplete="email" inputmode="email" placeholder="E-Mail-Adresse der Eltern">' +
+        (verg ? '' : '<input class="feld" id="k-pw" type="password" autocomplete="' + (reg ? 'new-password' : 'current-password') + '" placeholder="Passwort' + (reg ? ' (mindestens 8 Zeichen)' : '') + '">') +
+        (reg ? '<input class="feld" id="k-pw2" type="password" autocomplete="new-password" placeholder="Passwort wiederholen">' : '') +
+        (reg ? '<label class="konto-ok"><input type="checkbox" id="k-ok"><span>Ich bin erziehungsberechtigt und habe die <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen.</span></label>' : '') +
+        '<p class="konto-fehler" id="k-f"></p>' +
+        '<div class="reihe"><button class="knopf gruen" id="k-los">' + (reg ? 'Konto anlegen' : verg ? 'Link schicken' : 'Anmelden') + '</button><button class="knopf hell" id="k-ab">Abbrechen</button></div>' +
+        '<p class="konto-links">' + (m !== 'anmelden' ? '<a href="#" data-m="anmelden">Ich habe schon ein Konto</a>' : '<a href="#" data-m="registrieren">Neues Elternkonto anlegen</a> · <a href="#" data-m="vergessen">Passwort vergessen?</a>') + '</p>';
+      box.querySelectorAll('[data-m]').forEach(a => a.onclick = e => { e.preventDefault(); m = a.dataset.m; zeichnen(); });
+      box.querySelector('#k-ab').onclick = G.schliesseOverlay;
+      const fehler = t => { box.querySelector('#k-f').textContent = t; };
+      box.querySelector('#k-los').onclick = async () => {
+        const mail = box.querySelector('#k-mail').value.trim(), pwF = box.querySelector('#k-pw'), pw = pwF ? pwF.value : '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return fehler('Bitte eine gültige E-Mail-Adresse eingeben.');
+        if (!verg && pw.length < (reg ? 8 : 1)) return fehler(reg ? 'Das Passwort braucht mindestens 8 Zeichen.' : 'Bitte das Passwort eingeben.');
+        if (reg && pw !== box.querySelector('#k-pw2').value) return fehler('Die beiden Passwörter sind nicht gleich.');
+        if (reg && !box.querySelector('#k-ok').checked) return fehler('Bitte bestätigen, dass du erziehungsberechtigt bist und die Datenschutzerklärung gelesen hast.');
+        const knopf = box.querySelector('#k-los'); knopf.disabled = true; fehler('');
+        try {
+          if (verg) { await passwortVergessen(mail); box.innerHTML = '<h2>E-Mail ist unterwegs</h2><p>Wenn es ein Konto für <b>' + esc(mail) + '</b> gibt, kommt gleich eine E-Mail mit einem Link. Bitte auf diesem Gerät öffnen.</p><div class="reihe"><button class="knopf" id="k-fertig">OK</button></div>'; }
+          else if (reg) {
+            const r = await registrieren(mail, pw);
+            if (r === 'bestaetigen') box.innerHTML = '<h2>Fast geschafft!</h2><p>Wir haben eine E-Mail an <b>' + esc(mail) + '</b> geschickt. Bitte auf den Link darin tippen – am besten auf diesem Gerät. Danach bist du angemeldet.</p><div class="reihe"><button class="knopf" id="k-fertig">OK</button></div>';
+            else { G.schliesseOverlay(); G.sprechToast('Elternkonto angelegt – der Spielstand wird jetzt gespeichert.'); }
+          } else { await anmelden(mail, pw); if (document.getElementById('konto-dlg')) G.schliesseOverlay(); G.sprechToast('Angemeldet.'); }
+          const f = box.querySelector('#k-fertig'); if (f) f.onclick = G.schliesseOverlay;
+          aktualisiereAnsichten();
+        } catch (e) { knopf.disabled = false; fehler(deutsch(e)); }
+      };
+    };
+    zeichnen();
+  }
+
+  /* Status-Text für Elternbereich und Startbildschirm */
+  function statusHtml() {
+    const s = sitzung();
+    if (!s) return '<div class="hinweis-klein">Nicht angemeldet. Der Spielstand liegt nur auf diesem Gerät.</div>';
+    const wer = 'Angemeldet als <b>' + esc(s.nutzer && s.nutzer.email || '?') + '</b>';
+    if (K.status === 'laeuft') return '<div class="ok">' + wer + ' · wird abgeglichen …</div>';
+    if (K.status === 'offline') return '<div class="warn">' + wer + ' · gerade offline – wird abgeglichen, sobald Internet da ist.</div>';
+    if (K.status === 'fehler') return '<div class="warn">' + wer + ' · ' + esc(K.meldung) + '</div>';
+    return '<div class="ok">' + wer + (K.letzter ? ' · abgeglichen um ' + new Date(K.letzter).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '') + '</div>';
+  }
+  function zeigeStatus() { const b = document.getElementById('el-konto-status'); if (b) b.innerHTML = statusHtml(); }
+  function aktualisiereAnsichten() {
+    if (!document.getElementById('s-eltern').hidden && G.eltern) G.eltern();
+    else if (!document.getElementById('s-profile').hidden && G.profilWahl) G.profilWahl();
+  }
+  /* Elternbereich: Abschnitt füllen (aufgerufen aus bildschirme/eltern.js) */
+  function elternAbschnitt() {
+    const blatt = document.getElementById('el-konto-blatt'); if (!blatt) return;
+    blatt.hidden = !aktiv(); if (!aktiv()) return;
+    const an = !!sitzung();
+    zeigeStatus();
+    document.getElementById('el-konto-an').hidden = an;
+    document.getElementById('el-konto-neu').hidden = an;
+    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen'].forEach(id => { document.getElementById(id).hidden = !an; });
+    document.getElementById('el-konto-an').onclick = () => anmeldeDialog('anmelden');
+    document.getElementById('el-konto-neu').onclick = () => anmeldeDialog('registrieren');
+    document.getElementById('el-konto-sync').onclick = () => abgleichen('manuell');
+    document.getElementById('el-konto-ab').onclick = async () => { await abmelden(); G.sprechToast('Abgemeldet. Der Spielstand bleibt auf diesem Gerät.'); G.eltern(); };
+    document.getElementById('el-konto-loeschen').onclick = () => {
+      const k = G.overlay('<h2>Elternkonto löschen?</h2><p>Das Konto und der Spielstand auf dem Server werden <b>endgültig gelöscht</b>. Auf diesem Gerät bleibt der Spielstand erhalten.</p><div class="reihe"><button class="knopf rot" id="j">Endgültig löschen</button><button class="knopf hell" id="n">Abbrechen</button></div>');
+      k.querySelector('#n').onclick = G.schliesseOverlay;
+      k.querySelector('#j').onclick = async () => { try { await kontoLoeschen(); G.schliesseOverlay(); G.sprechToast('Elternkonto gelöscht.'); G.eltern(); } catch (e) { G.schliesseOverlay(); meldung('Löschen nicht möglich', deutsch(e)); } };
+    };
+  }
+
+  G.konto = { aktiv, sitzung, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
+
+  /* Beim Start: Rückkehr aus E-Mail-Link auswerten, sonst abgleichen */
+  window.addEventListener('load', async () => {
+    if (!aktiv()) return;
+    const warLink = await linkAuswerten();
+    if (!warLink && sitzung()) abgleichen('start');
+  });
+})();
+
+</script>
 <script>/* bildschirme/profil.js */
 /* =====================================================================
    ZAHLENZAUBER – Bildschirm: Profilwahl und Avatar erstellen
@@ -5059,6 +5809,10 @@ ZZ.lehrplan = {
     const pd = $('#p-datei');
     pd.hidden = !(G.speicherdatei && G.speicherdatei.kann() && !Z.D.profile.length);
     pd.onclick = () => G.speicherdatei.oeffnen();
+    // Elternkonto: auf neuen Geräten anmelden, um die Kinder-Profile der Familie zu holen
+    const pk = $('#p-konto');
+    pk.hidden = !(G.konto && G.konto.aktiv() && !G.konto.sitzung());
+    pk.onclick = () => G.konto.anmeldeDialog('anmelden');
   }
 
   /* ===== Avatar erstellen / bearbeiten ===== */
@@ -5264,7 +6018,9 @@ ZZ.lehrplan = {
     html += '<div class="frage">' + (langerText ? '<span class="fragetext">' + a.frage + '</span>' : a.frage) + '</div>';
     if (a.bild) html += '<div class="bild">' + a.bild + '</div>';
     if (a.typ === 'auswahl') {
-      html += '<div class="optionen">' + a.optionen.map((o, i) => {
+      // Lesefreie Aufgaben mit Bild-Antworten: Bilder untereinander und groß (Kinderfinger, Längen vergleichen)
+      const bildAntworten = a.modul.lesefrei && a.optionen.some(o => typeof o === 'object');
+      html += '<div class="optionen' + (bildAntworten ? ' bilder' : '') + '">' + a.optionen.map((o, i) => {
         const w = typeof o === 'object' ? o.wert : o, z = typeof o === 'object' ? o.anzeige : esc(o);
         return '<button class="option" data-wert="' + esc(w) + '">' + z + '</button>';
       }).join('') + '</div>';
@@ -5276,8 +6032,13 @@ ZZ.lehrplan = {
     }
     box.innerHTML = html;
     box.classList.remove('neu'); void box.offsetWidth; box.classList.add('neu');
-    $('#vorlesen').onclick = () => vorlesen((a.hinweis ? a.hinweis + '. ' : '') + a.frage);
-    if (a.vorlesen) $('#vorlesen').classList.add('betont');
+    // Vorlesen: eigener Sprechtext der Aufgabe (sprich) oder Hinweis + Frage.
+    // Klasse 1 (Leseanfänger) automatisch; im Elternbereich einstellbar (profil.vorlesen: auto | immer | nie).
+    const sprechtext = a.sprich || ((a.hinweis ? a.hinweis + '. ' : '') + a.frage);
+    $('#vorlesen').onclick = () => vorlesen(sprechtext);
+    const auto = Z.P.vorlesen === 'immer' || (Z.P.vorlesen !== 'nie' && Z.P.klasse === 1);
+    if (a.vorlesen || a.modul.lesefrei || auto) $('#vorlesen').classList.add('betont');
+    if (auto) setTimeout(() => { if (Z.kampf && Z.kampf.aufgabe === a) vorlesen(sprechtext); }, 350);
     $('#zu-schwer').onclick = zuSchwer;
     box.querySelectorAll('.option').forEach(b => b.onclick = () => antworten(b.dataset.wert, b));
     box.querySelectorAll('.ziffern button').forEach(b => b.onclick = () => taste(b.dataset.z));
@@ -5741,6 +6502,13 @@ ZZ.lehrplan = {
       b.onclick = () => { Z.P.quartal = q; speichern(); eltern(); };
       qw.appendChild(b);
     });
+    // Vorlesen: auto (Klasse 1 an) | immer | nie
+    const vw = $('#el-vorlesen'); vw.innerHTML = '';
+    [['auto', 'Automatisch' + (Z.P.klasse === 1 ? ' (an)' : ' (aus)')], ['immer', 'Immer'], ['nie', 'Nie']].forEach(([wert, text]) => {
+      const b = el('button', 'wahl' + ((Z.P.vorlesen || 'auto') === wert ? ' an' : ''), text);
+      b.onclick = () => { Z.P.vorlesen = wert; speichern(); eltern(); };
+      vw.appendChild(b);
+    });
     const mo = new Date().getMonth();
     $('#el-quartal-info').textContent = 'Gerade aktiv: ' + ZZ.quartal(Z.P) + '. Quartal' + (Z.P.quartal ? ' (fest eingestellt)' : ' (nach Datum)') +
       '. Neue Themen kommen im Lauf des Schuljahres dazu und werden schrittweise schwerer.' + (mo === 7 || mo === 8 ? ' Neues Schuljahr? Bitte oben die Klasse anpassen.' : '');
@@ -5764,7 +6532,7 @@ ZZ.lehrplan = {
         const auto = m.klassen.indexOf(Z.P.klasse) >= 0;
         const ov = (Z.P.modulWahl || {})[m.id];
         const tr = el('tr', '', '<td><input type="checkbox" id="mod-' + m.id + '"' + (ZZ.modulAktiv(Z.P, m) ? ' checked' : '') + ' aria-label="' + esc(m.titel) + ' aktiv"></td>' +
-          '<td><b>' + esc(m.titel) + '</b><small>' + esc(m.thema) + (m.beschreibung ? ' · ' + esc(m.beschreibung) : '') + (ov !== undefined ? ' · <em>manuell ' + (ov ? 'an' : 'aus') + '</em>' : '') + '</small></td>' +
+          '<td><b>' + esc(m.titel) + '</b>' + (m.lesefrei ? ' <span class="lesefrei-marke" title="wird vorgelesen, fast ohne Text">🔊 ohne Lesen</span>' : '') + '<small>' + esc(m.thema) + (m.beschreibung ? ' · ' + esc(m.beschreibung) : '') + (ov !== undefined ? ' · <em>manuell ' + (ov ? 'an' : 'aus') + '</em>' : '') + '</small></td>' +
           '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : ZZ.startStufe(m, Z.P)) + ' / ' + ZZ.maxStufe(m, Z.P) + '</td>' +
           '<td class="zahl">' + (q === null ? '–' : '<span class="quote ' + (q >= 80 ? 'gut' : q >= 60 ? 'mittel' : 'schwach') + '">' + q + ' %</span> <small>(' + n + ')</small>') + (s && s.zuSchwer ? '<small title="als zu schwer markiert">⚑ ' + s.zuSchwer + '× zu schwer</small>' : '') + '</td>');
         tr.querySelector('input').onchange = e => {
@@ -5791,6 +6559,7 @@ ZZ.lehrplan = {
     G.speicherDauerhaftAnfragen().then(sicherungsStatus);   // Eltern sind da: Browser um dauerhaften Speicher bitten
     $('#el-export').onclick = async () => { const w = await G.sicherungExportieren(); if (w) { G.sprechToast(w === 'teilen' ? 'Im Menü „In Dateien sichern“ wählen.' : 'Spielstand wurde heruntergeladen.'); sicherungsStatus(); } };
     $('#el-import').onclick = () => G.sicherungImportieren();
+    if (G.konto) G.konto.elternAbschnitt();
     rueckmeldungen();
     dateiStatus();
     $('#el-datei-neu').onclick = async () => { if (await G.speicherdatei.anlegen()) G.sprechToast('Speicherdatei angelegt. Ab jetzt wird automatisch gespeichert.'); dateiStatus(); sicherungsStatus(); };

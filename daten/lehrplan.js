@@ -9,6 +9,8 @@
    ===================================================================== */
 ZZ.lehrplan = {
   // Klasse 1: erst Mengen und Zahlen bis 10, dann Plus/Minus, ab dem 3. Quartal bis 20, Geld und Uhr
+  // (zaehlen, mehr-weniger, zahl-menge, bild-rechnen, laengen-vergleich sind ab dem 1. Quartal dabei)
+  'frosch': { 1: 2 }, 'rechenkette': { 1: 2 }, 'teilen-bild': { 1: 3 }, 'rechendreieck': { 1: 3 },
   'minus-10': { 1: 2 }, 'nachbarzahlen': { 1: 2 }, 'aufgabenfamilie': { 1: 2 }, 'zahlenfolgen': { 1: 2 },
   'sachaufgaben': { 1: 2 }, 'zahlenmauer': { 1: 2 },
   'rechnen-20': { 1: 3 }, 'zehner-einer': { 1: 3 }, 'verdoppeln': { 1: 3 }, 'geld': { 1: 3 },

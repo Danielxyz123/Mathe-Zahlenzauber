@@ -90,6 +90,7 @@
     <div class="logo"><h1>Zahlenzauber</h1><p>Wer spielt heute?</p></div>
     <div class="profilliste" id="profilliste"></div>
     <button class="knopf gruen" id="p-datei" style="display:block;margin:24px auto 0" hidden>Speicherdatei öffnen</button>
+    <button class="knopf hell" id="p-konto" style="display:block;margin:18px auto 0" hidden>Mit Elternkonto anmelden</button>
     <button class="textlink" id="p-import">Spielstand aus Datei laden</button>
   </section>
 
@@ -166,11 +167,24 @@
     </div>
     <div class="blatt">
       <h3>Einstellungen</h3>
+      <div class="feldgruppe" style="margin-top:12px"><span>Aufgaben vorlesen</span><div class="wahlen" id="el-vorlesen"></div><small class="anleitung">Für Kinder, die noch nicht sicher lesen: Jede Aufgabe wird automatisch vorgelesen. „Automatisch“ = in Klasse 1 an.</small></div>
       <div class="feldgruppe" style="margin-top:12px"><span>Jahreszeiten-Event (zum Ausprobieren)</span><div class="wahlen" id="el-event"></div><small class="anleitung" id="el-event-info"></small></div>
       <div class="reihe" style="justify-content:flex-start;margin-top:10px">
         <button class="knopf hell" id="el-ton">Ton</button>
         <button class="knopf hell" id="el-reset">Lernstand zurücksetzen</button>
         <button class="knopf rot" id="el-loeschen">Profil löschen</button>
+      </div>
+    </div>
+    <div class="blatt" id="el-konto-blatt" hidden>
+      <h3>Elternkonto</h3>
+      <p class="anleitung">Mit einem Elternkonto sind alle Kinder-Profile auf jedem Gerät und in jedem Browser dabei – einfach dort anmelden. Gespeichert werden nur die E-Mail-Adresse und der Spielstand. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+      <div class="sicherung-status" id="el-konto-status"></div>
+      <div class="reihe" style="justify-content:flex-start;margin-top:12px">
+        <button class="knopf gruen" id="el-konto-an">Anmelden</button>
+        <button class="knopf hell" id="el-konto-neu">Konto anlegen</button>
+        <button class="knopf" id="el-konto-sync" hidden>Jetzt abgleichen</button>
+        <button class="knopf hell" id="el-konto-ab" hidden>Abmelden</button>
+        <button class="knopf rot" id="el-konto-loeschen" hidden>Konto löschen</button>
       </div>
     </div>
     <div class="blatt">
@@ -224,6 +238,7 @@
 <!-- Grafik -->
 <script src="grafik/bild.js"></script>
 <script src="grafik/bild-erweitert.js"></script>
+<script src="grafik/bild-objekte.js"></script>
 <script src="grafik/kunst.js"></script>
 <script src="grafik/wesen.js"></script>
 <!-- Tiere: neue Tierart als Datei in tiere/ anlegen und hier eintragen -->
@@ -244,6 +259,7 @@
 <script src="daten/wesen.js"></script>
 <script src="daten/kontakt.js"></script>
 <script src="daten/lehrplan.js"></script>
+<script src="daten/server.js"></script>
 <!-- Event-System -->
 <script src="kern/ereignisse.js"></script>
 <!-- Aufgabenmodule: neue Datei in modules/ anlegen und hier eintragen -->
@@ -258,6 +274,7 @@
 <script src="modules/geometrie.js"></script>
 <script src="modules/muster-daten.js"></script>
 <script src="modules/sachaufgaben-gross.js"></script>
+<script src="modules/lesefrei.js"></script>
 <!-- Jahreszeiten-Events: neue Datei in events/ anlegen und hier eintragen -->
 <script src="events/herbst.js"></script>
 <script src="events/winter.js"></script>
@@ -268,6 +285,7 @@
 <script src="kern/spielstand.js"></script>
 <script src="kern/oberflaeche.js"></script>
 <script src="kern/sicherung.js"></script>
+<script src="kern/konto.js"></script>
 <script src="bildschirme/profil.js"></script>
 <script src="bildschirme/karte.js"></script>
 <script src="bildschirme/kampf.js"></script>

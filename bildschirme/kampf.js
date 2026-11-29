@@ -75,7 +75,9 @@
     html += '<div class="frage">' + (langerText ? '<span class="fragetext">' + a.frage + '</span>' : a.frage) + '</div>';
     if (a.bild) html += '<div class="bild">' + a.bild + '</div>';
     if (a.typ === 'auswahl') {
-      html += '<div class="optionen">' + a.optionen.map((o, i) => {
+      // Lesefreie Aufgaben mit Bild-Antworten: Bilder untereinander und groß (Kinderfinger, Längen vergleichen)
+      const bildAntworten = a.modul.lesefrei && a.optionen.some(o => typeof o === 'object');
+      html += '<div class="optionen' + (bildAntworten ? ' bilder' : '') + '">' + a.optionen.map((o, i) => {
         const w = typeof o === 'object' ? o.wert : o, z = typeof o === 'object' ? o.anzeige : esc(o);
         return '<button class="option" data-wert="' + esc(w) + '">' + z + '</button>';
       }).join('') + '</div>';
@@ -87,8 +89,13 @@
     }
     box.innerHTML = html;
     box.classList.remove('neu'); void box.offsetWidth; box.classList.add('neu');
-    $('#vorlesen').onclick = () => vorlesen((a.hinweis ? a.hinweis + '. ' : '') + a.frage);
-    if (a.vorlesen) $('#vorlesen').classList.add('betont');
+    // Vorlesen: eigener Sprechtext der Aufgabe (sprich) oder Hinweis + Frage.
+    // Klasse 1 (Leseanfänger) automatisch; im Elternbereich einstellbar (profil.vorlesen: auto | immer | nie).
+    const sprechtext = a.sprich || ((a.hinweis ? a.hinweis + '. ' : '') + a.frage);
+    $('#vorlesen').onclick = () => vorlesen(sprechtext);
+    const auto = Z.P.vorlesen === 'immer' || (Z.P.vorlesen !== 'nie' && Z.P.klasse === 1);
+    if (a.vorlesen || a.modul.lesefrei || auto) $('#vorlesen').classList.add('betont');
+    if (auto) setTimeout(() => { if (Z.kampf && Z.kampf.aufgabe === a) vorlesen(sprechtext); }, 350);
     $('#zu-schwer').onclick = zuSchwer;
     box.querySelectorAll('.option').forEach(b => b.onclick = () => antworten(b.dataset.wert, b));
     box.querySelectorAll('.ziffern button').forEach(b => b.onclick = () => taste(b.dataset.z));
