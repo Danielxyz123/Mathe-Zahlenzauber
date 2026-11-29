@@ -207,5 +207,11 @@ ZZ.kunst = (function () {
       '<text x="30" y="' + (zeichen.length > 2 ? 49 : 51) + '" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="' + (zeichen.length > 2 ? 13 : 19) + '" fill="#fff">' + zeichen + '</text></svg>';
   }
 
-  return { avatar, monster, szene, muenze, medaille, dunkler, heller, extra };
+  /* Landschaft als CSS-Hintergrundbild (statt eingebettetem SVG-Element).
+     Safari 15 (iPad Air 2) hat das eingebettete SVG über Text und Knöpfe gelegt. */
+  function szeneHintergrund(id) {
+    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(szene(id)) + '")';
+  }
+
+  return { avatar, monster, szene, szeneHintergrund, muenze, medaille, dunkler, heller, extra };
 })();

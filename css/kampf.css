@@ -1,7 +1,7 @@
 /* Zahlenzauber – Kampf: Arena, Aufgaben, Sieg-Fenster */
 /* Kampf */
 .kampfleiste { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.arena { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-radius: 28px; padding: 14px 16px 10px; min-height: 240px; overflow: hidden; box-shadow: var(--schatten); }
+.arena { background-size: cover; background-position: center bottom; background-repeat: no-repeat; position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-radius: 28px; padding: 14px 16px 10px; min-height: 240px; overflow: hidden; box-shadow: var(--schatten); }
 .seite { display: flex; flex-direction: column; justify-content: flex-end; }
 .seite.rechts { align-items: flex-end; text-align: right; }
 .herzen { display: flex; gap: 4px; margin-bottom: auto; background: rgba(255,255,255,.75); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 5px 8px; border-radius: 999px; align-self: flex-start; }

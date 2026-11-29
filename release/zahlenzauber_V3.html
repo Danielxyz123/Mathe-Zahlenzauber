@@ -182,7 +182,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 
 /* Gebiete als Szenen */
 .gebiete { display: flex; flex-direction: column; gap: 16px; }
-.gebiet { position: relative; isolation: isolate; display: grid; grid-template-columns: 150px 1fr auto; align-items: end; gap: 14px; border-radius: 26px; padding: 14px 16px 14px 10px; min-height: 150px; overflow: hidden; box-shadow: var(--schatten); }
+.gebiet { background-size: cover; background-position: center bottom; background-repeat: no-repeat; position: relative; isolation: isolate; display: grid; grid-template-columns: 150px 1fr auto; align-items: end; gap: 14px; border-radius: 26px; padding: 14px 16px 14px 10px; min-height: 150px; overflow: hidden; box-shadow: var(--schatten); }
 /* Landschaft unten (Ebene 0), Inhalte darüber (Ebene 1). Kein negativer z-index:
    Safari 15 (z. B. iPad Air 2) hat die Landschaft sonst über Text, Monster und Knöpfe gelegt. */
 .gebiet > .szene, .arena > .szene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
@@ -214,7 +214,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 /* Zahlenzauber – Kampf: Arena, Aufgaben, Sieg-Fenster */
 /* Kampf */
 .kampfleiste { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-.arena { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-radius: 28px; padding: 14px 16px 10px; min-height: 240px; overflow: hidden; box-shadow: var(--schatten); }
+.arena { background-size: cover; background-position: center bottom; background-repeat: no-repeat; position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-radius: 28px; padding: 14px 16px 10px; min-height: 240px; overflow: hidden; box-shadow: var(--schatten); }
 .seite { display: flex; flex-direction: column; justify-content: flex-end; }
 .seite.rechts { align-items: flex-end; text-align: right; }
 .herzen { display: flex; gap: 4px; margin-bottom: auto; background: rgba(255,255,255,.75); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); padding: 5px 8px; border-radius: 999px; align-self: flex-start; }
@@ -1892,7 +1892,13 @@ ZZ.kunst = (function () {
       '<text x="30" y="' + (zeichen.length > 2 ? 49 : 51) + '" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="' + (zeichen.length > 2 ? 13 : 19) + '" fill="#fff">' + zeichen + '</text></svg>';
   }
 
-  return { avatar, monster, szene, muenze, medaille, dunkler, heller, extra };
+  /* Landschaft als CSS-Hintergrundbild (statt eingebettetem SVG-Element).
+     Safari 15 (iPad Air 2) hat das eingebettete SVG über Text und Knöpfe gelegt. */
+  function szeneHintergrund(id) {
+    return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(szene(id)) + '")';
+  }
+
+  return { avatar, monster, szene, szeneHintergrund, muenze, medaille, dunkler, heller, extra };
 })();
 
 </script>
@@ -5157,7 +5163,7 @@ ZZ.lehrplan = {
       const b = el('div', 'gebiet g-' + g.id + (frei ? '' : ' zu'));
       const sterne = Math.min(st.siege, SIEGE_FUER_BOSS);
       b.innerHTML =
-        ZZ.kunst.szene(g.id) + '<div class="gebiet-bild">' + ZZ.kunst.monster(MONSTER[g.monster[0]], 'monster klein') + ZZ.kunst.monster(MONSTER[g.boss], 'monster klein boss' + (st.boss ? ' besiegt' : '')) + '</div>' +
+        '<div class="gebiet-bild">' + ZZ.kunst.monster(MONSTER[g.monster[0]], 'monster klein') + ZZ.kunst.monster(MONSTER[g.boss], 'monster klein boss' + (st.boss ? ' besiegt' : '')) + '</div>' +
         '<div class="gebiet-text"><h3>' + g.name + '</h3><p>' + g.text + (n ? '' : ' · gemischte Aufgaben') + '</p>' +
         '<div class="fortschritt">' + Array.from({ length: SIEGE_FUER_BOSS }, (_, j) => '<i class="' + (j < sterne ? 'voll' : '') + '"></i>').join('') + (st.boss ? '<span class="krone">Boss besiegt</span>' : '') + '</div></div>' +
         '<div class="gebiet-knoepfe"></div>' + (frei ? '' : '<div class="schloss">Besiege erst den Boss ' + GEBIETE[i - 1].im + '</div>');
@@ -5166,6 +5172,7 @@ ZZ.lehrplan = {
         const go = el('button', 'knopf', 'Kämpfen'); go.onclick = () => starteKampf(g, false); kn.appendChild(go);
         if (st.siege >= SIEGE_FUER_BOSS) { const bo = el('button', 'knopf rot', st.boss ? 'Boss nochmal' : 'Boss!'); bo.onclick = () => starteKampf(g, true); kn.appendChild(bo); }
       }
+      b.style.backgroundImage = ZZ.kunst.szeneHintergrund(g.id);   // Landschaft als Hintergrund (Safari 15)
       k.appendChild(b);
       gebietKarten.push({ g, el: b, frei });
     });
@@ -5221,7 +5228,8 @@ ZZ.lehrplan = {
     arena.className = 'arena g-' + g.id;
     const ht = Z.P.begleiter && Z.P.haustiere[Z.P.begleiter];
     const begl = ht ? '<div id="begleiter">' + ZZ.tiere.bild(Z.P.begleiter, ht.xp, 'tier begleiter') + '</div>' : '';
-    arena.innerHTML = ZZ.kunst.szene(g.id) +
+    arena.style.backgroundImage = ZZ.kunst.szeneHintergrund(g.id);   // Landschaft als Hintergrund (Safari 15)
+    arena.innerHTML =
       '<div class="seite links"><div class="herzen" id="herzen"></div><div class="figur held" id="held">' + ZZ.kunst.avatar(av(Z.P), 'avatar kampf') + begl + '</div></div>' +
       '<div class="seite rechts"><div class="mname">' + (Z.kampf.schillernd ? '<span class="schillermarke">✦</span> ' : '') + art.name + (boss ? ' <span class="bossmarke">Boss</span>' : '') + '</div><div class="hpbalken"><span id="hp"></span></div><div class="hpzahl" id="hpzahl"></div><div class="figur gegner" id="gegner">' + ZZ.kunst.monster(art, 'monster kampf' + (boss ? ' boss' : '') + (Z.kampf.schillernd ? ' schillernd' : '')) + '</div></div>' +
       '<div id="effekte"></div><div class="serie" id="serie"></div>';

@@ -44,7 +44,7 @@
       const b = el('div', 'gebiet g-' + g.id + (frei ? '' : ' zu'));
       const sterne = Math.min(st.siege, SIEGE_FUER_BOSS);
       b.innerHTML =
-        ZZ.kunst.szene(g.id) + '<div class="gebiet-bild">' + ZZ.kunst.monster(MONSTER[g.monster[0]], 'monster klein') + ZZ.kunst.monster(MONSTER[g.boss], 'monster klein boss' + (st.boss ? ' besiegt' : '')) + '</div>' +
+        '<div class="gebiet-bild">' + ZZ.kunst.monster(MONSTER[g.monster[0]], 'monster klein') + ZZ.kunst.monster(MONSTER[g.boss], 'monster klein boss' + (st.boss ? ' besiegt' : '')) + '</div>' +
         '<div class="gebiet-text"><h3>' + g.name + '</h3><p>' + g.text + (n ? '' : ' · gemischte Aufgaben') + '</p>' +
         '<div class="fortschritt">' + Array.from({ length: SIEGE_FUER_BOSS }, (_, j) => '<i class="' + (j < sterne ? 'voll' : '') + '"></i>').join('') + (st.boss ? '<span class="krone">Boss besiegt</span>' : '') + '</div></div>' +
         '<div class="gebiet-knoepfe"></div>' + (frei ? '' : '<div class="schloss">Besiege erst den Boss ' + GEBIETE[i - 1].im + '</div>');
@@ -53,6 +53,7 @@
         const go = el('button', 'knopf', 'Kämpfen'); go.onclick = () => starteKampf(g, false); kn.appendChild(go);
         if (st.siege >= SIEGE_FUER_BOSS) { const bo = el('button', 'knopf rot', st.boss ? 'Boss nochmal' : 'Boss!'); bo.onclick = () => starteKampf(g, true); kn.appendChild(bo); }
       }
+      b.style.backgroundImage = ZZ.kunst.szeneHintergrund(g.id);   // Landschaft als Hintergrund (Safari 15)
       k.appendChild(b);
       gebietKarten.push({ g, el: b, frei });
     });

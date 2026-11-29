@@ -42,7 +42,8 @@
     arena.className = 'arena g-' + g.id;
     const ht = Z.P.begleiter && Z.P.haustiere[Z.P.begleiter];
     const begl = ht ? '<div id="begleiter">' + ZZ.tiere.bild(Z.P.begleiter, ht.xp, 'tier begleiter') + '</div>' : '';
-    arena.innerHTML = ZZ.kunst.szene(g.id) +
+    arena.style.backgroundImage = ZZ.kunst.szeneHintergrund(g.id);   // Landschaft als Hintergrund (Safari 15)
+    arena.innerHTML =
       '<div class="seite links"><div class="herzen" id="herzen"></div><div class="figur held" id="held">' + ZZ.kunst.avatar(av(Z.P), 'avatar kampf') + begl + '</div></div>' +
       '<div class="seite rechts"><div class="mname">' + (Z.kampf.schillernd ? '<span class="schillermarke">✦</span> ' : '') + art.name + (boss ? ' <span class="bossmarke">Boss</span>' : '') + '</div><div class="hpbalken"><span id="hp"></span></div><div class="hpzahl" id="hpzahl"></div><div class="figur gegner" id="gegner">' + ZZ.kunst.monster(art, 'monster kampf' + (boss ? ' boss' : '') + (Z.kampf.schillernd ? ' schillernd' : '')) + '</div></div>' +
       '<div id="effekte"></div><div class="serie" id="serie"></div>';

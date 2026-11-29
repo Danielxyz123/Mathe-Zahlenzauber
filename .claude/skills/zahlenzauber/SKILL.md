@@ -75,6 +75,7 @@ Startstufe nach Klasse; Einstufung (2 richtige in Folge bis zum ersten Fehler); 
 ## Stolperfallen
 
 - **Ältestes Zielgerät: iPad Air 2 mit iOS 15.8 (Safari 15).** Dort getestete Fallen:
+  - Landschaften (Gebietskarten, Arena) als CSS-Hintergrundbild (`ZZ.kunst.szeneHintergrund(id)`), nicht als eingebettetes `<svg>` mit `position: absolute` – Safari 15 legte das SVG über Text, Monster und „Kämpfen“ (z-index und translateZ halfen nicht).
   - Kein negativer `z-index` für Hintergründe (Landschaft lag sonst über Text und „Kämpfen“). Hintergrund `z-index: 0`, Inhalte `position: relative; z-index: 1`.
   - `color-mix()` u. Ä. nur in `@supports`: eine Zeile mit `var()` + unbekannter Funktion macht die ganze Eigenschaft leer, die Ersatzzeile davor greift dann nicht.
   - `backdrop-filter` immer zusätzlich mit `-webkit-backdrop-filter`.
