@@ -18,7 +18,7 @@ Mathe-Abenteuer für Grundschulkinder: Zauberer-Avatar, Karte mit 4 Gebieten, K�
 - Klasse 1 bleibt im Zahlenraum bis 20.
 - Keine fremden Marken/Figuren (z. B. keine Pokémon): nur eigene Zauberwesen.
 - Bestehende Tiere (Dino, Pferd, Spinne, Drache, Katze, Hund, Hai, Eule) und Monster bleiben immer erhalten.
-- Datenschutz: Kinder spielen. Keine Daten an Server; Rückmeldungen nur per E-Mail durch die Eltern, ohne Namen.
+- Datenschutz: Kinder spielen. Ohne Elternkonto bleiben alle Daten auf dem Gerät; nur das freiwillige Elternkonto speichert E-Mail und Spielstand bei Supabase (EU). Keine Werbung, kein Tracking. Rückmeldungen nur per E-Mail durch die Eltern, ohne Namen.
 - Commits nur mit der GitHub-Noreply-Adresse (`45572823+Danielxyz123@users.noreply.github.com`, ist in der lokalen git-Config gesetzt), nie mit der privaten E-Mail. Commit-Nachrichten auf Deutsch.
 - Release-Dateien heißen versioniert, z. B. `release/zahlenzauber_V3.html`; `release/zahlenzauber_V2.html` ist eine lokale Datei des Nutzers und wird nicht committet.
 
@@ -26,6 +26,10 @@ Mathe-Abenteuer für Grundschulkinder: Zauberer-Avatar, Karte mit 4 Gebieten, K�
 
 Freiwilliges Elternkonto (E-Mail + Passwort) über Supabase; Code `kern/konto.js`, Konfiguration `daten/server.js` (nur URL + publishable key), Datenbank `supabase/einrichtung.sql`.
 **Alle Login-/Server-Details** (Projekt, Einstellungen, To-dos) stehen im **privaten** Repo `Danielxyz123/Zahlenzauber_Secrets` (lokal `C:\A_Daten\Git\Zahlenzauber_Secrets`, `README.md`). Änderungen an Supabase-Einstellungen dort nachtragen. Niemals secret/service_role key oder Passwörter in das öffentliche Spiel-Repo.
+- **Status:** seit 2026-11-29 öffentlich freigeschaltet (Commit `ddf9a07`), Login-Ablauf mit echtem Konto getestet.
+- **Offen (rechtlich, Nutzer entscheidet):** `datenschutz.html` hat noch Platzhalter (Name, Anschrift, Datum); Auftragsverarbeitungsvertrag (DPA) mit Supabase noch nicht abgeschlossen; Schriften kommen noch von Google Fonts (IP geht an Google – Vorschlag: lokal einbinden).
+- Abgleich über Zeitstempel (`gespeichertAm`, `stand`, `abgleichStand`); bei Änderungen auf zwei Geräten fragt das Spiel. Sitzung in `localStorage['zahlenzauber.konto']`.
+- Lokal testen: Redirect `http://localhost:8765/**` ist erlaubt; Bestätigungslinks aus Mails nur im Browser-Pane öffnen.
 
 ## Aufbau (wichtigste Dateien)
 
