@@ -5,7 +5,7 @@
    Version, ohne Internet die zuletzt geladene. Der Spielstand (localStorage)
    wird hier nicht angefasst und bleibt bei Updates erhalten.
    ===================================================================== */
-const CACHE = 'zahlenzauber-v1';
+const CACHE = 'zahlenzauber-v2';
 const START = ['./', './index.html', './manifest.webmanifest', './bilder/symbol-192.png', './bilder/symbol-512.png'];
 
 self.addEventListener('install', e => {
@@ -25,8 +25,10 @@ self.addEventListener('fetch', e => {
   const eigen = url.origin === self.location.origin;
   const schrift = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!eigen && !schrift) return;
+  // Eigene Dateien immer beim Server nachfragen (kein veralteter Browser-Zwischenspeicher nach Updates)
+  const frisch = eigen ? fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' })) : fetch(req);
   e.respondWith(
-    fetch(req).then(antwort => {
+    frisch.then(antwort => {
       if (antwort && (antwort.ok || antwort.type === 'opaque')) {
         const kopie = antwort.clone();
         caches.open(CACHE).then(c => c.put(req, kopie));

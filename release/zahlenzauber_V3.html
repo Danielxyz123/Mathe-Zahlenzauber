@@ -187,6 +187,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
    Safari 15 (z. B. iPad Air 2) hat die Landschaft sonst über Text, Monster und Knöpfe gelegt. */
 .gebiet > .szene, .arena > .szene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
 .gebiet > .gebiet-bild, .gebiet > .gebiet-text, .gebiet > .gebiet-knoepfe, .arena > .seite { position: relative; z-index: 1; }
+/* Safari 15 malt die animierte Landschaft über Inhalte ohne eigene Ebene – trotz z-index.
+   Eigene Ebene erzwingen (wie bei den gefilterten, gesperrten Gebieten, die dort sichtbar blieben). */
+.gebiet > .gebiet-bild, .gebiet > .gebiet-text, .gebiet > .gebiet-knoepfe, .gebiet > .schloss, .arena > .seite, .arena > #effekte { -webkit-transform: translateZ(0); transform: translateZ(0); }
 @media (max-width: 560px) { .gebiet { grid-template-columns: 110px 1fr; } .gebiet-knoepfe { grid-column: 1 / -1; } }
 .gebiet-bild { position: relative; height: 104px; }
 .gebiet-bild .monster.klein { position: absolute; bottom: 0; width: 72px; height: 72px; left: 0; filter: drop-shadow(0 6px 6px rgba(18,8,60,.2)); animation: atmen 2.6s ease-in-out infinite; }
