@@ -681,6 +681,9 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     var ort = e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '';
     var text = (e.message || 'Fehler') + ort;
     if (fehler.length < 8) fehler.push(text);
+    // „Script error.“ ohne Datei kommt aus fremden Skripten (Inhaltsblocker, Übersetzung, Erweiterungen) –
+    // nicht vom Spiel und ohne Information. Nur beim Startfehler mit anzeigen, nicht als Leiste im Spiel.
+    if (!e.filename && /^script error\.?$/i.test(String(e.message || '').trim())) return;
     melden(text);
   });
   window.addEventListener('unhandledrejection', function (e) {
