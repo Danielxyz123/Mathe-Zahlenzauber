@@ -25,6 +25,7 @@
   <section class="screen" id="s-profile" hidden>
     <div class="logo"><h1>Zahlenzauber</h1><p>Wer spielt heute?</p></div>
     <div class="profilliste" id="profilliste"></div>
+    <button class="knopf gruen" id="p-datei" style="display:block;margin:24px auto 0" hidden>Speicherdatei öffnen</button>
     <button class="textlink" id="p-import">Spielstand aus Datei laden</button>
   </section>
 
@@ -103,6 +104,16 @@
         <button class="knopf hell" id="el-ton">Ton</button>
         <button class="knopf hell" id="el-reset">Lernstand zurücksetzen</button>
         <button class="knopf rot" id="el-loeschen">Profil löschen</button>
+      </div>
+    </div>
+    <div class="blatt">
+      <h3>Speicherdatei (automatisch speichern)</h3>
+      <p class="anleitung">Mit einer Speicherdatei landet jeder Fortschritt sofort in einer Datei auf dem Computer. Bei einer neuen Version des Spiels einfach auf dem Startbildschirm <b>Speicherdatei öffnen</b> wählen – und es geht genau dort weiter.</p>
+      <div class="sicherung-status" id="el-datei-status"></div>
+      <div class="reihe" style="justify-content:flex-start;margin-top:12px">
+        <button class="knopf gruen" id="el-datei-neu">Speicherdatei anlegen</button>
+        <button class="knopf hell" id="el-datei-oeffnen">Speicherdatei öffnen</button>
+        <button class="knopf" id="el-datei-erlauben" hidden>Speichern erlauben</button>
       </div>
     </div>
     <div class="blatt">

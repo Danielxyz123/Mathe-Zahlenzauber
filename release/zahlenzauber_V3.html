@@ -576,6 +576,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
   <section class="screen" id="s-profile" hidden>
     <div class="logo"><h1>Zahlenzauber</h1><p>Wer spielt heute?</p></div>
     <div class="profilliste" id="profilliste"></div>
+    <button class="knopf gruen" id="p-datei" style="display:block;margin:24px auto 0" hidden>Speicherdatei öffnen</button>
     <button class="textlink" id="p-import">Spielstand aus Datei laden</button>
   </section>
 
@@ -654,6 +655,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
         <button class="knopf hell" id="el-ton">Ton</button>
         <button class="knopf hell" id="el-reset">Lernstand zurücksetzen</button>
         <button class="knopf rot" id="el-loeschen">Profil löschen</button>
+      </div>
+    </div>
+    <div class="blatt">
+      <h3>Speicherdatei (automatisch speichern)</h3>
+      <p class="anleitung">Mit einer Speicherdatei landet jeder Fortschritt sofort in einer Datei auf dem Computer. Bei einer neuen Version des Spiels einfach auf dem Startbildschirm <b>Speicherdatei öffnen</b> wählen – und es geht genau dort weiter.</p>
+      <div class="sicherung-status" id="el-datei-status"></div>
+      <div class="reihe" style="justify-content:flex-start;margin-top:12px">
+        <button class="knopf gruen" id="el-datei-neu">Speicherdatei anlegen</button>
+        <button class="knopf hell" id="el-datei-oeffnen">Speicherdatei öffnen</button>
+        <button class="knopf" id="el-datei-erlauben" hidden>Speichern erlauben</button>
       </div>
     </div>
     <div class="blatt">
@@ -800,7 +811,9 @@ window.ZZ = (function () {
                        aus einem gut beherrschten Modul, eine Stufe leichter.
        6. Fluss        Trefferquote der letzten 10 Aufgaben unter 65 %: öfter starke Module.
                        Über 90 %: öfter schwache und neue Module, ab und zu eine knifflige Bonusaufgabe.
-       7. Auffrischen  Nach 3 Wochen Pause eine Stufe tiefer, mit schneller Einstufung zurück nach oben. */
+       7. Auffrischen  Nach 3 Wochen Pause eine Stufe tiefer, mit schneller Einstufung zurück nach oben.
+       8. Abwechslung  Die letzten 3 Module werden gemieden, dieselbe Aufgabe kommt nicht kurz hintereinander,
+                       und ab und zu gibt es eine Aufgabe aus einer leichteren Stufe (zählt nicht für die Stufe). */
   const ANPASSUNG = {
     fenster: 5, aufBei: 4, abBei: 2,      // von den letzten 5: ≥ 4 richtig → hoch, ≤ 2 richtig → runter
     einstufungSerie: 2,                   // während der Einstufung reichen 2 richtige in Folge
@@ -810,6 +823,7 @@ window.ZZ = (function () {
     frustAb: 2,                           // 2 Fehler in Folge insgesamt → nächste Aufgabe sicher
     flussZiel: [0.65, 0.9], flussFenster: 10,
     kniffligAb: 5, kniffligChance: 0.35,  // ab 5 richtigen in Folge manchmal eine Aufgabe eine Stufe höher
+    wiederholung: 0.12,                   // so oft eine Aufgabe aus einer leichteren Stufe zur Abwechslung
     pauseTage: 21
   };
 
@@ -861,7 +875,11 @@ window.ZZ = (function () {
     const alle = aktiveModule(profil, null);
     // 70 % aus dem Gebiet, 30 % gemischt – damit es nie eintönig wird
     let liste = Math.random() < 0.7 ? fokus : alle;
-    if (liste.length > 1) liste = liste.filter(m => m.id !== letzteId);
+    // Abwechslung: die letzten 3 Module meiden, wenn genug andere da sind, sonst nur das letzte
+    const meiden = juengst.module.slice(-3).concat(letzteId ? [letzteId] : []);
+    const ohne = liste.filter(m => meiden.indexOf(m.id) < 0);
+    if (ohne.length >= 2) liste = ohne;
+    else if (liste.length > 1) liste = liste.filter(m => m.id !== letzteId);
     if (!liste.length) liste = alle.length ? alle : module;
     if (!liste.length) return null;
     const F = fluss(profil), lauf = anteil(F.verlauf);
@@ -877,12 +895,22 @@ window.ZZ = (function () {
       if (n === 0) w = sicher ? 0.1 : w + (druck > 0 ? 1.5 : 0.3);
       if (!sicher && s.stufe >= maxStufe(m, profil.klasse) && quote > 0.85 && n > 10) w *= 0.5;
       if (s.zuletzt && Date.now() - s.zuletzt > 3 * 864e5) w *= 1.3;     // lange nicht geübt: verteiltes Üben
+      juengst.module.slice(-10).forEach(id => { if (id === m.id) w *= 0.7; });   // kürzlich oft dran: seltener
       return Math.max(0.05, w);
     });
     const summe = gewichte.reduce((a, b) => a + b, 0);
     let r = Math.random() * summe;
     for (let i = 0; i < liste.length; i++) { r -= gewichte[i]; if (r <= 0) return liste[i]; }
     return liste[liste.length - 1];
+  }
+
+  /* Gedächtnis dieser Sitzung für Abwechslung: zuletzt gewählte Module und gestellte Aufgaben */
+  const juengst = { module: [], aufgaben: [] };
+  function kennung(m, a) {
+    const roh = m.id + '|' + String(a.frage) + '|' + (a.bild || '') + '|' + a.antwort;
+    let x = 0;
+    for (let i = 0; i < roh.length; i++) x = (x * 31 + roh.charCodeAt(i)) | 0;
+    return x;
   }
 
   function neueAufgabe(profil, bereiche, letzteId) {
@@ -898,9 +926,19 @@ window.ZZ = (function () {
       let stufe = Math.min(s.stufe, max), art = null;
       if (sicher) { art = 'sicher'; if (stufe > 1) stufe--; }
       else if (stufe < max && !s.einstufung && F.serie >= A.kniffligAb && Math.random() < A.kniffligChance) { stufe++; art = 'knifflig'; }
+      else if (stufe > 1 && !s.einstufung && Math.random() < A.wiederholung) { stufe = h.zufall(1, stufe - 1); art = 'wiederholung'; }
       try {
-        const a = m.erzeuge(stufe, { klasse: profil.klasse, h: h, bild: ZZ.bild });
-        if (a && a.frage !== undefined && a.antwort !== undefined) {
+        // dieselbe Aufgabe nicht kurz hintereinander: bis zu 12 Versuche für eine neue
+        let a = null;
+        for (let w = 0; w < 12; w++) {
+          const neu = m.erzeuge(stufe, { klasse: profil.klasse, h: h, bild: ZZ.bild });
+          if (!neu || neu.frage === undefined || neu.antwort === undefined) break;
+          a = neu;
+          if (juengst.aufgaben.indexOf(kennung(m, neu)) < 0) break;
+        }
+        if (a) {
+          juengst.aufgaben.push(kennung(m, a)); if (juengst.aufgaben.length > 80) juengst.aufgaben.shift();
+          juengst.module.push(m.id); if (juengst.module.length > 12) juengst.module.shift();
           a.modul = m;
           a.stufe = stufe;
           a.art = art;
@@ -930,8 +968,8 @@ window.ZZ = (function () {
     if (richtig) { F.serie++; F.fehler = 0; s.richtig++; } else { F.serie = 0; F.fehler++; s.falsch++; }
 
     const aufstieg = () => { s.stufe++; s.serie = 0; s.schnell = 0; s.fehlerSerie = 0; s.verlauf = []; if (s.zurueckVon === s.stufe) s.zurueckVon = null; return 'hoch'; };
-    // Sichere Aufgaben zählen nicht für die Stufe. Eine gelöste Bonusaufgabe beweist die nächste Stufe.
-    if (aufgabe.art === 'sicher') return null;
+    // Sichere Aufgaben und Wiederholungen zählen nicht für die Stufe. Eine gelöste Bonusaufgabe beweist die nächste Stufe.
+    if (aufgabe.art === 'sicher' || aufgabe.art === 'wiederholung') return null;
     if (aufgabe.art === 'knifflig') return richtig && s.stufe < max ? aufstieg() : null;
 
     // Tempo: gleitender Mittelwert der Antwortzeit bei richtigen Antworten in diesem Modul
@@ -2772,7 +2810,7 @@ ZZ.welt = ZZ.welt || {};
 
   ZZ.modul({
     id: 'zahlenmauer', skaliert: true, titel: 'Zahlenmauern', klassen: [1, 2, 3, 4], bereich: 'zahlen', thema: 'Addition/Subtraktion', typ: 'eingabe', stufen: 3,
-    beschreibung: 'Zwei Steine ergeben den Stein darüber. Stufe 1 Spitze ausrechnen, Stufe 2 fehlender Stein unten, Stufe 3 vierstöckige Mauer',
+    beschreibung: 'Zwei Steine ergeben den Stein darüber. Immer nur ein Stein leer, ein Rechenschritt. Stufe 1 Stein oben (plus), Stufe 2 Stein unten (minus), Stufe 3 vierstöckige Mauer',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 1, 4);
       const max = { 1: 20, 2: 100, 3: 1000, 4: 10000 }[k];
@@ -2785,22 +2823,19 @@ ZZ.welt = ZZ.welt || {};
       while (reihen[reihen.length - 1].length > 1) { const r = reihen[reihen.length - 1]; reihen.push(r.slice(1).map((v, i) => r[i] + v)); }
       const spitze = reihen[reihen.length - 1][0];
       if (spitze > max) return this.erzeuge(stufe, ctx);
-      let ant, anzeige = reihen.map(r => r.slice()), erkl;
-      if (stufe === 1 || (stufe === 3 && Math.random() < 0.5)) {
-        // nur unterste Reihe zeigen, Spitze fragen
-        for (let i = 1; i < anzeige.length; i++) anzeige[i] = anzeige[i].map(() => null);
-        anzeige[anzeige.length - 1] = [null]; ant = spitze;
-        erkl = 'Rechne Reihe für Reihe nach oben: ' + reihen.slice(1).map(r => r.map(tsd).join(', ')).join(' → ');
-      } else {
-        // Stein unten fehlt, darüberliegender Stein ist bekannt
-        const i = h.zufall(0, basis - 1);
-        anzeige = reihen.map(r => r.map(() => null));
-        anzeige[0] = unten.slice(); anzeige[0][i] = null;
-        const ri = i < basis - 1 ? i : i - 1;                         // Stein darüber, der den fehlenden enthält
-        anzeige[1][ri] = reihen[1][ri];
-        ant = unten[i];
-        const nachbar = i < basis - 1 ? unten[i + 1] : unten[i - 1];
-        erkl = tsd(reihen[1][ri]) + ' − ' + tsd(nachbar) + ' = ' + tsd(ant);
+      // Genau ein Stein fehlt, alle anderen sind ausgefüllt: immer mit einem einzigen Rechenschritt lösbar.
+      // Stufe 1: Stein in einer oberen Reihe (plus), Stufe 2: Stein unten (minus), Stufe 3: vierstöckig, irgendwo
+      const ri = stufe === 1 ? h.zufall(1, reihen.length - 1) : stufe === 2 ? 0 : h.zufall(0, reihen.length - 1);
+      const i = h.zufall(0, reihen[ri].length - 1);
+      const anzeige = reihen.map(r => r.slice());
+      anzeige[ri][i] = null;
+      const ant = reihen[ri][i];
+      let erkl;
+      if (ri > 0) erkl = 'Die beiden Steine darunter zusammen: ' + tsd(reihen[ri - 1][i]) + ' + ' + tsd(reihen[ri - 1][i + 1]) + ' = ' + tsd(ant);
+      else {
+        const j = i < basis - 1 ? i : i - 1;                         // Stein darüber, der den fehlenden enthält
+        const nachbar = j === i ? unten[i + 1] : unten[i - 1];
+        erkl = 'Stein darüber minus Nachbarstein: ' + tsd(reihen[1][j]) + ' − ' + tsd(nachbar) + ' = ' + tsd(ant);
       }
       return { frage: 'Welche Zahl fehlt?', hinweis: 'Zwei Steine nebeneinander ergeben zusammen den Stein darüber.',
         bild: ctx.bild.zahlenmauer(anzeige), antwort: ant, erklaerung: erkl };
@@ -4158,7 +4193,7 @@ ZZ.welt = ZZ.welt || {};
     k.querySelector('#m-ok').onclick = G.schliesseOverlay;
   }
 
-  function bestaetigen(p) {
+  function bestaetigen(p, handle) {
     const namen = p.daten.profile.map(x => esc(x.name) + ' (Klasse ' + x.klasse + ')').join(', ');
     const jetzt = Z.D.profile.length;
     const k = G.overlay('<h2>Spielstand laden?</h2>' +
@@ -4168,7 +4203,12 @@ ZZ.welt = ZZ.welt || {};
       '<button class="knopf gruen" id="i-ja">Ja, laden</button><button class="knopf hell" id="i-nein">Abbrechen</button></div>', 'fest');
     if (jetzt) k.querySelector('#i-sichern').onclick = async () => { const w = await exportieren(); if (w) G.sprechToast('Aktueller Stand gesichert.'); };
     k.querySelector('#i-nein').onclick = G.schliesseOverlay;
-    k.querySelector('#i-ja').onclick = () => {
+    k.querySelector('#i-ja').onclick = async () => {
+      if (handle) {                        // Speicherdatei: Schreibrecht holen (braucht diesen Klick) und merken
+        const r = await handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
+        if (r === 'granted') await verbinden(handle);
+      }
+      p.daten.gespeichertAm = Date.now();  // geladener Stand ist ab jetzt der neueste
       try { localStorage.setItem(ZZ.KEY, JSON.stringify(p.daten)); }
       catch (e) { meldung('Laden nicht möglich', 'Der Spielstand konnte auf diesem Gerät nicht gespeichert werden (Speicher voll oder gesperrt, z. B. im privaten Fenster).'); return; }
       G.overlay('<h2>Spielstand geladen!</h2><p>Das Spiel startet neu …</p>', 'fest');
@@ -4187,6 +4227,135 @@ ZZ.welt = ZZ.welt || {};
     try { if (navigator.storage && navigator.storage.persisted) return navigator.storage.persisted().catch(() => null); } catch (e) { /* nicht verfügbar */ }
     return Promise.resolve(null);
   }
+
+  /* ---------- Speicherdatei: automatisch in eine Datei speichern ----------
+     Chrome und Edge am Computer können eine Datei dauerhaft beschreiben (File System Access API).
+     Einmal angelegt, landet jeder Spielstand dort. Eine neue Version des Spiels öffnet
+     dieselbe Datei („Speicherdatei öffnen“) und spielt genau dort weiter.
+     Schutz vor Überschreiben: Vor jedem Schreiben wird die Datei gelesen. Ist sie neuer als der
+     Stand im Browser (z. B. weil eine andere Version weitergespielt hat), wird sie geladen statt überschrieben.
+     Der Dateizugriff wird in IndexedDB gemerkt; nach dem Neuladen fragt der Browser beim ersten Tippen
+     einmal nach der Erlaubnis. */
+  const kannDatei = () => typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function' && !!window.indexedDB;
+  const DATEITYP = [{ description: 'Zahlenzauber-Spielstand', accept: { 'application/json': ['.json'] } }];
+  function idb() {
+    return new Promise((ok, nein) => {
+      const r = indexedDB.open('zahlenzauber', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error);
+    });
+  }
+  async function idbHole(k) { const db = await idb(); return new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); }
+  async function idbSetze(k, v) { const db = await idb(); return new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(true); t.onerror = () => ok(false); }); }
+
+  const D = { handle: null, status: 'aus', fehler: '' };     // status: aus | erlaubnis | bereit | fehler
+  let timer = null, laeuft = false, nochmal = false;
+
+  function schreibeBald(ms) {
+    if (!D.handle || D.status !== 'bereit') return;
+    clearTimeout(timer); timer = setTimeout(schreiben, ms === undefined ? 700 : ms);
+  }
+  async function schreiben() {
+    if (!D.handle || D.status !== 'bereit') return;
+    if (laeuft) { nochmal = true; return; }
+    laeuft = true;
+    try {
+      const f = await D.handle.getFile();
+      if (f.size) {
+        const p = pruefeDatei(await f.text());
+        if (p.ok && (p.daten.gespeichertAm || 0) > (Z.D.gespeichertAm || 0)) { laeuft = false; return neuererStand(p); }
+      }
+      const stempel = new Date().toISOString();
+      Z.D.letzteSicherung = stempel; Z.D.speicherdatei = D.handle.name;
+      const w = await D.handle.createWritable();
+      await w.write(JSON.stringify(exportDaten(stempel), null, 1));
+      await w.close();
+      ZZ.speichern();
+      D.status = 'bereit'; D.fehler = '';
+    } catch (e) {
+      console.warn('[Zahlenzauber] Speicherdatei', e);
+      D.status = e && e.name === 'NotAllowedError' ? 'erlaubnis' : 'fehler'; D.fehler = e && e.message || '';
+    }
+    laeuft = false;
+    if (nochmal) { nochmal = false; schreibeBald(0); }
+  }
+  /* In der Datei steht ein neuerer Stand: den übernehmen und neu starten */
+  function neuererStand(p) {
+    D.status = 'aus';
+    try { localStorage.setItem(ZZ.KEY, JSON.stringify(p.daten)); } catch (e) { return; }
+    G.overlay('<h2>Spielstand geladen</h2><p>In der Speicherdatei war ein neuerer Spielstand. Das Spiel startet damit neu …</p>', 'fest');
+    setTimeout(() => location.reload(), 1200);
+  }
+  async function erlauben() {
+    if (!D.handle) return false;
+    try {
+      const r = await D.handle.requestPermission({ mode: 'readwrite' });
+      D.status = r === 'granted' ? 'bereit' : 'erlaubnis';
+    } catch (e) { D.status = 'erlaubnis'; }
+    if (D.status === 'bereit') schreibeBald(0);
+    return D.status === 'bereit';
+  }
+  async function verbinden(handle) {
+    D.handle = handle;
+    try { await idbSetze('speicherdatei', handle); } catch (e) { console.warn('[Zahlenzauber] Speicherdatei nicht gemerkt', e); }
+    Z.D.speicherdatei = handle.name;
+  }
+  /* Neue Speicherdatei anlegen (Elternbereich) */
+  async function dateiAnlegen() {
+    if (!kannDatei()) return false;
+    let handle;
+    try { handle = await window.showSaveFilePicker({ suggestedName: 'zahlenzauber-spielstand.json', types: DATEITYP }); }
+    catch (e) { return false; }
+    await verbinden(handle);
+    D.status = 'bereit';
+    Z.D.gespeichertAm = Date.now();       // der aktuelle Stand gewinnt gegen eine evtl. überschriebene alte Datei
+    G.speichern();
+    await schreiben();
+    dauerhaftAnfragen();
+    return D.status === 'bereit';
+  }
+  /* Vorhandene Speicherdatei öffnen: laden und ab jetzt dorthin speichern (Startbildschirm, Elternbereich) */
+  async function dateiOeffnen() {
+    if (!kannDatei()) return importDialog();
+    let handle;
+    try { [handle] = await window.showOpenFilePicker({ types: DATEITYP, multiple: false }); }
+    catch (e) { return; }
+    let text;
+    try { text = await (await handle.getFile()).text(); } catch (e) { return meldung('Laden nicht möglich', 'Die Datei konnte nicht gelesen werden.'); }
+    if (!text.trim()) {                     // leere Datei: als neue Speicherdatei verwenden
+      if (!(await handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied') === 'granted')) return;
+      await verbinden(handle); D.status = 'bereit'; Z.D.gespeichertAm = Date.now(); G.speichern(); await schreiben();
+      return G.sprechToast('Speicherdatei verbunden.');
+    }
+    const p = pruefeDatei(text);
+    if (!p.ok) return meldung('Laden nicht möglich', p.fehler);
+    bestaetigen(p, handle);
+  }
+
+  /* Jedes Speichern im Spiel bekommt einen Zeitstempel und landet kurz danach auch in der Speicherdatei */
+  const speichernAlt = G.speichern;
+  G.speichern = function () {
+    Z.D.gespeichertAm = Date.now();
+    const r = speichernAlt.apply(this, arguments);
+    schreibeBald();
+    return r;
+  };
+
+  /* Beim Start: gemerkte Speicherdatei wieder verbinden */
+  (async function dateiStart() {
+    if (!kannDatei()) return;
+    try { D.handle = await idbHole('speicherdatei'); } catch (e) { D.handle = null; }
+    if (!D.handle) return;
+    let p = 'prompt';
+    try { p = await D.handle.queryPermission({ mode: 'readwrite' }); } catch (e) { /* alter Browser */ }
+    if (p === 'granted') { D.status = 'bereit'; schreibeBald(0); return; }
+    D.status = 'erlaubnis';
+    // Der Browser fragt nur nach einem Tippen: beim ersten Tippen irgendwo einmal nachfragen
+    const beimTippen = () => { document.removeEventListener('pointerdown', beimTippen, true); erlauben(); };
+    document.addEventListener('pointerdown', beimTippen, true);
+  })();
+
+  Object.assign(G, { speicherdatei: { kann: kannDatei, get status() { return D.status; }, get name() { return D.handle ? D.handle.name : null; }, anlegen: dateiAnlegen, oeffnen: dateiOeffnen, erlauben } });
 
   Object.assign(G, { sicherungExportieren: exportieren, sicherungImportieren: importDialog, sicherungPruefen: pruefeDatei, sicherungDaten: exportDaten,
     speicherDauerhaftAnfragen: dauerhaftAnfragen, speicherIstDauerhaft: istDauerhaft, sicherungsDatum: datum });
@@ -4225,6 +4394,10 @@ ZZ.welt = ZZ.welt || {};
     neu.onclick = () => erstellen(null);
     liste.appendChild(neu);
     $('#p-import').onclick = () => G.sicherungImportieren();
+    // Neue Version ohne Profile: Speicherdatei öffnen ist der schnellste Weg zum alten Stand
+    const pd = $('#p-datei');
+    pd.hidden = !(G.speicherdatei && G.speicherdatei.kann() && (!Z.D.profile.length || G.speicherdatei.status === 'aus'));
+    pd.onclick = () => G.speicherdatei.oeffnen();
   }
 
   /* ===== Avatar erstellen / bearbeiten ===== */
@@ -4909,6 +5082,10 @@ ZZ.welt = ZZ.welt || {};
     G.speicherDauerhaftAnfragen().then(sicherungsStatus);   // Eltern sind da: Browser um dauerhaften Speicher bitten
     $('#el-export').onclick = async () => { const w = await G.sicherungExportieren(); if (w) { G.sprechToast(w === 'teilen' ? 'Im Menü „In Dateien sichern“ wählen.' : 'Spielstand wurde heruntergeladen.'); sicherungsStatus(); } };
     $('#el-import').onclick = () => G.sicherungImportieren();
+    dateiStatus();
+    $('#el-datei-neu').onclick = async () => { if (await G.speicherdatei.anlegen()) G.sprechToast('Speicherdatei angelegt. Ab jetzt wird automatisch gespeichert.'); dateiStatus(); sicherungsStatus(); };
+    $('#el-datei-oeffnen').onclick = () => G.speicherdatei.oeffnen();
+    $('#el-datei-erlauben').onclick = async () => { await G.speicherdatei.erlauben(); dateiStatus(); };
     $('#el-ton').textContent = Z.ton ? 'Ton: an' : 'Ton: aus';
     $('#el-ton').onclick = () => { Z.ton = !Z.ton; Z.D.ton = Z.ton; speichern(); eltern(); };
     $('#el-reset').onclick = () => {
@@ -4923,6 +5100,22 @@ ZZ.welt = ZZ.welt || {};
     };
   }
 
+
+  /* Zeigt, ob und wohin automatisch gespeichert wird */
+  function dateiStatus() {
+    const box = $('#el-datei-status'), S = G.speicherdatei;
+    if (!box) return;
+    const kann = S.kann(), st = S.status;
+    $('#el-datei-neu').hidden = !kann;
+    $('#el-datei-oeffnen').hidden = !kann;
+    $('#el-datei-erlauben').hidden = !(kann && st === 'erlaubnis');
+    if (!kann) { box.innerHTML = '<div class="hinweis-klein">Automatisches Speichern in eine Datei geht in Chrome oder Edge am Computer. Hier bitte unten regelmäßig „Spielstand sichern“ nutzen.</div>'; return; }
+    const name = S.name ? '<b>' + esc(S.name) + '</b>' : '';
+    box.innerHTML = st === 'bereit' ? '<div class="ok">Speichert automatisch in ' + name + '.</div>'
+      : st === 'erlaubnis' ? '<div class="warn">Speicherdatei ' + name + ' ist verbunden, der Browser braucht noch die Erlaubnis zum Speichern.</div>'
+      : st === 'fehler' ? '<div class="warn">In die Speicherdatei ' + name + ' konnte nicht geschrieben werden. Bitte neu anlegen oder öffnen.</div>'
+      : '<div class="hinweis-klein">Noch keine Speicherdatei. Tipp: einmal anlegen, dann geht bei neuen Versionen nichts verloren.</div>';
+  }
 
   /* Zeigt, wann zuletzt gesichert wurde und ob der Browser die Daten dauerhaft aufbewahrt */
   async function sicherungsStatus() {

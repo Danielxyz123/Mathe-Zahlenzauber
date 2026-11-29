@@ -80,6 +80,10 @@
     G.speicherDauerhaftAnfragen().then(sicherungsStatus);   // Eltern sind da: Browser um dauerhaften Speicher bitten
     $('#el-export').onclick = async () => { const w = await G.sicherungExportieren(); if (w) { G.sprechToast(w === 'teilen' ? 'Im Menü „In Dateien sichern“ wählen.' : 'Spielstand wurde heruntergeladen.'); sicherungsStatus(); } };
     $('#el-import').onclick = () => G.sicherungImportieren();
+    dateiStatus();
+    $('#el-datei-neu').onclick = async () => { if (await G.speicherdatei.anlegen()) G.sprechToast('Speicherdatei angelegt. Ab jetzt wird automatisch gespeichert.'); dateiStatus(); sicherungsStatus(); };
+    $('#el-datei-oeffnen').onclick = () => G.speicherdatei.oeffnen();
+    $('#el-datei-erlauben').onclick = async () => { await G.speicherdatei.erlauben(); dateiStatus(); };
     $('#el-ton').textContent = Z.ton ? 'Ton: an' : 'Ton: aus';
     $('#el-ton').onclick = () => { Z.ton = !Z.ton; Z.D.ton = Z.ton; speichern(); eltern(); };
     $('#el-reset').onclick = () => {
@@ -94,6 +98,22 @@
     };
   }
 
+
+  /* Zeigt, ob und wohin automatisch gespeichert wird */
+  function dateiStatus() {
+    const box = $('#el-datei-status'), S = G.speicherdatei;
+    if (!box) return;
+    const kann = S.kann(), st = S.status;
+    $('#el-datei-neu').hidden = !kann;
+    $('#el-datei-oeffnen').hidden = !kann;
+    $('#el-datei-erlauben').hidden = !(kann && st === 'erlaubnis');
+    if (!kann) { box.innerHTML = '<div class="hinweis-klein">Automatisches Speichern in eine Datei geht in Chrome oder Edge am Computer. Hier bitte unten regelmäßig „Spielstand sichern“ nutzen.</div>'; return; }
+    const name = S.name ? '<b>' + esc(S.name) + '</b>' : '';
+    box.innerHTML = st === 'bereit' ? '<div class="ok">Speichert automatisch in ' + name + '.</div>'
+      : st === 'erlaubnis' ? '<div class="warn">Speicherdatei ' + name + ' ist verbunden, der Browser braucht noch die Erlaubnis zum Speichern.</div>'
+      : st === 'fehler' ? '<div class="warn">In die Speicherdatei ' + name + ' konnte nicht geschrieben werden. Bitte neu anlegen oder öffnen.</div>'
+      : '<div class="hinweis-klein">Noch keine Speicherdatei. Tipp: einmal anlegen, dann geht bei neuen Versionen nichts verloren.</div>';
+  }
 
   /* Zeigt, wann zuletzt gesichert wurde und ob der Browser die Daten dauerhaft aufbewahrt */
   async function sicherungsStatus() {

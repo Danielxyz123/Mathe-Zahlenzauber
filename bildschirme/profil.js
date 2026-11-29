@@ -29,6 +29,10 @@
     neu.onclick = () => erstellen(null);
     liste.appendChild(neu);
     $('#p-import').onclick = () => G.sicherungImportieren();
+    // Neue Version ohne Profile: Speicherdatei öffnen ist der schnellste Weg zum alten Stand
+    const pd = $('#p-datei');
+    pd.hidden = !(G.speicherdatei && G.speicherdatei.kann() && (!Z.D.profile.length || G.speicherdatei.status === 'aus'));
+    pd.onclick = () => G.speicherdatei.oeffnen();
   }
 
   /* ===== Avatar erstellen / bearbeiten ===== */

@@ -2,9 +2,12 @@
 """Baut das ganze Spiel in eine einzige HTML-Datei zum Verschicken.
 
 Aufruf (im Projektordner):
-    python tools/einzeldatei.py
+    python tools/einzeldatei.py                       -> release/zahlenzauber.html
+    python tools/einzeldatei.py zahlenzauber_V3.html  -> release/zahlenzauber_V3.html
 
-Ergebnis: release/zahlenzauber.html
+Der Spielstand geht beim Wechsel auf eine neue Datei nicht verloren, wenn im
+Elternbereich eine Speicherdatei angelegt wurde: In der neuen Version auf dem
+Startbildschirm „Speicherdatei öffnen“ wählen.
 
 Alle lokalen Stylesheets (<link rel="stylesheet" href="css/...">) und Skripte
 (<script src="..."></script>) aus index.html werden in der gleichen Reihenfolge
@@ -39,6 +42,12 @@ def lies(pfad: str) -> str:
 
 
 def main() -> None:
+    ziel = ZIEL
+    if len(sys.argv) > 1:
+        name = Path(sys.argv[1]).name
+        if not name.endswith(".html"):
+            name += ".html"
+        ziel = ZIEL.parent / name
     html = QUELLE.read_text(encoding="utf-8")
     eingebettet = []
 
@@ -64,10 +73,10 @@ def main() -> None:
     stand = datetime.date.today().isoformat()
     html = html.replace("<head>", f"<head>\n<!-- Zahlenzauber als Einzeldatei, gebaut am {stand} mit tools/einzeldatei.py -->", 1)
 
-    ZIEL.parent.mkdir(exist_ok=True)
-    ZIEL.write_text(html, encoding="utf-8", newline="\n")
-    groesse = ZIEL.stat().st_size / 1024
-    print(f"{len(eingebettet)} Dateien eingebettet -> {ZIEL.relative_to(PROJEKT)} ({groesse:.0f} KB)")
+    ziel.parent.mkdir(exist_ok=True)
+    ziel.write_text(html, encoding="utf-8", newline="\n")
+    groesse = ziel.stat().st_size / 1024
+    print(f"{len(eingebettet)} Dateien eingebettet -> {ziel.relative_to(PROJEKT)} ({groesse:.0f} KB)")
 
 
 if __name__ == "__main__":

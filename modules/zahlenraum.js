@@ -29,7 +29,7 @@
 
   ZZ.modul({
     id: 'zahlenmauer', skaliert: true, titel: 'Zahlenmauern', klassen: [1, 2, 3, 4], bereich: 'zahlen', thema: 'Addition/Subtraktion', typ: 'eingabe', stufen: 3,
-    beschreibung: 'Zwei Steine ergeben den Stein darüber. Stufe 1 Spitze ausrechnen, Stufe 2 fehlender Stein unten, Stufe 3 vierstöckige Mauer',
+    beschreibung: 'Zwei Steine ergeben den Stein darüber. Immer nur ein Stein leer, ein Rechenschritt. Stufe 1 Stein oben (plus), Stufe 2 Stein unten (minus), Stufe 3 vierstöckige Mauer',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 1, 4);
       const max = { 1: 20, 2: 100, 3: 1000, 4: 10000 }[k];
@@ -42,22 +42,19 @@
       while (reihen[reihen.length - 1].length > 1) { const r = reihen[reihen.length - 1]; reihen.push(r.slice(1).map((v, i) => r[i] + v)); }
       const spitze = reihen[reihen.length - 1][0];
       if (spitze > max) return this.erzeuge(stufe, ctx);
-      let ant, anzeige = reihen.map(r => r.slice()), erkl;
-      if (stufe === 1 || (stufe === 3 && Math.random() < 0.5)) {
-        // nur unterste Reihe zeigen, Spitze fragen
-        for (let i = 1; i < anzeige.length; i++) anzeige[i] = anzeige[i].map(() => null);
-        anzeige[anzeige.length - 1] = [null]; ant = spitze;
-        erkl = 'Rechne Reihe für Reihe nach oben: ' + reihen.slice(1).map(r => r.map(tsd).join(', ')).join(' → ');
-      } else {
-        // Stein unten fehlt, darüberliegender Stein ist bekannt
-        const i = h.zufall(0, basis - 1);
-        anzeige = reihen.map(r => r.map(() => null));
-        anzeige[0] = unten.slice(); anzeige[0][i] = null;
-        const ri = i < basis - 1 ? i : i - 1;                         // Stein darüber, der den fehlenden enthält
-        anzeige[1][ri] = reihen[1][ri];
-        ant = unten[i];
-        const nachbar = i < basis - 1 ? unten[i + 1] : unten[i - 1];
-        erkl = tsd(reihen[1][ri]) + ' − ' + tsd(nachbar) + ' = ' + tsd(ant);
+      // Genau ein Stein fehlt, alle anderen sind ausgefüllt: immer mit einem einzigen Rechenschritt lösbar.
+      // Stufe 1: Stein in einer oberen Reihe (plus), Stufe 2: Stein unten (minus), Stufe 3: vierstöckig, irgendwo
+      const ri = stufe === 1 ? h.zufall(1, reihen.length - 1) : stufe === 2 ? 0 : h.zufall(0, reihen.length - 1);
+      const i = h.zufall(0, reihen[ri].length - 1);
+      const anzeige = reihen.map(r => r.slice());
+      anzeige[ri][i] = null;
+      const ant = reihen[ri][i];
+      let erkl;
+      if (ri > 0) erkl = 'Die beiden Steine darunter zusammen: ' + tsd(reihen[ri - 1][i]) + ' + ' + tsd(reihen[ri - 1][i + 1]) + ' = ' + tsd(ant);
+      else {
+        const j = i < basis - 1 ? i : i - 1;                         // Stein darüber, der den fehlenden enthält
+        const nachbar = j === i ? unten[i + 1] : unten[i - 1];
+        erkl = 'Stein darüber minus Nachbarstein: ' + tsd(reihen[1][j]) + ' − ' + tsd(nachbar) + ' = ' + tsd(ant);
       }
       return { frage: 'Welche Zahl fehlt?', hinweis: 'Zwei Steine nebeneinander ergeben zusammen den Stein darüber.',
         bild: ctx.bild.zahlenmauer(anzeige), antwort: ant, erklaerung: erkl };

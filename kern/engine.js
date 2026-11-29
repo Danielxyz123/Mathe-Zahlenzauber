@@ -115,7 +115,9 @@ window.ZZ = (function () {
                        aus einem gut beherrschten Modul, eine Stufe leichter.
        6. Fluss        Trefferquote der letzten 10 Aufgaben unter 65 %: öfter starke Module.
                        Über 90 %: öfter schwache und neue Module, ab und zu eine knifflige Bonusaufgabe.
-       7. Auffrischen  Nach 3 Wochen Pause eine Stufe tiefer, mit schneller Einstufung zurück nach oben. */
+       7. Auffrischen  Nach 3 Wochen Pause eine Stufe tiefer, mit schneller Einstufung zurück nach oben.
+       8. Abwechslung  Die letzten 3 Module werden gemieden, dieselbe Aufgabe kommt nicht kurz hintereinander,
+                       und ab und zu gibt es eine Aufgabe aus einer leichteren Stufe (zählt nicht für die Stufe). */
   const ANPASSUNG = {
     fenster: 5, aufBei: 4, abBei: 2,      // von den letzten 5: ≥ 4 richtig → hoch, ≤ 2 richtig → runter
     einstufungSerie: 2,                   // während der Einstufung reichen 2 richtige in Folge
@@ -125,6 +127,7 @@ window.ZZ = (function () {
     frustAb: 2,                           // 2 Fehler in Folge insgesamt → nächste Aufgabe sicher
     flussZiel: [0.65, 0.9], flussFenster: 10,
     kniffligAb: 5, kniffligChance: 0.35,  // ab 5 richtigen in Folge manchmal eine Aufgabe eine Stufe höher
+    wiederholung: 0.12,                   // so oft eine Aufgabe aus einer leichteren Stufe zur Abwechslung
     pauseTage: 21
   };
 
@@ -176,7 +179,11 @@ window.ZZ = (function () {
     const alle = aktiveModule(profil, null);
     // 70 % aus dem Gebiet, 30 % gemischt – damit es nie eintönig wird
     let liste = Math.random() < 0.7 ? fokus : alle;
-    if (liste.length > 1) liste = liste.filter(m => m.id !== letzteId);
+    // Abwechslung: die letzten 3 Module meiden, wenn genug andere da sind, sonst nur das letzte
+    const meiden = juengst.module.slice(-3).concat(letzteId ? [letzteId] : []);
+    const ohne = liste.filter(m => meiden.indexOf(m.id) < 0);
+    if (ohne.length >= 2) liste = ohne;
+    else if (liste.length > 1) liste = liste.filter(m => m.id !== letzteId);
     if (!liste.length) liste = alle.length ? alle : module;
     if (!liste.length) return null;
     const F = fluss(profil), lauf = anteil(F.verlauf);
@@ -192,12 +199,22 @@ window.ZZ = (function () {
       if (n === 0) w = sicher ? 0.1 : w + (druck > 0 ? 1.5 : 0.3);
       if (!sicher && s.stufe >= maxStufe(m, profil.klasse) && quote > 0.85 && n > 10) w *= 0.5;
       if (s.zuletzt && Date.now() - s.zuletzt > 3 * 864e5) w *= 1.3;     // lange nicht geübt: verteiltes Üben
+      juengst.module.slice(-10).forEach(id => { if (id === m.id) w *= 0.7; });   // kürzlich oft dran: seltener
       return Math.max(0.05, w);
     });
     const summe = gewichte.reduce((a, b) => a + b, 0);
     let r = Math.random() * summe;
     for (let i = 0; i < liste.length; i++) { r -= gewichte[i]; if (r <= 0) return liste[i]; }
     return liste[liste.length - 1];
+  }
+
+  /* Gedächtnis dieser Sitzung für Abwechslung: zuletzt gewählte Module und gestellte Aufgaben */
+  const juengst = { module: [], aufgaben: [] };
+  function kennung(m, a) {
+    const roh = m.id + '|' + String(a.frage) + '|' + (a.bild || '') + '|' + a.antwort;
+    let x = 0;
+    for (let i = 0; i < roh.length; i++) x = (x * 31 + roh.charCodeAt(i)) | 0;
+    return x;
   }
 
   function neueAufgabe(profil, bereiche, letzteId) {
@@ -213,9 +230,19 @@ window.ZZ = (function () {
       let stufe = Math.min(s.stufe, max), art = null;
       if (sicher) { art = 'sicher'; if (stufe > 1) stufe--; }
       else if (stufe < max && !s.einstufung && F.serie >= A.kniffligAb && Math.random() < A.kniffligChance) { stufe++; art = 'knifflig'; }
+      else if (stufe > 1 && !s.einstufung && Math.random() < A.wiederholung) { stufe = h.zufall(1, stufe - 1); art = 'wiederholung'; }
       try {
-        const a = m.erzeuge(stufe, { klasse: profil.klasse, h: h, bild: ZZ.bild });
-        if (a && a.frage !== undefined && a.antwort !== undefined) {
+        // dieselbe Aufgabe nicht kurz hintereinander: bis zu 12 Versuche für eine neue
+        let a = null;
+        for (let w = 0; w < 12; w++) {
+          const neu = m.erzeuge(stufe, { klasse: profil.klasse, h: h, bild: ZZ.bild });
+          if (!neu || neu.frage === undefined || neu.antwort === undefined) break;
+          a = neu;
+          if (juengst.aufgaben.indexOf(kennung(m, neu)) < 0) break;
+        }
+        if (a) {
+          juengst.aufgaben.push(kennung(m, a)); if (juengst.aufgaben.length > 80) juengst.aufgaben.shift();
+          juengst.module.push(m.id); if (juengst.module.length > 12) juengst.module.shift();
           a.modul = m;
           a.stufe = stufe;
           a.art = art;
@@ -245,8 +272,8 @@ window.ZZ = (function () {
     if (richtig) { F.serie++; F.fehler = 0; s.richtig++; } else { F.serie = 0; F.fehler++; s.falsch++; }
 
     const aufstieg = () => { s.stufe++; s.serie = 0; s.schnell = 0; s.fehlerSerie = 0; s.verlauf = []; if (s.zurueckVon === s.stufe) s.zurueckVon = null; return 'hoch'; };
-    // Sichere Aufgaben zählen nicht für die Stufe. Eine gelöste Bonusaufgabe beweist die nächste Stufe.
-    if (aufgabe.art === 'sicher') return null;
+    // Sichere Aufgaben und Wiederholungen zählen nicht für die Stufe. Eine gelöste Bonusaufgabe beweist die nächste Stufe.
+    if (aufgabe.art === 'sicher' || aufgabe.art === 'wiederholung') return null;
     if (aufgabe.art === 'knifflig') return richtig && s.stufe < max ? aufstieg() : null;
 
     // Tempo: gleitender Mittelwert der Antwortzeit bei richtigen Antworten in diesem Modul

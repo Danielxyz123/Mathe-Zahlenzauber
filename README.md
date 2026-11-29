@@ -29,6 +29,8 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
     Module; über 90 % öfter schwache und neue. Ab 5 richtigen in Folge gibt es manchmal eine
     knifflige Bonusaufgabe eine Stufe höher – gelöst, steigt das Modul sofort auf.
   - *Auffrischen:* Nach 3 Wochen Pause beginnt ein Modul eine Stufe tiefer und steigt schnell wieder auf.
+  - *Abwechslung:* Die letzten 3 Module werden gemieden, dieselbe Aufgabe kommt nicht kurz
+    hintereinander, und ab und zu gibt es zur Abwechslung eine Aufgabe aus einer leichteren Stufe.
   - Module können pro Klasse eine Höchststufe haben (`stufenFuer: { 1: 2 }`), z. B. kein
     Mal und Geteilt in Klasse 1. Module, die ihren Zahlenraum selbst an die Klasse anpassen,
     tragen `skaliert: true` und starten höchstens eine Stufe höher.
@@ -77,18 +79,22 @@ Ersatzschriften, das Spiel funktioniert trotzdem.
 ### Als einzelne Datei verschicken
 
 ```bash
-python tools/einzeldatei.py
+python tools/einzeldatei.py                       # -> release/zahlenzauber.html
+python tools/einzeldatei.py zahlenzauber_V3.html  # -> release/zahlenzauber_V3.html
 ```
 
-Das Skript bettet alle CSS- und JavaScript-Dateien in eine einzige Datei
-`release/zahlenzauber.html` ein (rund 350 KB). Sie läuft per Doppelklick ohne Server
+Das Skript bettet alle CSS- und JavaScript-Dateien in eine einzige Datei ein
+(rund 360 KB). Sie läuft per Doppelklick ohne Server
 und kann per E-Mail oder Messenger verschickt werden. Nach jeder Änderung am Spiel
 das Skript neu ausführen und die neue Datei mit committen, damit der Release-Stand zum Code passt.
 
 Hinweise:
-- Der Spielstand hängt an Ort und Namen der Datei. Wird sie verschoben, umbenannt
-  oder durch eine neue Version ersetzt, beginnt das Spiel von vorn. Vorher im
-  Elternbereich sichern und in der neuen Datei wieder laden.
+- **Spielstand über Versionen hinweg:** Der Browser verbindet den Spielstand mit Ort und
+  Namen der Datei. Damit eine neue Version (z. B. `_V3`) weiterspielt, im Elternbereich
+  einmal eine **Speicherdatei anlegen** (Chrome/Edge am Computer). Jeder Fortschritt
+  landet dann automatisch dort. In der neuen Version auf dem Startbildschirm
+  **Speicherdatei öffnen** wählen – fertig, ab dann speichert auch sie in dieselbe Datei.
+  In anderen Browsern: vorher im Elternbereich sichern und in der neuen Datei wieder laden.
 - Am Computer (Chrome, Edge, Firefox) und auf Android (Datei in Chrome öffnen)
   klappt das gut. Die Vorschau in Mail-, WhatsApp- oder Dateien-Apps führt das Spiel
   meist nicht aus, auf dem iPhone ist ein Link auf eine Web-Adresse besser.
@@ -195,6 +201,17 @@ Spielstände liegen im `localStorage` des Browsers (Schlüssel `zahlenzauber.v1`
 Profile zusammen unter diesem einen Schlüssel. Es werden keine Daten an einen Server
 geschickt. Gespeichert wird laufend, z. B. nach jeder Antwort. Ältere Spielstände werden
 beim Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
+
+**Speicherdatei** (`kern/sicherung.js`, Chrome/Edge am Computer, File System Access API):
+- *Elternbereich → Speicherdatei anlegen* wählt eine Datei; danach wird jeder Spielstand
+  kurz nach dem Speichern auch dorthin geschrieben (gleiches Format wie die Sicherung).
+- *Speicherdatei öffnen* (Startbildschirm, Elternbereich) lädt die Datei und speichert ab
+  dann dorthin – so spielt jede neue Version mit demselben Stand weiter.
+- Der Dateizugriff wird in IndexedDB gemerkt. Nach dem Neuladen fragt der Browser beim
+  ersten Tippen einmal nach der Erlaubnis (oder über den Knopf im Elternbereich).
+- Schutz vor Überschreiben: Jeder Stand trägt einen Zeitstempel (`gespeichertAm`). Vor jedem
+  Schreiben wird die Datei gelesen; ist sie neuer (eine andere Version hat weitergespielt),
+  wird sie geladen statt überschrieben.
 
 **Sichern und Laden** (`kern/sicherung.js`):
 - *Elternbereich → Spielstand sichern* lädt alle Profile als Datei

@@ -134,7 +134,7 @@
     k.querySelector('#m-ok').onclick = G.schliesseOverlay;
   }
 
-  function bestaetigen(p) {
+  function bestaetigen(p, handle) {
     const namen = p.daten.profile.map(x => esc(x.name) + ' (Klasse ' + x.klasse + ')').join(', ');
     const jetzt = Z.D.profile.length;
     const k = G.overlay('<h2>Spielstand laden?</h2>' +
@@ -144,7 +144,12 @@
       '<button class="knopf gruen" id="i-ja">Ja, laden</button><button class="knopf hell" id="i-nein">Abbrechen</button></div>', 'fest');
     if (jetzt) k.querySelector('#i-sichern').onclick = async () => { const w = await exportieren(); if (w) G.sprechToast('Aktueller Stand gesichert.'); };
     k.querySelector('#i-nein').onclick = G.schliesseOverlay;
-    k.querySelector('#i-ja').onclick = () => {
+    k.querySelector('#i-ja').onclick = async () => {
+      if (handle) {                        // Speicherdatei: Schreibrecht holen (braucht diesen Klick) und merken
+        const r = await handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
+        if (r === 'granted') await verbinden(handle);
+      }
+      p.daten.gespeichertAm = Date.now();  // geladener Stand ist ab jetzt der neueste
       try { localStorage.setItem(ZZ.KEY, JSON.stringify(p.daten)); }
       catch (e) { meldung('Laden nicht möglich', 'Der Spielstand konnte auf diesem Gerät nicht gespeichert werden (Speicher voll oder gesperrt, z. B. im privaten Fenster).'); return; }
       G.overlay('<h2>Spielstand geladen!</h2><p>Das Spiel startet neu …</p>', 'fest');
@@ -163,6 +168,135 @@
     try { if (navigator.storage && navigator.storage.persisted) return navigator.storage.persisted().catch(() => null); } catch (e) { /* nicht verfügbar */ }
     return Promise.resolve(null);
   }
+
+  /* ---------- Speicherdatei: automatisch in eine Datei speichern ----------
+     Chrome und Edge am Computer können eine Datei dauerhaft beschreiben (File System Access API).
+     Einmal angelegt, landet jeder Spielstand dort. Eine neue Version des Spiels öffnet
+     dieselbe Datei („Speicherdatei öffnen“) und spielt genau dort weiter.
+     Schutz vor Überschreiben: Vor jedem Schreiben wird die Datei gelesen. Ist sie neuer als der
+     Stand im Browser (z. B. weil eine andere Version weitergespielt hat), wird sie geladen statt überschrieben.
+     Der Dateizugriff wird in IndexedDB gemerkt; nach dem Neuladen fragt der Browser beim ersten Tippen
+     einmal nach der Erlaubnis. */
+  const kannDatei = () => typeof window.showSaveFilePicker === 'function' && typeof window.showOpenFilePicker === 'function' && !!window.indexedDB;
+  const DATEITYP = [{ description: 'Zahlenzauber-Spielstand', accept: { 'application/json': ['.json'] } }];
+  function idb() {
+    return new Promise((ok, nein) => {
+      const r = indexedDB.open('zahlenzauber', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => ok(r.result); r.onerror = () => nein(r.error);
+    });
+  }
+  async function idbHole(k) { const db = await idb(); return new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); }
+  async function idbSetze(k, v) { const db = await idb(); return new Promise(ok => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(true); t.onerror = () => ok(false); }); }
+
+  const D = { handle: null, status: 'aus', fehler: '' };     // status: aus | erlaubnis | bereit | fehler
+  let timer = null, laeuft = false, nochmal = false;
+
+  function schreibeBald(ms) {
+    if (!D.handle || D.status !== 'bereit') return;
+    clearTimeout(timer); timer = setTimeout(schreiben, ms === undefined ? 700 : ms);
+  }
+  async function schreiben() {
+    if (!D.handle || D.status !== 'bereit') return;
+    if (laeuft) { nochmal = true; return; }
+    laeuft = true;
+    try {
+      const f = await D.handle.getFile();
+      if (f.size) {
+        const p = pruefeDatei(await f.text());
+        if (p.ok && (p.daten.gespeichertAm || 0) > (Z.D.gespeichertAm || 0)) { laeuft = false; return neuererStand(p); }
+      }
+      const stempel = new Date().toISOString();
+      Z.D.letzteSicherung = stempel; Z.D.speicherdatei = D.handle.name;
+      const w = await D.handle.createWritable();
+      await w.write(JSON.stringify(exportDaten(stempel), null, 1));
+      await w.close();
+      ZZ.speichern();
+      D.status = 'bereit'; D.fehler = '';
+    } catch (e) {
+      console.warn('[Zahlenzauber] Speicherdatei', e);
+      D.status = e && e.name === 'NotAllowedError' ? 'erlaubnis' : 'fehler'; D.fehler = e && e.message || '';
+    }
+    laeuft = false;
+    if (nochmal) { nochmal = false; schreibeBald(0); }
+  }
+  /* In der Datei steht ein neuerer Stand: den übernehmen und neu starten */
+  function neuererStand(p) {
+    D.status = 'aus';
+    try { localStorage.setItem(ZZ.KEY, JSON.stringify(p.daten)); } catch (e) { return; }
+    G.overlay('<h2>Spielstand geladen</h2><p>In der Speicherdatei war ein neuerer Spielstand. Das Spiel startet damit neu …</p>', 'fest');
+    setTimeout(() => location.reload(), 1200);
+  }
+  async function erlauben() {
+    if (!D.handle) return false;
+    try {
+      const r = await D.handle.requestPermission({ mode: 'readwrite' });
+      D.status = r === 'granted' ? 'bereit' : 'erlaubnis';
+    } catch (e) { D.status = 'erlaubnis'; }
+    if (D.status === 'bereit') schreibeBald(0);
+    return D.status === 'bereit';
+  }
+  async function verbinden(handle) {
+    D.handle = handle;
+    try { await idbSetze('speicherdatei', handle); } catch (e) { console.warn('[Zahlenzauber] Speicherdatei nicht gemerkt', e); }
+    Z.D.speicherdatei = handle.name;
+  }
+  /* Neue Speicherdatei anlegen (Elternbereich) */
+  async function dateiAnlegen() {
+    if (!kannDatei()) return false;
+    let handle;
+    try { handle = await window.showSaveFilePicker({ suggestedName: 'zahlenzauber-spielstand.json', types: DATEITYP }); }
+    catch (e) { return false; }
+    await verbinden(handle);
+    D.status = 'bereit';
+    Z.D.gespeichertAm = Date.now();       // der aktuelle Stand gewinnt gegen eine evtl. überschriebene alte Datei
+    G.speichern();
+    await schreiben();
+    dauerhaftAnfragen();
+    return D.status === 'bereit';
+  }
+  /* Vorhandene Speicherdatei öffnen: laden und ab jetzt dorthin speichern (Startbildschirm, Elternbereich) */
+  async function dateiOeffnen() {
+    if (!kannDatei()) return importDialog();
+    let handle;
+    try { [handle] = await window.showOpenFilePicker({ types: DATEITYP, multiple: false }); }
+    catch (e) { return; }
+    let text;
+    try { text = await (await handle.getFile()).text(); } catch (e) { return meldung('Laden nicht möglich', 'Die Datei konnte nicht gelesen werden.'); }
+    if (!text.trim()) {                     // leere Datei: als neue Speicherdatei verwenden
+      if (!(await handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied') === 'granted')) return;
+      await verbinden(handle); D.status = 'bereit'; Z.D.gespeichertAm = Date.now(); G.speichern(); await schreiben();
+      return G.sprechToast('Speicherdatei verbunden.');
+    }
+    const p = pruefeDatei(text);
+    if (!p.ok) return meldung('Laden nicht möglich', p.fehler);
+    bestaetigen(p, handle);
+  }
+
+  /* Jedes Speichern im Spiel bekommt einen Zeitstempel und landet kurz danach auch in der Speicherdatei */
+  const speichernAlt = G.speichern;
+  G.speichern = function () {
+    Z.D.gespeichertAm = Date.now();
+    const r = speichernAlt.apply(this, arguments);
+    schreibeBald();
+    return r;
+  };
+
+  /* Beim Start: gemerkte Speicherdatei wieder verbinden */
+  (async function dateiStart() {
+    if (!kannDatei()) return;
+    try { D.handle = await idbHole('speicherdatei'); } catch (e) { D.handle = null; }
+    if (!D.handle) return;
+    let p = 'prompt';
+    try { p = await D.handle.queryPermission({ mode: 'readwrite' }); } catch (e) { /* alter Browser */ }
+    if (p === 'granted') { D.status = 'bereit'; schreibeBald(0); return; }
+    D.status = 'erlaubnis';
+    // Der Browser fragt nur nach einem Tippen: beim ersten Tippen irgendwo einmal nachfragen
+    const beimTippen = () => { document.removeEventListener('pointerdown', beimTippen, true); erlauben(); };
+    document.addEventListener('pointerdown', beimTippen, true);
+  })();
+
+  Object.assign(G, { speicherdatei: { kann: kannDatei, get status() { return D.status; }, get name() { return D.handle ? D.handle.name : null; }, anlegen: dateiAnlegen, oeffnen: dateiOeffnen, erlauben } });
 
   Object.assign(G, { sicherungExportieren: exportieren, sicherungImportieren: importDialog, sicherungPruefen: pruefeDatei, sicherungDaten: exportDaten,
     speicherDauerhaftAnfragen: dauerhaftAnfragen, speicherIstDauerhaft: istDauerhaft, sicherungsDatum: datum });
