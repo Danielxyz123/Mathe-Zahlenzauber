@@ -87,11 +87,19 @@ window.ZZ = (function () {
   }
 
   /* ---------- Welche Module passen zu einem Profil? ---------- */
+  /* ---------- Quartal im Schuljahr ----------
+     profil.quartal = 1–4 (von Eltern festgelegt) oder leer = automatisch nach Datum:
+     Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4. Quartal. */
+  function quartalNachDatum(d) { const mo = (d || new Date()).getMonth(); return mo >= 7 && mo <= 9 ? 1 : mo >= 10 || mo === 0 ? 2 : mo <= 3 ? 3 : 4; }
+  function quartal(profil) { const q = profil && profil.quartal; return q >= 1 && q <= 4 ? q : quartalNachDatum(); }
+  /* Ab welchem Quartal ist das Modul in dieser Klasse dran? (daten/lehrplan.js) */
+  function abQuartal(m, klasse) { const L = ZZ.lehrplan && ZZ.lehrplan[m.id]; return (L && L[klasse]) || 1; }
+
   function modulAktiv(profil, m) {
     const ov = (profil.modulWahl || {})[m.id];
     if (ov === true) return true;
     if (ov === false) return false;
-    return m.klassen.indexOf(profil.klasse) >= 0;
+    return m.klassen.indexOf(profil.klasse) >= 0 && abQuartal(m, profil.klasse) <= quartal(profil);
   }
   function aktiveModule(profil, bereiche) {
     let liste = module.filter(m => modulAktiv(profil, m));
@@ -131,31 +139,41 @@ window.ZZ = (function () {
     pauseTage: 21
   };
 
-  /* Höchste Stufe eines Moduls für eine Klasse (stufenFuer: { 1: 2 } = Klasse 1 nur bis Stufe 2) */
-  function maxStufe(m, klasse) {
+  /* Höchste Stufe eines Moduls für ein Profil (oder nur eine Klasse).
+     stufenFuer: { 1: 2 } = Klasse 1 nur bis Stufe 2.
+     Neue Themen der Klasse (erste Klasse des Moduls) wachsen mit dem Schuljahr: Seit wann das Modul
+     dran ist, bestimmt, wie viele Stufen schon offen sind (gerade neu: Grundstufe, später mehr). */
+  function maxStufe(m, wer) {
+    const profil = wer && typeof wer === 'object' ? wer : null, klasse = profil ? profil.klasse : wer;
     const f = m.stufenFuer && m.stufenFuer[klasse];
-    return Math.max(1, Math.min(m.stufen, f || m.stufen));
+    let max = Math.max(1, Math.min(m.stufen, f || m.stufen));
+    if (profil && klasse === Math.min.apply(null, m.klassen) && max > 1) {
+      const dabei = Math.max(1, quartal(profil) - abQuartal(m, klasse) + 1);   // 1 = gerade neu eingeführt
+      max = Math.max(1, Math.min(max, Math.round(max * (dabei + 0.5) / 4)));
+    }
+    return max;
   }
   /* Startstufe: je Klasse über der ersten Klasse des Moduls eine Stufe höher.
      Module, die ihren Zahlenraum selbst an die Klasse anpassen (skaliert: true), höchstens eine Stufe höher. */
-  function startStufe(m, klasse) {
+  function startStufe(m, wer) {
+    const klasse = wer && typeof wer === 'object' ? wer.klasse : wer;
     const min = Math.min.apply(null, m.klassen);
     if (!klasse || klasse <= min || m.klassen.indexOf(klasse) < 0) return 1;
-    return Math.min(maxStufe(m, klasse), 1 + Math.min(klasse - min, m.skaliert ? 1 : 9));
+    return Math.min(maxStufe(m, wer), 1 + Math.min(klasse - min, m.skaliert ? 1 : 9));
   }
 
   function stand(profil, id) {
     profil.stand = profil.stand || {};
     let s = profil.stand[id];
     const m = module.find(x => x.id === id);
-    if (!s) s = profil.stand[id] = { stufe: m ? startStufe(m, profil.klasse) : 1, richtig: 0, falsch: 0, serie: 0, fehlerSerie: 0, zuletzt: 0, einstufung: true, verlauf: [] };
+    if (!s) s = profil.stand[id] = { stufe: m ? startStufe(m, profil) : 1, richtig: 0, falsch: 0, serie: 0, fehlerSerie: 0, zuletzt: 0, einstufung: true, verlauf: [] };
     if (!Array.isArray(s.verlauf)) {      // älterer Spielstand: ergänzen und, falls kaum geübt, richtig einstufen
       s.verlauf = [];
       const n = s.richtig + s.falsch;
       s.einstufung = n < 3;
-      if (m && n < 3) s.stufe = Math.max(s.stufe, startStufe(m, profil.klasse));
+      if (m && n < 3) s.stufe = Math.max(s.stufe, startStufe(m, profil));
     }
-    if (m && s.stufe > maxStufe(m, profil.klasse)) s.stufe = maxStufe(m, profil.klasse);
+    if (m && s.stufe > maxStufe(m, profil)) s.stufe = maxStufe(m, profil);
     return s;
   }
 
@@ -197,7 +215,7 @@ window.ZZ = (function () {
       const q = quoteVon(s), quote = q === null ? 0.6 : q;
       let w = druck > 0 ? 1 + (1 - quote) * 1.5 * druck : 0.3 + quote * quote * 3 * -druck;
       if (n === 0) w = sicher ? 0.1 : w + (druck > 0 ? 1.5 : 0.3);
-      if (!sicher && s.stufe >= maxStufe(m, profil.klasse) && quote > 0.85 && n > 10) w *= 0.5;
+      if (!sicher && s.stufe >= maxStufe(m, profil) && quote > 0.85 && n > 10) w *= 0.5;
       if (s.zuletzt && Date.now() - s.zuletzt > 3 * 864e5) w *= 1.3;     // lange nicht geübt: verteiltes Üben
       juengst.module.slice(-10).forEach(id => { if (id === m.id) w *= 0.7; });   // kürzlich oft dran: seltener
       return Math.max(0.05, w);
@@ -223,7 +241,7 @@ window.ZZ = (function () {
     for (let v = 0; v < 6; v++) {
       const m = waehleModul(profil, bereiche, letzteId, sicher);
       if (!m) return null;
-      const s = stand(profil, m.id), max = maxStufe(m, profil.klasse);
+      const s = stand(profil, m.id), max = maxStufe(m, profil);
       if (s.zuletzt && Date.now() - s.zuletzt > A.pauseTage * 864e5 && s.stufe > 1 && !s.aufgefrischt) {
         s.stufe--; s.einstufung = true; s.verlauf = []; s.aufgefrischt = true;
       }
@@ -235,7 +253,7 @@ window.ZZ = (function () {
         // dieselbe Aufgabe nicht kurz hintereinander: bis zu 12 Versuche für eine neue
         let a = null;
         for (let w = 0; w < 12; w++) {
-          const neu = m.erzeuge(stufe, { klasse: profil.klasse, h: h, bild: ZZ.bild });
+          const neu = m.erzeuge(stufe, { klasse: profil.klasse, quartal: quartal(profil), h: h, bild: ZZ.bild });
           if (!neu || neu.frage === undefined || neu.antwort === undefined) break;
           a = neu;
           if (juengst.aufgaben.indexOf(kennung(m, neu)) < 0) break;
@@ -258,15 +276,19 @@ window.ZZ = (function () {
     return null;
   }
 
+  /* Antwort prüfen: Text genau, Zahlen nach Wert (2 = 2,0 = 2,00; Komma oder Punkt) */
   function pruefe(aufgabe, eingabe) {
-    const norm = v => String(v).trim().replace(',', '.').toLowerCase();
-    return norm(eingabe) === norm(aufgabe.antwort);
+    const norm = v => String(v).trim().replace(/\s|€/g, '').replace(',', '.').toLowerCase();
+    const a = norm(aufgabe.antwort), e = norm(eingabe);
+    if (a === e) return true;
+    const zahl = /^\d+(\.\d*)?$/;
+    return zahl.test(a) && zahl.test(e) && Math.abs(Number(a) - Number(e)) < 1e-9;
   }
 
   /* Ergebnis eintragen, Stufe anpassen. Gibt 'hoch' | 'runter' | null zurück */
   function bewerte(profil, aufgabe, richtig) {
     const m = aufgabe.modul, A = ANPASSUNG;
-    const s = stand(profil, m.id), max = maxStufe(m, profil.klasse), F = fluss(profil);
+    const s = stand(profil, m.id), max = maxStufe(m, profil), F = fluss(profil);
     s.zuletzt = Date.now(); s.aufgefrischt = false;
     F.verlauf.push(richtig ? 1 : 0); while (F.verlauf.length > A.flussFenster) F.verlauf.shift();
     if (richtig) { F.serie++; F.fehler = 0; s.richtig++; } else { F.serie = 0; F.fehler++; s.falsch++; }
@@ -299,6 +321,24 @@ window.ZZ = (function () {
     return null;
   }
 
+  /* „Zu schwer“: Aufgabe überspringen. Kein Fehler in der Statistik, aber das Modul geht eine Stufe
+     runter und die nächste Aufgabe ist eine sichere (Frustschutz). Die Aufgabe wird als Rückmeldung
+     im Profil gemerkt (profil.feedback, höchstens 200 Einträge) – sichtbar im Elternbereich. */
+  function zuSchwer(profil, aufgabe) {
+    const m = aufgabe.modul, s = stand(profil, m.id), F = fluss(profil);
+    s.zuSchwer = (s.zuSchwer || 0) + 1;
+    s.serie = 0; s.schnell = 0; s.fehlerSerie = 0; s.einstufung = false; s.verlauf = [];
+    let wechsel = null;
+    if (s.stufe > 1 && aufgabe.art !== 'sicher' && aufgabe.art !== 'wiederholung') { s.zurueckVon = s.stufe; s.stufe--; wechsel = 'runter'; }
+    F.serie = 0; F.fehler = ANPASSUNG.frustAb;
+    const text = v => String(v === undefined ? '' : v).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    profil.feedback = Array.isArray(profil.feedback) ? profil.feedback : [];
+    profil.feedback.push({ zeit: new Date().toISOString(), modul: m.id, titel: m.titel, stufe: aufgabe.stufe, klasse: profil.klasse, quartal: quartal(profil),
+      frage: text((aufgabe.hinweis ? aufgabe.hinweis + ' ' : '') + aufgabe.frage), antwort: text(aufgabe.antwort), bild: !!aufgabe.bild });
+    while (profil.feedback.length > 200) profil.feedback.shift();
+    return wechsel;
+  }
+
   /* ---------- Andockpunkte für Erweiterungen (Events, Überraschungen …) ----------
      Eine Erweiterung meldet sich mit ZZ.bei('name', fn) an. Das Spiel ruft
      ZZ.ausloesen('name', ctx) auf. Bekannte Andockpunkte:
@@ -307,6 +347,7 @@ window.ZZ = (function () {
        richtig     ctx = { P, kampf, ui }           nach jeder richtigen Antwort
        sieg        ctx = { P, kampf, bonus, html, ui }  bonus = Extra-Münzen, html = Zeilen fürs Sieg-Fenster
        karte       ctx = { P, banner, gebiete, ui } Karte dekorieren (gebiete = [{ g, el }])
+       tiere       ctx = { P, ui }                  Tier-Bildschirm wurde gezeichnet (eigene Abschnitte füllen)
   */
   const haken = {};
   function bei(name, fn) { (haken[name] = haken[name] || []).push(fn); }
@@ -329,6 +370,6 @@ window.ZZ = (function () {
   function abzeichen(def) { if (def && def.id && typeof def.ok === 'function') extraAbzeichen.push(def); }
 
   return { BEREICHE, TYPEN, modul, module, fehler, h, laden, speichern, KEY, get daten() { return daten; }, get speicherFehler() { return speicherFehler; },
-           modulAktiv, aktiveModule, stand, maxStufe, startStufe, ANPASSUNG, neueAufgabe, pruefe, bewerte,
+           modulAktiv, aktiveModule, stand, maxStufe, startStufe, quartal, quartalNachDatum, abQuartal, ANPASSUNG, neueAufgabe, pruefe, bewerte, zuSchwer,
            bei, ausloesen, event, events, item, items, abzeichen, extraAbzeichen };
 })();

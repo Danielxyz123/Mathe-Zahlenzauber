@@ -80,6 +80,7 @@
       });
     });
     ZZ.events.forEach(ev => Object.keys(ev.monster).forEach(id => m.appendChild(albumKarte(id, ev.monster[id], 'Event: ' + ev.titel))));
+    ZZ.ausloesen('tiere', { P: Z.P, ui: ZZ.ui });   // Erweiterungen (z. B. Zauberwesen) zeichnen ihren Abschnitt
   }
   function albumKarte(id, mo, herkunft) {
     const hat = Z.P.tiere.indexOf(id) >= 0, glanz = (Z.P.schillernd || []).indexOf(id) >= 0;

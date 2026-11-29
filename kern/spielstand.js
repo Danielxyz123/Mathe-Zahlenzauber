@@ -34,7 +34,7 @@
   }
   function rang(p) { const l = level(p.xp).l; let r = 0; RAENGE.forEach((x, i) => { if (l >= x.ab) r = i; }); return r; }
   function av(p, extra) { return Object.assign({}, STANDARD, p.avatar, { rang: rang(p) }, extra || {}); }
-  function meister(p, mo) { const s = (p.stand || {})[mo.id]; if (!s) return false; const n = s.richtig + s.falsch; return s.stufe >= ZZ.maxStufe(mo, p.klasse) && n >= 15 && s.richtig / n >= 0.8; }
+  function meister(p, mo) { const s = (p.stand || {})[mo.id]; if (!s) return false; const n = s.richtig + s.falsch; return s.stufe >= ZZ.maxStufe(mo, p) && n >= 15 && s.richtig / n >= 0.8; }
   function tageInFolge(S) {
     const d = new Date(); let n = 0;
     const key = x => x.toISOString().slice(0, 10);

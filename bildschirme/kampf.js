@@ -66,7 +66,7 @@
     const box = $('#aufgabe');
     if (!a) { box.innerHTML = '<p>Für diese Klasse sind keine Module aktiv. Bitte im Elternbereich Module einschalten.</p>'; return; }
     Z.kampf.aufgabe = a; Z.kampf.letzte = a.modul.id; Z.kampf.eingabe = ''; Z.kampf.sperre = false;
-    let html = '<div class="aufgabe-kopf"><span class="modulname">' + esc(a.modul.titel) + '</span><button class="vorlesen" id="vorlesen" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>';
+    let html = '<div class="aufgabe-kopf"><span class="modulname">' + esc(a.modul.titel) + '</span><span class="kopf-knoepfe"><button class="zu-schwer" id="zu-schwer"' + ((Z.kampf.zuSchwer || 0) >= B.kampf.zuSchwerProKampf ? ' hidden' : '') + '>Zu schwer</button><button class="vorlesen" id="vorlesen" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></span></div>';
     if (a.hinweis) html += '<div class="hinweis">' + a.hinweis + '</div>';
     // Lange Textfragen in normaler Schrift, Rechnungen weiter groß
     const reinerText = String(a.frage).replace(/<[^>]+>/g, '');
@@ -81,12 +81,14 @@
     } else {
       html += '<div class="antwortfeld"><span id="eingabe" class="eingabe"></span>' + (a.einheit ? '<span class="einheit">' + esc(a.einheit) + '</span>' : '') + '</div>';
       html += '<div class="ziffern">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(z => '<button data-z="' + z + '">' + z + '</button>').join('') +
-        '<button data-z="del" class="del" aria-label="Löschen">⌫</button><button data-z="0">0</button><button data-z="ok" class="ok">Zaubern!</button></div>';
+        (a.komma ? '<button data-z="," class="komma" aria-label="Komma">,</button><button data-z="0">0</button><button data-z="del" class="del" aria-label="Löschen">⌫</button><button data-z="ok" class="ok breit">Zaubern!</button>'
+        : '<button data-z="del" class="del" aria-label="Löschen">⌫</button><button data-z="0">0</button><button data-z="ok" class="ok">Zaubern!</button>') + '</div>';
     }
     box.innerHTML = html;
     box.classList.remove('neu'); void box.offsetWidth; box.classList.add('neu');
     $('#vorlesen').onclick = () => vorlesen((a.hinweis ? a.hinweis + '. ' : '') + a.frage);
     if (a.vorlesen) $('#vorlesen').classList.add('betont');
+    $('#zu-schwer').onclick = zuSchwer;
     box.querySelectorAll('.option').forEach(b => b.onclick = () => antworten(b.dataset.wert, b));
     box.querySelectorAll('.ziffern button').forEach(b => b.onclick = () => taste(b.dataset.z));
     eingabeZeigen();
@@ -96,12 +98,17 @@
     if (!Z.kampf || Z.kampf.sperre || !Z.kampf.aufgabe || Z.kampf.aufgabe.typ === 'auswahl') return;
     if (z === 'del') Z.kampf.eingabe = Z.kampf.eingabe.slice(0, -1);
     else if (z === 'ok') { if (Z.kampf.eingabe) antworten(Z.kampf.eingabe); return; }
-    else if (Z.kampf.eingabe.length < 7) Z.kampf.eingabe += z;   // 7 Ziffern: Zahlenraum bis 1 Million (Klasse 4)
+    else if (z === ',') {                                    // Komma nur bei Aufgaben mit Kommazahlen (z. B. Euro), höchstens eins
+      if (!Z.kampf.aufgabe.komma || Z.kampf.eingabe.indexOf(',') >= 0) return;
+      Z.kampf.eingabe = (Z.kampf.eingabe || '0') + ',';
+    }
+    else if (Z.kampf.eingabe.length < 7 && !/,\d\d$/.test(Z.kampf.eingabe)) Z.kampf.eingabe += z;   // 7 Zeichen: bis 1 Million; nach dem Komma höchstens 2 Stellen
     eingabeZeigen();
   }
   document.addEventListener('keydown', e => {
     if (!Z.kampf || $('#s-kampf').hidden || document.querySelector('.overlay')) return;
     if (/^[0-9]$/.test(e.key)) taste(e.key);
+    else if (e.key === ',' || e.key === '.') taste(',');
     else if (e.key === 'Backspace') taste('del');
     else if (e.key === 'Enter') taste('ok');
   });
@@ -150,6 +157,25 @@
       $('#weiter').onclick = () => Z.kampf.herzen <= 0 ? niederlage() : naechsteAufgabe();
       $('#weiter').focus();
     }
+  }
+
+  /* „Zu schwer“: Lösung zeigen, kein Herz verlieren, eine leichtere Aufgabe kommt.
+     Die Aufgabe wird für die Eltern als Rückmeldung gemerkt (Elternbereich → Rückmeldungen). */
+  function zuSchwer() {
+    if (!Z.kampf || Z.kampf.sperre || !Z.kampf.aufgabe) return;
+    Z.kampf.sperre = true;
+    Z.kampf.zuSchwer = (Z.kampf.zuSchwer || 0) + 1;
+    const a = Z.kampf.aufgabe;
+    ZZ.zuSchwer(Z.P, a);
+    Z.kampf.serie = 0; statusZeichnen(); speichern();
+    const box = $('#aufgabe');
+    box.querySelectorAll('.option, .ziffern button, #zu-schwer').forEach(b => { b.disabled = true; });
+    const rest = B.kampf.zuSchwerProKampf - Z.kampf.zuSchwer;
+    const ri = el('div', 'loesung hilfe', '<b>Kein Problem!</b><span>So geht’s: ' + esc(a.erklaerung || ('Richtig ist ' + a.antwort)) + '</span><small>Danke! Wir haben uns die Aufgabe gemerkt. Jetzt kommt eine leichtere.' + (rest > 0 ? '' : ' (In diesem Kampf kannst du nicht mehr überspringen.)') + '</small><button class="knopf" id="weiter">Weiter</button>');
+    box.appendChild(ri);
+    ri.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('#weiter').onclick = () => naechsteAufgabe();
+    $('#weiter').focus();
   }
 
   /* Begleiter wächst; während des Kampfs sofort neu zeichnen */

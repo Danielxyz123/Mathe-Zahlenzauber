@@ -33,6 +33,7 @@ ZZ.modul({
       // typ: 'auswahl', optionen: [12, 13, 14] oder [{ wert: 'x', anzeige: '<svg…>' }],
       // bild: ctx.bild.zwanzigerfeld(a, b),
       // einheit: 'cm',
+      // komma: true,                  // Zahlenfeld bekommt eine Komma-Taste; antwort dann z. B. '2,50' (2,5 und 2,50 zählen gleich)
       // hinweis: 'kleiner Tipp über der Aufgabe',
       // vorlesen: true,               // Vorlese-Knopf hervorheben (Sachaufgaben)
       erklaerung: a + ' + ' + b + ' = ' + (a + b)   // wird nach falscher Antwort gezeigt

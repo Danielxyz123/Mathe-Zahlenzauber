@@ -30,3 +30,12 @@
 .sicherung-status .warn { background: #fff3d1; color: #8a5a00; }
 .sicherung-status .hinweis-klein { background: var(--panel-2); color: var(--tinte-weich); }
 .overlay-karte .warnung { background: #fff3d1; color: #8a5a00; border-radius: 12px; padding: 10px 12px; font-weight: 700; }
+
+/* Rückmeldungen */
+.feedback-liste { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.feedback-liste details { background: var(--panel-2); border-radius: 12px; padding: 8px 12px; }
+.feedback-liste summary { cursor: pointer; font-size: .95rem; }
+.feedback-liste ul { margin: 8px 0 2px; padding-left: 18px; font-size: .88rem; display: flex; flex-direction: column; gap: 4px; }
+.feedback-liste small { color: var(--tinte-weich); font-weight: 700; }
+.feedback-liste em { color: var(--gruen-s); font-style: normal; font-weight: 800; }
+#el-feedback-text { width: 100%; margin-top: 10px; resize: vertical; font: inherit; }

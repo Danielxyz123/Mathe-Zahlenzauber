@@ -7,6 +7,7 @@
   const tsd = n => ZZ.bild.tsd(n);
   const uhrzeit = min => Math.floor(min / 60) % 24 + ':' + String(min % 60).padStart(2, '0') + ' Uhr';
   const euro = ct => Math.floor(ct / 100) + ',' + String(ct % 100).padStart(2, '0') + ' €';
+  const euroZahl = ct => Math.floor(ct / 100) + ',' + String(ct % 100).padStart(2, '0');   // Antwort mit Komma, z. B. 2,50
 
   ZZ.modul({
     id: 'zeitspannen', skaliert: true, titel: 'Zeitspannen und Zeit umrechnen', klassen: [2, 3, 4], bereich: 'groessen', thema: 'Zeit', typ: 'eingabe', stufen: 3,
@@ -46,7 +47,7 @@
 
   ZZ.modul({
     id: 'geld-rechnen', skaliert: true, titel: 'Rechnen mit Geld', klassen: [2, 3, 4], bereich: 'groessen', thema: 'Geld', typ: 'eingabe', stufen: 3,
-    beschreibung: 'Stufe 1 Euro und Cent umrechnen, Stufe 2 Rückgeld, Stufe 3 Einkauf mit mehreren Artikeln',
+    beschreibung: 'Stufe 1 Euro und Cent umrechnen, Stufe 2 Rückgeld, Stufe 3 Einkauf mit mehreren Artikeln (Antwort in Euro mit Komma)',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 2, 4);
       if (stufe === 1) {
@@ -58,13 +59,13 @@
         const schein = k === 2 ? h.wahl([500, 1000]) : h.wahl([1000, 2000, 5000]);
         const step = k === 2 ? 50 : 10, preis = h.zufall(Math.ceil(100 / step), schein / step - 1) * step;
         const rueck = schein - preis;
-        return { frage: '<span class="fragetext">Ein Spiel kostet ' + euro(preis) + '. Du bezahlst mit ' + schein / 100 + ' €. Wie viel Rückgeld bekommst du?</span>', antwort: rueck, einheit: 'ct',
-          hinweis: 'Gib das Rückgeld in Cent an.', erklaerung: schein / 100 + ' € − ' + euro(preis) + ' = ' + euro(rueck) + ' = ' + rueck + ' ct' };
+        return { frage: '<span class="fragetext">Ein Spiel kostet ' + euro(preis) + '. Du bezahlst mit ' + schein / 100 + ' €. Wie viel Rückgeld bekommst du?</span>', antwort: euroZahl(rueck), einheit: '€', komma: true,
+          hinweis: 'Gib den Betrag in Euro an, z. B. 2,50.', erklaerung: schein / 100 + ' € − ' + euro(preis) + ' = ' + euro(rueck) };
       }
       const waren = h.mische([['Hefte', 'Heft'], ['Stifte', 'Stift'], ['Brötchen', 'Brötchen'], ['Äpfel', 'Apfel'], ['Kugeln Eis', 'Kugel Eis']]);
       const [mehr, eins] = waren[0], n = h.zufall(2, k === 2 ? 4 : 8), preis = h.zufall(k === 2 ? 2 : 3, k === 2 ? 9 : 30) * (k === 2 ? 10 : 5);
-      return { frage: '<span class="fragetext">1 ' + eins + ' kostet ' + euro(preis) + '. Wie viel kosten ' + n + ' ' + mehr + '?</span>', antwort: n * preis, einheit: 'ct',
-        hinweis: 'Gib den Preis in Cent an.', erklaerung: n + ' · ' + preis + ' ct = ' + n * preis + ' ct = ' + euro(n * preis) };
+      return { frage: '<span class="fragetext">1 ' + eins + ' kostet ' + euro(preis) + '. Wie viel kosten ' + n + ' ' + mehr + '?</span>', antwort: euroZahl(n * preis), einheit: '€', komma: true,
+        hinweis: 'Gib den Preis in Euro an, z. B. 2,50.', erklaerung: n + ' · ' + euro(preis) + ' = ' + n + ' · ' + preis + ' ct = ' + n * preis + ' ct = ' + euro(n * preis) };
     }
   });
 

@@ -33,6 +33,16 @@
       b.onclick = () => { Z.P.klasse = k; speichern(); eltern(); };
       kl.appendChild(b);
     });
+    // Quartal: leer = automatisch nach Datum
+    const qw = $('#el-quartal'); qw.innerHTML = '';
+    [null, 1, 2, 3, 4].forEach(q => {
+      const b = el('button', 'wahl' + ((Z.P.quartal || null) === q ? ' an' : ''), q ? q + '. Quartal' : 'Automatisch');
+      b.onclick = () => { Z.P.quartal = q; speichern(); eltern(); };
+      qw.appendChild(b);
+    });
+    const mo = new Date().getMonth();
+    $('#el-quartal-info').textContent = 'Gerade aktiv: ' + ZZ.quartal(Z.P) + '. Quartal' + (Z.P.quartal ? ' (fest eingestellt)' : ' (nach Datum)') +
+      '. Neue Themen kommen im Lauf des Schuljahres dazu und werden schrittweise schwerer.' + (mo === 7 || mo === 8 ? ' Neues Schuljahr? Bitte oben die Klasse anpassen.' : '');
     // Zusammenfassung
     let r = 0, f = 0;
     Object.values(Z.P.stand || {}).forEach(s => { r += s.richtig; f += s.falsch; });
@@ -54,8 +64,8 @@
         const ov = (Z.P.modulWahl || {})[m.id];
         const tr = el('tr', '', '<td><input type="checkbox" id="mod-' + m.id + '"' + (ZZ.modulAktiv(Z.P, m) ? ' checked' : '') + ' aria-label="' + esc(m.titel) + ' aktiv"></td>' +
           '<td><b>' + esc(m.titel) + '</b><small>' + esc(m.thema) + (m.beschreibung ? ' · ' + esc(m.beschreibung) : '') + (ov !== undefined ? ' · <em>manuell ' + (ov ? 'an' : 'aus') + '</em>' : '') + '</small></td>' +
-          '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : ZZ.startStufe(m, Z.P.klasse)) + ' / ' + ZZ.maxStufe(m, Z.P.klasse) + '</td>' +
-          '<td class="zahl">' + (q === null ? '–' : '<span class="quote ' + (q >= 80 ? 'gut' : q >= 60 ? 'mittel' : 'schwach') + '">' + q + ' %</span> <small>(' + n + ')</small>') + '</td>');
+          '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : ZZ.startStufe(m, Z.P)) + ' / ' + ZZ.maxStufe(m, Z.P) + '</td>' +
+          '<td class="zahl">' + (q === null ? '–' : '<span class="quote ' + (q >= 80 ? 'gut' : q >= 60 ? 'mittel' : 'schwach') + '">' + q + ' %</span> <small>(' + n + ')</small>') + (s && s.zuSchwer ? '<small title="als zu schwer markiert">⚑ ' + s.zuSchwer + '× zu schwer</small>' : '') + '</td>');
         tr.querySelector('input').onchange = e => {
           Z.P.modulWahl = Z.P.modulWahl || {};
           if (e.target.checked === auto) delete Z.P.modulWahl[m.id]; else Z.P.modulWahl[m.id] = e.target.checked;
@@ -80,6 +90,7 @@
     G.speicherDauerhaftAnfragen().then(sicherungsStatus);   // Eltern sind da: Browser um dauerhaften Speicher bitten
     $('#el-export').onclick = async () => { const w = await G.sicherungExportieren(); if (w) { G.sprechToast(w === 'teilen' ? 'Im Menü „In Dateien sichern“ wählen.' : 'Spielstand wurde heruntergeladen.'); sicherungsStatus(); } };
     $('#el-import').onclick = () => G.sicherungImportieren();
+    rueckmeldungen();
     dateiStatus();
     $('#el-datei-neu').onclick = async () => { if (await G.speicherdatei.anlegen()) G.sprechToast('Speicherdatei angelegt. Ab jetzt wird automatisch gespeichert.'); dateiStatus(); sicherungsStatus(); };
     $('#el-datei-oeffnen').onclick = () => G.speicherdatei.oeffnen();
@@ -98,6 +109,45 @@
     };
   }
 
+
+  /* „Zu schwer“-Rückmeldungen anzeigen und per E-Mail verschicken (ohne Namen des Kindes) */
+  const datumKurz = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); };
+  function rueckmeldungen() {
+    const liste = Array.isArray(Z.P.feedback) ? Z.P.feedback : [];
+    const box = $('#el-feedback');
+    if (!liste.length) box.innerHTML = '<div class="sicherung-status"><div class="hinweis-klein">Noch keine Aufgabe als „Zu schwer“ markiert.</div></div>';
+    else {
+      // nach Modul zusammenfassen, neueste zuerst
+      const gruppen = {};
+      liste.slice().reverse().forEach(f => { (gruppen[f.titel] = gruppen[f.titel] || []).push(f); });
+      box.innerHTML = '<div class="feedback-liste">' + Object.keys(gruppen).sort((a, b) => gruppen[b].length - gruppen[a].length).map(t =>
+        '<details><summary><b>' + esc(t) + '</b> <span class="quote schwach">' + gruppen[t].length + '×</span></summary><ul>' +
+        gruppen[t].slice(0, 8).map(f => '<li><small>' + datumKurz(f.zeit) + ' · Stufe ' + f.stufe + '</small> ' + esc(f.frage || '(Bildaufgabe)') + (f.antwort ? ' <em>→ ' + esc(f.antwort) + '</em>' : '') + '</li>').join('') + '</ul></details>').join('') + '</div>';
+    }
+    $('#el-feedback-leeren').hidden = !liste.length;
+    $('#el-feedback-leeren').onclick = () => {
+      const k = overlay('<h2>Liste leeren?</h2><p>Die gemerkten „Zu schwer“-Aufgaben von ' + esc(Z.P.name) + ' werden gelöscht.</p><div class="reihe"><button class="knopf rot" id="j">Leeren</button><button class="knopf hell" id="n">Abbrechen</button></div>');
+      k.querySelector('#j').onclick = () => { Z.P.feedback = []; speichern(); schliesseOverlay(); rueckmeldungen(); };
+      k.querySelector('#n').onclick = schliesseOverlay;
+    };
+    $('#el-feedback-senden').onclick = () => {
+      const notiz = $('#el-feedback-text').value.trim();
+      if (!liste.length && !notiz) { G.sprechToast('Bitte zuerst eine Anmerkung schreiben.'); return; }
+      const q = Z.P.quartal ? ', ' + Z.P.quartal + '. Quartal' : '';
+      let text = 'Rückmeldung zu Zahlenzauber\nKind: Klasse ' + Z.P.klasse + q + '\n';
+      if (notiz) text += '\nAnmerkung:\n' + notiz + '\n';
+      if (liste.length) {
+        text += '\n„Zu schwer“ markiert (' + liste.length + '):\n';
+        const zeilen = liste.slice().reverse().map(f => '- ' + f.titel + ' (Stufe ' + f.stufe + (f.quartal ? ', Q' + f.quartal : '') + ', ' + datumKurz(f.zeit) + '): ' + (f.frage || 'Bildaufgabe') + (f.antwort ? ' → ' + f.antwort : ''));
+        let n = 0;
+        for (const z of zeilen) { if (text.length + z.length > 1700) break; text += z + '\n'; n++; }
+        if (n < zeilen.length) text += '… und ' + (zeilen.length - n) + ' weitere\n';
+      }
+      text += '\nVersion: ' + (document.lastModified || '') + ' · ' + navigator.userAgent.replace(/\s*\(.*?\)\s*/g, ' ').slice(0, 80);
+      const K = ZZ.kontakt || {};
+      location.href = 'mailto:' + encodeURIComponent(K.feedbackAdresse || '') + '?subject=' + encodeURIComponent(K.betreff || 'Rückmeldung zu Zahlenzauber') + '&body=' + encodeURIComponent(text);
+    };
+  }
 
   /* Zeigt, ob und wohin automatisch gespeichert wird */
   function dateiStatus() {

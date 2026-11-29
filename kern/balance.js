@@ -9,6 +9,7 @@ ZZ.balance = {
     hpNormal: [6, 7, 8, 9],        // Lebenspunkte normaler Monster je Gebiet (Wiese, Wald, Markt, Wolken)
     hpBoss: [12, 14, 16, 18],      // Lebenspunkte der Bosse je Gebiet
     hpEvent: 7,                    // Lebenspunkte von Event-Monstern
+    zuSchwerProKampf: 3,           // so oft darf ein Kind pro Kampf „Zu schwer“ tippen und überspringen
     superzauberSerie: 5,           // alle X richtigen Antworten in Folge: doppelter Schaden
     heilenNormal: 0,               // so viel heilt sich ein normales Monster bei falscher Antwort
     heilenBoss: 1,                 // so viel heilt sich ein Boss bei falscher Antwort
@@ -29,5 +30,11 @@ ZZ.balance = {
     xpProRichtig: 1, xpSieg: 3, xpBoss: 8,
     eiPreis: 60, futterPreis: 5, futterXp: 5, futterProTag: 3
   },
-  ueberraschung: { schillernd: 0.08, truhe: 0.25, fund: 0.15 }
+  ueberraschung: { schillernd: 0.08, truhe: 0.25, fund: 0.15 },
+  wesen: {
+    xpProRichtig: 1, xpSieg: 3, xpBoss: 8,      // Kraft für das aktive Zauberwesen
+    entwicklung: [{ xp: 25, bosse: 1 }, { xp: 80, bosse: 2 }],   // Form 1 → 2 und Form 2 → 3: Kraft und besiegte Bosse
+    begegnung: 0.3,                            // Chance auf ein wildes Wesen nach einem Sieg
+    seltenFaktor: 0.25                         // seltene Wesen tauchen so viel seltener auf
+  }
 };

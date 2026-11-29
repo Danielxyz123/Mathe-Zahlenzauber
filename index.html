@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="css/laden.css">
 <link rel="stylesheet" href="css/zauberbuch.css">
 <link rel="stylesheet" href="css/tiere.css">
+<link rel="stylesheet" href="css/wesen.css">
 <link rel="stylesheet" href="css/events.css">
 <link rel="stylesheet" href="css/eltern.css">
 <link rel="stylesheet" href="css/aufgaben.css">
@@ -46,6 +47,7 @@
       <div>
         <label class="feldgruppe"><span>Name</span><input class="feld" id="e-name" maxlength="16" autocomplete="off"></label>
         <div class="feldgruppe klassenwahl"><span>In welche Klasse gehst du?</span><div class="wahlen" id="e-klasse"></div><small class="pflicht">Bitte wähle deine Klasse aus.</small></div>
+        <div class="feldgruppe"><span>Welches Quartal im Schuljahr?</span><div class="wahlen" id="e-quartal"></div><small class="anleitung">Automatisch: Das Spiel geht mit dem Kalender mit (Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4. Quartal).</small></div>
         <div class="feldgruppe"><span>Hautfarbe</span><div class="wahlen" id="e-haut"></div></div>
         <div class="feldgruppe"><span>Haarfarbe</span><div class="wahlen" id="e-haar"></div></div>
         <div class="feldgruppe"><span>Frisur</span><div class="wahlen" id="e-frisur"></div></div>
@@ -92,6 +94,7 @@
   <!-- Tiere -->
   <section class="screen" id="s-tiere" hidden>
     <div class="kopf" id="kopf-t"></div>
+    <div class="blatt" id="t-wesen-blatt"><div class="abschnitt-kopf"><h3>Zauberwesen</h3><span class="zaehler" id="w-zahl"></span></div><div id="w-inhalt"></div></div>
     <div class="blatt"><div class="abschnitt-kopf"><h3>Deine Tiere</h3><span class="zaehler" id="t-futter"></span></div><div class="haustiere" id="t-meine"></div></div>
     <div class="blatt"><div class="abschnitt-kopf"><h3>Neue Tiere</h3><span class="zaehler">Eier und Tierbabys</span></div><div class="eier" id="t-eier"></div></div>
     <div class="blatt"><div class="abschnitt-kopf"><h3>Monster-Album</h3><span class="zaehler" id="t-zahl"></span></div><div class="tierliste" id="t-liste"></div></div>
@@ -102,6 +105,7 @@
     <div class="titelzeile"><h2>Elternbereich: <span id="el-name"></span></h2></div>
     <div class="blatt">
       <div class="feldgruppe"><span>Klasse</span><div class="wahlen" id="el-klasse"></div></div>
+      <div class="feldgruppe"><span>Quartal im Schuljahr</span><div class="wahlen" id="el-quartal"></div><small class="anleitung" id="el-quartal-info"></small></div>
       <div class="elternsumme" id="el-summe"></div>
       <div class="fehlerbox" id="el-fehler" hidden></div>
       <div id="el-module"></div>
@@ -113,6 +117,16 @@
         <button class="knopf hell" id="el-ton">Ton</button>
         <button class="knopf hell" id="el-reset">Lernstand zurücksetzen</button>
         <button class="knopf rot" id="el-loeschen">Profil löschen</button>
+      </div>
+    </div>
+    <div class="blatt">
+      <h3>Rückmeldungen</h3>
+      <p class="anleitung">Hier landen Aufgaben, die als <b>„Zu schwer“</b> markiert wurden. Schicken Sie uns die Liste gern per E-Mail – so können wir die Aufgaben verbessern. Namen werden nicht mitgeschickt.</p>
+      <div id="el-feedback"></div>
+      <textarea id="el-feedback-text" class="feld" rows="3" placeholder="Eigene Anmerkungen (freiwillig): Was ist zu leicht, zu schwer oder unklar?"></textarea>
+      <div class="reihe" style="justify-content:flex-start;margin-top:12px">
+        <button class="knopf gruen" id="el-feedback-senden">Per E-Mail senden</button>
+        <button class="knopf hell" id="el-feedback-leeren">Liste leeren</button>
       </div>
     </div>
     <div class="blatt">
@@ -157,6 +171,7 @@
 <script src="grafik/bild.js"></script>
 <script src="grafik/bild-erweitert.js"></script>
 <script src="grafik/kunst.js"></script>
+<script src="grafik/wesen.js"></script>
 <!-- Tiere: neue Tierart als Datei in tiere/ anlegen und hier eintragen -->
 <script src="tiere/_basis.js"></script>
 <script src="tiere/dino.js"></script>
@@ -172,6 +187,9 @@
 <script src="daten/laden.js"></script>
 <script src="daten/raenge.js"></script>
 <script src="daten/abzeichen.js"></script>
+<script src="daten/wesen.js"></script>
+<script src="daten/kontakt.js"></script>
+<script src="daten/lehrplan.js"></script>
 <!-- Event-System -->
 <script src="kern/ereignisse.js"></script>
 <!-- Aufgabenmodule: neue Datei in modules/ anlegen und hier eintragen -->
@@ -191,6 +209,7 @@
 <script src="events/winter.js"></script>
 <!-- Extras -->
 <script src="extras/ueberraschungen.js"></script>
+<script src="extras/zauberwesen.js"></script>
 <!-- Spiel: gemeinsamer Zustand, Oberfläche, Bildschirme, Start -->
 <script src="kern/spielstand.js"></script>
 <script src="kern/oberflaeche.js"></script>

@@ -1,0 +1,48 @@
+/* Zahlenzauber – Zauberwesen */
+.wesen .w-wippen { animation: w-wippen 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes w-wippen { 50% { transform: scaleY(.96) scaleX(1.03); } }
+.wesen .w-flackern { animation: leuchten .45s ease-in-out infinite alternate; }
+.wesen .w-flattern { animation: w-flattern .35s ease-in-out infinite alternate; }
+.wesen .w-flattern.links { animation-direction: alternate-reverse; }
+@keyframes w-flattern { to { transform: rotate(-12deg); } }
+.wesen .w-funkeln { animation: glitzern 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.wesen .w-aura { animation: aura 3s ease-in-out infinite; transform-origin: 70px 76px; }
+.wesen.schatten { filter: brightness(0) opacity(.2); }
+.wesen.schatten * { animation: none !important; }
+
+/* Abschnitt im Tier-Bildschirm */
+.wesen-aktiv { display: flex; gap: 14px; align-items: center; background: linear-gradient(180deg, #fff, #f3efff); border-radius: 22px; padding: 10px 16px 10px 8px; box-shadow: inset 0 0 0 3px var(--lila), 0 8px 18px rgba(142,91,234,.18); }
+.wesen-aktiv .wesen { width: 130px; height: 130px; flex: none; }
+.wesen-aktiv b { font-family: var(--f-display); font-weight: 600; font-size: 1.25rem; }
+.wesen-aktiv small { display: block; color: var(--tinte-weich); font-weight: 700; margin-top: 4px; }
+.wesen-aktiv .bereit { color: var(--gruen-s); }
+.element { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 800; color: #fff; border-radius: 999px; padding: 2px 9px; vertical-align: 3px; margin-left: 6px; }
+.wesen-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin-top: 14px; }
+.wesen-karte { background: linear-gradient(180deg, #fff, var(--panel-2)); border-radius: 18px; padding: 6px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: inset 0 0 0 2px var(--linie); min-width: 0; font: inherit; color: inherit; }
+.wesen-karte.an { box-shadow: inset 0 0 0 3px var(--lila); background: #fff; }
+.wesen-karte .wesen { width: 96px; height: 96px; }
+.wesen-karte .iname { font-family: var(--f-display); font-weight: 600; font-size: .9rem; text-align: center; line-height: 1.15; }
+.wesen-karte small { font-size: .72rem; font-weight: 700; color: var(--tinte-weich); }
+.sammelbuch { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 10px; }
+.sammel-eintrag { display: flex; flex-direction: column; align-items: center; border-radius: 14px; padding: 4px 2px 8px; background: var(--panel-2); }
+.sammel-eintrag .wesen { width: 74px; height: 74px; }
+.sammel-eintrag span { font-size: .72rem; font-weight: 800; text-align: center; line-height: 1.1; }
+.sammel-eintrag.unbekannt span { color: var(--tinte-weich); }
+.wesen-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 6px; }
+.wesen-wahl .wesen-karte { cursor: pointer; }
+.wesen-wahl .wesen-karte:hover { transform: translateY(-3px); }
+
+/* Entwicklung */
+.entwicklung-buehne { position: relative; display: grid; place-items: center; height: 190px; }
+.entwicklung-buehne .wesen { position: absolute; width: 170px; height: 170px; }
+.entwicklung-buehne .alt { animation: w-alt 2.6s ease-in forwards; }
+.entwicklung-buehne .neu { opacity: 0; animation: w-neu 1.2s 2.4s ease-out forwards; }
+@keyframes w-alt { 0% { filter: none; } 20%, 30%, 45%, 55%, 70% { filter: brightness(3) drop-shadow(0 0 16px #fff); transform: scale(1.05); } 25%, 50%, 65% { filter: none; transform: scale(.95); } 90% { filter: brightness(6) drop-shadow(0 0 30px #fff); transform: scale(1.15); opacity: 1; } 100% { opacity: 0; transform: scale(1.3); filter: brightness(6); } }
+@keyframes w-neu { 0% { opacity: 0; transform: scale(.4); filter: brightness(6) drop-shadow(0 0 30px #fff); } 60% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); filter: none; } }
+.entwicklung-text { opacity: 0; animation: w-neu 0.6s 3.2s ease-out forwards; }
+
+/* Im Kampf und in großen Fenstern */
+.kampf-wesen { display: flex; align-items: flex-end; margin-left: -14px; }
+.wesen.im-kampf { width: 86px; height: 86px; filter: drop-shadow(0 4px 4px rgba(18,8,60,.2)); }
+@media (max-width: 480px) { .wesen.im-kampf { width: 64px; height: 64px; } .kampf-wesen { margin-left: -12px; } }
+.sieg-bild .wesen.gross-wesen { position: relative; width: 150px; height: 150px; }

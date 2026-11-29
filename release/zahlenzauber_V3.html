@@ -301,6 +301,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 @keyframes wutglut { 50% { filter: drop-shadow(0 0 14px #ff3b3b) saturate(1.4); } }
 .blase.wut { background: linear-gradient(180deg, #ff7a7a, var(--rot-d)); box-shadow: 0 4px 0 var(--rot-s); top: 36%; font-size: 1.1rem; }
 .blase.heilen { background: linear-gradient(180deg, #ff9ad1, #e0559f); box-shadow: 0 4px 0 #a8306f; top: 36%; font-size: 1rem; }
+/* „Zu schwer“ */
+.kopf-knoepfe { display: flex; align-items: center; gap: 8px; }
+.zu-schwer { white-space: nowrap; background: #fff; color: var(--tinte-weich); font-weight: 800; font-size: .82rem; border-radius: 999px; padding: 8px 12px; box-shadow: inset 0 0 0 2px var(--linie), 0 3px 0 #e2dbf7; }
+.zu-schwer:hover { color: var(--lila); }
+.zu-schwer:disabled { opacity: .45; }
+.loesung.hilfe { background: linear-gradient(180deg, #f1fbff, #def3ff); box-shadow: inset 0 0 0 2px #b6e2ff; }
+.loesung.hilfe b { color: #1f66d1; }
+.loesung small { font-weight: 700; color: var(--tinte-weich); }
+.ziffern .ok.breit { grid-column: span 3; height: 56px; }
+.ziffern .komma { font-size: 2rem; line-height: 1; }
 
 </style>
 <style>/* css/laden.css */
@@ -466,6 +476,57 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .ent-stufe span { font-size: .7rem; font-weight: 700; color: var(--tinte-weich); }
 
 </style>
+<style>/* css/wesen.css */
+/* Zahlenzauber – Zauberwesen */
+.wesen .w-wippen { animation: w-wippen 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes w-wippen { 50% { transform: scaleY(.96) scaleX(1.03); } }
+.wesen .w-flackern { animation: leuchten .45s ease-in-out infinite alternate; }
+.wesen .w-flattern { animation: w-flattern .35s ease-in-out infinite alternate; }
+.wesen .w-flattern.links { animation-direction: alternate-reverse; }
+@keyframes w-flattern { to { transform: rotate(-12deg); } }
+.wesen .w-funkeln { animation: glitzern 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.wesen .w-aura { animation: aura 3s ease-in-out infinite; transform-origin: 70px 76px; }
+.wesen.schatten { filter: brightness(0) opacity(.2); }
+.wesen.schatten * { animation: none !important; }
+
+/* Abschnitt im Tier-Bildschirm */
+.wesen-aktiv { display: flex; gap: 14px; align-items: center; background: linear-gradient(180deg, #fff, #f3efff); border-radius: 22px; padding: 10px 16px 10px 8px; box-shadow: inset 0 0 0 3px var(--lila), 0 8px 18px rgba(142,91,234,.18); }
+.wesen-aktiv .wesen { width: 130px; height: 130px; flex: none; }
+.wesen-aktiv b { font-family: var(--f-display); font-weight: 600; font-size: 1.25rem; }
+.wesen-aktiv small { display: block; color: var(--tinte-weich); font-weight: 700; margin-top: 4px; }
+.wesen-aktiv .bereit { color: var(--gruen-s); }
+.element { display: inline-flex; align-items: center; gap: 4px; font-size: .75rem; font-weight: 800; color: #fff; border-radius: 999px; padding: 2px 9px; vertical-align: 3px; margin-left: 6px; }
+.wesen-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin-top: 14px; }
+.wesen-karte { background: linear-gradient(180deg, #fff, var(--panel-2)); border-radius: 18px; padding: 6px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; box-shadow: inset 0 0 0 2px var(--linie); min-width: 0; font: inherit; color: inherit; }
+.wesen-karte.an { box-shadow: inset 0 0 0 3px var(--lila); background: #fff; }
+.wesen-karte .wesen { width: 96px; height: 96px; }
+.wesen-karte .iname { font-family: var(--f-display); font-weight: 600; font-size: .9rem; text-align: center; line-height: 1.15; }
+.wesen-karte small { font-size: .72rem; font-weight: 700; color: var(--tinte-weich); }
+.sammelbuch { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 10px; }
+.sammel-eintrag { display: flex; flex-direction: column; align-items: center; border-radius: 14px; padding: 4px 2px 8px; background: var(--panel-2); }
+.sammel-eintrag .wesen { width: 74px; height: 74px; }
+.sammel-eintrag span { font-size: .72rem; font-weight: 800; text-align: center; line-height: 1.1; }
+.sammel-eintrag.unbekannt span { color: var(--tinte-weich); }
+.wesen-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 6px; }
+.wesen-wahl .wesen-karte { cursor: pointer; }
+.wesen-wahl .wesen-karte:hover { transform: translateY(-3px); }
+
+/* Entwicklung */
+.entwicklung-buehne { position: relative; display: grid; place-items: center; height: 190px; }
+.entwicklung-buehne .wesen { position: absolute; width: 170px; height: 170px; }
+.entwicklung-buehne .alt { animation: w-alt 2.6s ease-in forwards; }
+.entwicklung-buehne .neu { opacity: 0; animation: w-neu 1.2s 2.4s ease-out forwards; }
+@keyframes w-alt { 0% { filter: none; } 20%, 30%, 45%, 55%, 70% { filter: brightness(3) drop-shadow(0 0 16px #fff); transform: scale(1.05); } 25%, 50%, 65% { filter: none; transform: scale(.95); } 90% { filter: brightness(6) drop-shadow(0 0 30px #fff); transform: scale(1.15); opacity: 1; } 100% { opacity: 0; transform: scale(1.3); filter: brightness(6); } }
+@keyframes w-neu { 0% { opacity: 0; transform: scale(.4); filter: brightness(6) drop-shadow(0 0 30px #fff); } 60% { opacity: 1; transform: scale(1.15); } 100% { opacity: 1; transform: scale(1); filter: none; } }
+.entwicklung-text { opacity: 0; animation: w-neu 0.6s 3.2s ease-out forwards; }
+
+/* Im Kampf und in großen Fenstern */
+.kampf-wesen { display: flex; align-items: flex-end; margin-left: -14px; }
+.wesen.im-kampf { width: 86px; height: 86px; filter: drop-shadow(0 4px 4px rgba(18,8,60,.2)); }
+@media (max-width: 480px) { .wesen.im-kampf { width: 64px; height: 64px; } .kampf-wesen { margin-left: -12px; } }
+.sieg-bild .wesen.gross-wesen { position: relative; width: 150px; height: 150px; }
+
+</style>
 <style>/* css/events.css */
 /* Zahlenzauber – Events, Wetter, Überraschungen */
 /* Events */
@@ -553,6 +614,15 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .sicherung-status .hinweis-klein { background: var(--panel-2); color: var(--tinte-weich); }
 .overlay-karte .warnung { background: #fff3d1; color: #8a5a00; border-radius: 12px; padding: 10px 12px; font-weight: 700; }
 
+/* Rückmeldungen */
+.feedback-liste { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+.feedback-liste details { background: var(--panel-2); border-radius: 12px; padding: 8px 12px; }
+.feedback-liste summary { cursor: pointer; font-size: .95rem; }
+.feedback-liste ul { margin: 8px 0 2px; padding-left: 18px; font-size: .88rem; display: flex; flex-direction: column; gap: 4px; }
+.feedback-liste small { color: var(--tinte-weich); font-weight: 700; }
+.feedback-liste em { color: var(--gruen-s); font-style: normal; font-weight: 800; }
+#el-feedback-text { width: 100%; margin-top: 10px; resize: vertical; font: inherit; }
+
 </style>
 <style>/* css/aufgaben.css */
 /* =====================================================================
@@ -597,6 +667,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
       <div>
         <label class="feldgruppe"><span>Name</span><input class="feld" id="e-name" maxlength="16" autocomplete="off"></label>
         <div class="feldgruppe klassenwahl"><span>In welche Klasse gehst du?</span><div class="wahlen" id="e-klasse"></div><small class="pflicht">Bitte wähle deine Klasse aus.</small></div>
+        <div class="feldgruppe"><span>Welches Quartal im Schuljahr?</span><div class="wahlen" id="e-quartal"></div><small class="anleitung">Automatisch: Das Spiel geht mit dem Kalender mit (Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4. Quartal).</small></div>
         <div class="feldgruppe"><span>Hautfarbe</span><div class="wahlen" id="e-haut"></div></div>
         <div class="feldgruppe"><span>Haarfarbe</span><div class="wahlen" id="e-haar"></div></div>
         <div class="feldgruppe"><span>Frisur</span><div class="wahlen" id="e-frisur"></div></div>
@@ -643,6 +714,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
   <!-- Tiere -->
   <section class="screen" id="s-tiere" hidden>
     <div class="kopf" id="kopf-t"></div>
+    <div class="blatt" id="t-wesen-blatt"><div class="abschnitt-kopf"><h3>Zauberwesen</h3><span class="zaehler" id="w-zahl"></span></div><div id="w-inhalt"></div></div>
     <div class="blatt"><div class="abschnitt-kopf"><h3>Deine Tiere</h3><span class="zaehler" id="t-futter"></span></div><div class="haustiere" id="t-meine"></div></div>
     <div class="blatt"><div class="abschnitt-kopf"><h3>Neue Tiere</h3><span class="zaehler">Eier und Tierbabys</span></div><div class="eier" id="t-eier"></div></div>
     <div class="blatt"><div class="abschnitt-kopf"><h3>Monster-Album</h3><span class="zaehler" id="t-zahl"></span></div><div class="tierliste" id="t-liste"></div></div>
@@ -653,6 +725,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
     <div class="titelzeile"><h2>Elternbereich: <span id="el-name"></span></h2></div>
     <div class="blatt">
       <div class="feldgruppe"><span>Klasse</span><div class="wahlen" id="el-klasse"></div></div>
+      <div class="feldgruppe"><span>Quartal im Schuljahr</span><div class="wahlen" id="el-quartal"></div><small class="anleitung" id="el-quartal-info"></small></div>
       <div class="elternsumme" id="el-summe"></div>
       <div class="fehlerbox" id="el-fehler" hidden></div>
       <div id="el-module"></div>
@@ -664,6 +737,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
         <button class="knopf hell" id="el-ton">Ton</button>
         <button class="knopf hell" id="el-reset">Lernstand zurücksetzen</button>
         <button class="knopf rot" id="el-loeschen">Profil löschen</button>
+      </div>
+    </div>
+    <div class="blatt">
+      <h3>Rückmeldungen</h3>
+      <p class="anleitung">Hier landen Aufgaben, die als <b>„Zu schwer“</b> markiert wurden. Schicken Sie uns die Liste gern per E-Mail – so können wir die Aufgaben verbessern. Namen werden nicht mitgeschickt.</p>
+      <div id="el-feedback"></div>
+      <textarea id="el-feedback-text" class="feld" rows="3" placeholder="Eigene Anmerkungen (freiwillig): Was ist zu leicht, zu schwer oder unklar?"></textarea>
+      <div class="reihe" style="justify-content:flex-start;margin-top:12px">
+        <button class="knopf gruen" id="el-feedback-senden">Per E-Mail senden</button>
+        <button class="knopf hell" id="el-feedback-leeren">Liste leeren</button>
       </div>
     </div>
     <div class="blatt">
@@ -792,11 +875,19 @@ window.ZZ = (function () {
   }
 
   /* ---------- Welche Module passen zu einem Profil? ---------- */
+  /* ---------- Quartal im Schuljahr ----------
+     profil.quartal = 1–4 (von Eltern festgelegt) oder leer = automatisch nach Datum:
+     Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4. Quartal. */
+  function quartalNachDatum(d) { const mo = (d || new Date()).getMonth(); return mo >= 7 && mo <= 9 ? 1 : mo >= 10 || mo === 0 ? 2 : mo <= 3 ? 3 : 4; }
+  function quartal(profil) { const q = profil && profil.quartal; return q >= 1 && q <= 4 ? q : quartalNachDatum(); }
+  /* Ab welchem Quartal ist das Modul in dieser Klasse dran? (daten/lehrplan.js) */
+  function abQuartal(m, klasse) { const L = ZZ.lehrplan && ZZ.lehrplan[m.id]; return (L && L[klasse]) || 1; }
+
   function modulAktiv(profil, m) {
     const ov = (profil.modulWahl || {})[m.id];
     if (ov === true) return true;
     if (ov === false) return false;
-    return m.klassen.indexOf(profil.klasse) >= 0;
+    return m.klassen.indexOf(profil.klasse) >= 0 && abQuartal(m, profil.klasse) <= quartal(profil);
   }
   function aktiveModule(profil, bereiche) {
     let liste = module.filter(m => modulAktiv(profil, m));
@@ -836,31 +927,41 @@ window.ZZ = (function () {
     pauseTage: 21
   };
 
-  /* Höchste Stufe eines Moduls für eine Klasse (stufenFuer: { 1: 2 } = Klasse 1 nur bis Stufe 2) */
-  function maxStufe(m, klasse) {
+  /* Höchste Stufe eines Moduls für ein Profil (oder nur eine Klasse).
+     stufenFuer: { 1: 2 } = Klasse 1 nur bis Stufe 2.
+     Neue Themen der Klasse (erste Klasse des Moduls) wachsen mit dem Schuljahr: Seit wann das Modul
+     dran ist, bestimmt, wie viele Stufen schon offen sind (gerade neu: Grundstufe, später mehr). */
+  function maxStufe(m, wer) {
+    const profil = wer && typeof wer === 'object' ? wer : null, klasse = profil ? profil.klasse : wer;
     const f = m.stufenFuer && m.stufenFuer[klasse];
-    return Math.max(1, Math.min(m.stufen, f || m.stufen));
+    let max = Math.max(1, Math.min(m.stufen, f || m.stufen));
+    if (profil && klasse === Math.min.apply(null, m.klassen) && max > 1) {
+      const dabei = Math.max(1, quartal(profil) - abQuartal(m, klasse) + 1);   // 1 = gerade neu eingeführt
+      max = Math.max(1, Math.min(max, Math.round(max * (dabei + 0.5) / 4)));
+    }
+    return max;
   }
   /* Startstufe: je Klasse über der ersten Klasse des Moduls eine Stufe höher.
      Module, die ihren Zahlenraum selbst an die Klasse anpassen (skaliert: true), höchstens eine Stufe höher. */
-  function startStufe(m, klasse) {
+  function startStufe(m, wer) {
+    const klasse = wer && typeof wer === 'object' ? wer.klasse : wer;
     const min = Math.min.apply(null, m.klassen);
     if (!klasse || klasse <= min || m.klassen.indexOf(klasse) < 0) return 1;
-    return Math.min(maxStufe(m, klasse), 1 + Math.min(klasse - min, m.skaliert ? 1 : 9));
+    return Math.min(maxStufe(m, wer), 1 + Math.min(klasse - min, m.skaliert ? 1 : 9));
   }
 
   function stand(profil, id) {
     profil.stand = profil.stand || {};
     let s = profil.stand[id];
     const m = module.find(x => x.id === id);
-    if (!s) s = profil.stand[id] = { stufe: m ? startStufe(m, profil.klasse) : 1, richtig: 0, falsch: 0, serie: 0, fehlerSerie: 0, zuletzt: 0, einstufung: true, verlauf: [] };
+    if (!s) s = profil.stand[id] = { stufe: m ? startStufe(m, profil) : 1, richtig: 0, falsch: 0, serie: 0, fehlerSerie: 0, zuletzt: 0, einstufung: true, verlauf: [] };
     if (!Array.isArray(s.verlauf)) {      // älterer Spielstand: ergänzen und, falls kaum geübt, richtig einstufen
       s.verlauf = [];
       const n = s.richtig + s.falsch;
       s.einstufung = n < 3;
-      if (m && n < 3) s.stufe = Math.max(s.stufe, startStufe(m, profil.klasse));
+      if (m && n < 3) s.stufe = Math.max(s.stufe, startStufe(m, profil));
     }
-    if (m && s.stufe > maxStufe(m, profil.klasse)) s.stufe = maxStufe(m, profil.klasse);
+    if (m && s.stufe > maxStufe(m, profil)) s.stufe = maxStufe(m, profil);
     return s;
   }
 
@@ -902,7 +1003,7 @@ window.ZZ = (function () {
       const q = quoteVon(s), quote = q === null ? 0.6 : q;
       let w = druck > 0 ? 1 + (1 - quote) * 1.5 * druck : 0.3 + quote * quote * 3 * -druck;
       if (n === 0) w = sicher ? 0.1 : w + (druck > 0 ? 1.5 : 0.3);
-      if (!sicher && s.stufe >= maxStufe(m, profil.klasse) && quote > 0.85 && n > 10) w *= 0.5;
+      if (!sicher && s.stufe >= maxStufe(m, profil) && quote > 0.85 && n > 10) w *= 0.5;
       if (s.zuletzt && Date.now() - s.zuletzt > 3 * 864e5) w *= 1.3;     // lange nicht geübt: verteiltes Üben
       juengst.module.slice(-10).forEach(id => { if (id === m.id) w *= 0.7; });   // kürzlich oft dran: seltener
       return Math.max(0.05, w);
@@ -928,7 +1029,7 @@ window.ZZ = (function () {
     for (let v = 0; v < 6; v++) {
       const m = waehleModul(profil, bereiche, letzteId, sicher);
       if (!m) return null;
-      const s = stand(profil, m.id), max = maxStufe(m, profil.klasse);
+      const s = stand(profil, m.id), max = maxStufe(m, profil);
       if (s.zuletzt && Date.now() - s.zuletzt > A.pauseTage * 864e5 && s.stufe > 1 && !s.aufgefrischt) {
         s.stufe--; s.einstufung = true; s.verlauf = []; s.aufgefrischt = true;
       }
@@ -940,7 +1041,7 @@ window.ZZ = (function () {
         // dieselbe Aufgabe nicht kurz hintereinander: bis zu 12 Versuche für eine neue
         let a = null;
         for (let w = 0; w < 12; w++) {
-          const neu = m.erzeuge(stufe, { klasse: profil.klasse, h: h, bild: ZZ.bild });
+          const neu = m.erzeuge(stufe, { klasse: profil.klasse, quartal: quartal(profil), h: h, bild: ZZ.bild });
           if (!neu || neu.frage === undefined || neu.antwort === undefined) break;
           a = neu;
           if (juengst.aufgaben.indexOf(kennung(m, neu)) < 0) break;
@@ -963,15 +1064,19 @@ window.ZZ = (function () {
     return null;
   }
 
+  /* Antwort prüfen: Text genau, Zahlen nach Wert (2 = 2,0 = 2,00; Komma oder Punkt) */
   function pruefe(aufgabe, eingabe) {
-    const norm = v => String(v).trim().replace(',', '.').toLowerCase();
-    return norm(eingabe) === norm(aufgabe.antwort);
+    const norm = v => String(v).trim().replace(/\s|€/g, '').replace(',', '.').toLowerCase();
+    const a = norm(aufgabe.antwort), e = norm(eingabe);
+    if (a === e) return true;
+    const zahl = /^\d+(\.\d*)?$/;
+    return zahl.test(a) && zahl.test(e) && Math.abs(Number(a) - Number(e)) < 1e-9;
   }
 
   /* Ergebnis eintragen, Stufe anpassen. Gibt 'hoch' | 'runter' | null zurück */
   function bewerte(profil, aufgabe, richtig) {
     const m = aufgabe.modul, A = ANPASSUNG;
-    const s = stand(profil, m.id), max = maxStufe(m, profil.klasse), F = fluss(profil);
+    const s = stand(profil, m.id), max = maxStufe(m, profil), F = fluss(profil);
     s.zuletzt = Date.now(); s.aufgefrischt = false;
     F.verlauf.push(richtig ? 1 : 0); while (F.verlauf.length > A.flussFenster) F.verlauf.shift();
     if (richtig) { F.serie++; F.fehler = 0; s.richtig++; } else { F.serie = 0; F.fehler++; s.falsch++; }
@@ -1004,6 +1109,24 @@ window.ZZ = (function () {
     return null;
   }
 
+  /* „Zu schwer“: Aufgabe überspringen. Kein Fehler in der Statistik, aber das Modul geht eine Stufe
+     runter und die nächste Aufgabe ist eine sichere (Frustschutz). Die Aufgabe wird als Rückmeldung
+     im Profil gemerkt (profil.feedback, höchstens 200 Einträge) – sichtbar im Elternbereich. */
+  function zuSchwer(profil, aufgabe) {
+    const m = aufgabe.modul, s = stand(profil, m.id), F = fluss(profil);
+    s.zuSchwer = (s.zuSchwer || 0) + 1;
+    s.serie = 0; s.schnell = 0; s.fehlerSerie = 0; s.einstufung = false; s.verlauf = [];
+    let wechsel = null;
+    if (s.stufe > 1 && aufgabe.art !== 'sicher' && aufgabe.art !== 'wiederholung') { s.zurueckVon = s.stufe; s.stufe--; wechsel = 'runter'; }
+    F.serie = 0; F.fehler = ANPASSUNG.frustAb;
+    const text = v => String(v === undefined ? '' : v).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    profil.feedback = Array.isArray(profil.feedback) ? profil.feedback : [];
+    profil.feedback.push({ zeit: new Date().toISOString(), modul: m.id, titel: m.titel, stufe: aufgabe.stufe, klasse: profil.klasse, quartal: quartal(profil),
+      frage: text((aufgabe.hinweis ? aufgabe.hinweis + ' ' : '') + aufgabe.frage), antwort: text(aufgabe.antwort), bild: !!aufgabe.bild });
+    while (profil.feedback.length > 200) profil.feedback.shift();
+    return wechsel;
+  }
+
   /* ---------- Andockpunkte für Erweiterungen (Events, Überraschungen …) ----------
      Eine Erweiterung meldet sich mit ZZ.bei('name', fn) an. Das Spiel ruft
      ZZ.ausloesen('name', ctx) auf. Bekannte Andockpunkte:
@@ -1012,6 +1135,7 @@ window.ZZ = (function () {
        richtig     ctx = { P, kampf, ui }           nach jeder richtigen Antwort
        sieg        ctx = { P, kampf, bonus, html, ui }  bonus = Extra-Münzen, html = Zeilen fürs Sieg-Fenster
        karte       ctx = { P, banner, gebiete, ui } Karte dekorieren (gebiete = [{ g, el }])
+       tiere       ctx = { P, ui }                  Tier-Bildschirm wurde gezeichnet (eigene Abschnitte füllen)
   */
   const haken = {};
   function bei(name, fn) { (haken[name] = haken[name] || []).push(fn); }
@@ -1034,7 +1158,7 @@ window.ZZ = (function () {
   function abzeichen(def) { if (def && def.id && typeof def.ok === 'function') extraAbzeichen.push(def); }
 
   return { BEREICHE, TYPEN, modul, module, fehler, h, laden, speichern, KEY, get daten() { return daten; }, get speicherFehler() { return speicherFehler; },
-           modulAktiv, aktiveModule, stand, maxStufe, startStufe, ANPASSUNG, neueAufgabe, pruefe, bewerte,
+           modulAktiv, aktiveModule, stand, maxStufe, startStufe, quartal, quartalNachDatum, abQuartal, ANPASSUNG, neueAufgabe, pruefe, bewerte, zuSchwer,
            bei, ausloesen, event, events, item, items, abzeichen, extraAbzeichen };
 })();
 
@@ -1051,6 +1175,7 @@ ZZ.balance = {
     hpNormal: [6, 7, 8, 9],        // Lebenspunkte normaler Monster je Gebiet (Wiese, Wald, Markt, Wolken)
     hpBoss: [12, 14, 16, 18],      // Lebenspunkte der Bosse je Gebiet
     hpEvent: 7,                    // Lebenspunkte von Event-Monstern
+    zuSchwerProKampf: 3,           // so oft darf ein Kind pro Kampf „Zu schwer“ tippen und überspringen
     superzauberSerie: 5,           // alle X richtigen Antworten in Folge: doppelter Schaden
     heilenNormal: 0,               // so viel heilt sich ein normales Monster bei falscher Antwort
     heilenBoss: 1,                 // so viel heilt sich ein Boss bei falscher Antwort
@@ -1071,7 +1196,13 @@ ZZ.balance = {
     xpProRichtig: 1, xpSieg: 3, xpBoss: 8,
     eiPreis: 60, futterPreis: 5, futterXp: 5, futterProTag: 3
   },
-  ueberraschung: { schillernd: 0.08, truhe: 0.25, fund: 0.15 }
+  ueberraschung: { schillernd: 0.08, truhe: 0.25, fund: 0.15 },
+  wesen: {
+    xpProRichtig: 1, xpSieg: 3, xpBoss: 8,      // Kraft für das aktive Zauberwesen
+    entwicklung: [{ xp: 25, bosse: 1 }, { xp: 80, bosse: 2 }],   // Form 1 → 2 und Form 2 → 3: Kraft und besiegte Bosse
+    begegnung: 0.3,                            // Chance auf ein wildes Wesen nach einem Sieg
+    seltenFaktor: 0.25                         // seltene Wesen tauchen so viel seltener auf
+  }
 };
 
 </script>
@@ -1705,6 +1836,128 @@ ZZ.kunst = (function () {
 })();
 
 </script>
+<script>/* grafik/wesen.js */
+/* =====================================================================
+   ZAHLENZAUBER – Zeichnungen der Zauberwesen
+   Ein Baukasten: Körper, Kopf und Augen sind bei allen gleich aufgebaut,
+   Ohren, Schwanz und Extras kommen aus daten/wesen.js (teile je Form).
+   ZZ.wesenBild(id, form, klasse, { schatten }) gibt ein SVG zurück.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const dk = (c, f) => ZZ.kunst.dunkler(c, f), hl = (c, t) => ZZ.kunst.heller(c, t);
+  let uid = 0;
+  const GROESSE = [0.66, 0.84, 1];        // Form 1 klein und knuffig, Form 3 groß
+  const KOPF = [1.25, 1.1, 1];            // kleine Formen haben relativ große Köpfe
+
+  const linie = id => ZZ.welt.WESEN.find(w => w.id === id);
+  const stern = (x, y, r, c, z) => {
+    const n = z || 5;
+    return '<polygon points="' + Array.from({ length: n * 2 }, (_, i) => { const w = (i * 180 / n - 90) * Math.PI / 180, rr = i % 2 ? r * .45 : r; return (x + rr * Math.cos(w)).toFixed(1) + ',' + (y + rr * Math.sin(w)).toFixed(1); }).join(' ') + '" fill="' + c + '"/>';
+  };
+
+  /* ---------- hinter dem Körper ---------- */
+  function schwanz(art, c) {
+    const k = c.k;
+    switch (art) {
+      case 'flamme': return '<g class="w-flackern"><path d="M-22 -26 Q-44 -30 -48 -52 Q-40 -46 -38 -56 Q-30 -48 -32 -62 Q-18 -48 -20 -34Z" fill="' + c.a + '" stroke="' + dk(c.a, .7) + '" stroke-width="1.4"/><path d="M-24 -30 Q-36 -34 -38 -46 Q-30 -42 -28 -50 Q-22 -42 -24 -34Z" fill="#fff6c2"/></g>';
+      case 'buschig': return '<path d="M-20 -24 Q-50 -20 -52 -48 Q-50 -66 -36 -62 Q-40 -46 -24 -38Z" fill="url(#' + c.g + ')" stroke="' + k + '" stroke-width="1.5"/><path d="M-48 -52 Q-46 -64 -36 -62 Q-40 -54 -44 -50Z" fill="' + c.b + '"/>';
+      case 'fisch': return '<path d="M-22 -18 Q-40 -16 -46 -28 L-58 -40 Q-54 -26 -60 -14 L-46 -20 Q-38 -10 -22 -12Z" fill="' + c.a + '" stroke="' + dk(c.a, .7) + '" stroke-width="1.4" opacity=".95"/>';
+      case 'blatt': return '<path d="M-20 -22 Q-30 -26 -36 -34" stroke="' + dk(c.f, .6) + '" stroke-width="2.5" fill="none"/><path d="M-34 -32 Q-56 -36 -54 -58 Q-34 -54 -34 -32Z" fill="#6cc94f" stroke="#3a8a2e" stroke-width="1.4"/><path d="M-36 -34 L-50 -52" stroke="#3a8a2e" stroke-width="1"/>';
+      case 'stachel': return '<path d="M-22 -20 Q-36 -18 -46 -24 L-56 -22 L-46 -30 Q-36 -32 -22 -30Z" fill="url(#' + c.g + ')" stroke="' + k + '" stroke-width="1.4"/><path d="M-56 -22 L-64 -26 L-56 -28Z" fill="' + c.a + '"/>';
+      case 'feder': return [-150, -165, -180].map((w, i) => '<path transform="translate(-20 -26) rotate(' + w + ')" d="M0 0 Q14 -5 30 0 Q14 5 0 0Z" fill="' + (i === 1 ? c.a : hl(c.a, .35)) + '" stroke="' + dk(c.a, .7) + '" stroke-width="1"/>').join('');
+      default: return '';
+    }
+  }
+  function hinten(extras, c) {
+    let s = '';
+    if (extras.indexOf('fluegel') >= 0) {
+      const fl = '<path d="M0 0 Q26 -30 48 -18 Q40 -6 30 -4 Q38 4 24 8 Q14 6 0 0Z" fill="' + hl(c.a, .55) + '" stroke="' + dk(c.a, .7) + '" stroke-width="1.4" opacity=".92"/>';
+      s += '<g class="w-flattern" style="transform-origin:16px -50px"><g transform="translate(16 -50)">' + fl + '</g></g>';
+      s += '<g class="w-flattern links" style="transform-origin:-16px -50px"><g transform="translate(-16 -50) scale(-1 1)">' + fl + '</g></g>';
+    }
+    if (extras.indexOf('maehne') >= 0) {
+      for (let i = 0; i < 12; i++) { const w = i * 30 * Math.PI / 180; s += '<circle cx="' + (Math.cos(w) * 27).toFixed(1) + '" cy="' + (-70 + Math.sin(w) * 27).toFixed(1) + '" r="10" fill="' + c.a + '" stroke="' + dk(c.a, .75) + '" stroke-width="1"/>'; }
+    }
+    if (extras.indexOf('panzer') >= 0) s += '<path d="M-38 -22 Q-42 -74 0 -76 Q42 -74 38 -22Z" fill="' + dk(c.f, .7) + '" stroke="' + dk(c.f, .45) + '" stroke-width="1.6"/>' +
+      [[-30, -46], [-24, -62], [30, -46], [24, -62], [-33, -30], [33, -30]].map(([x, y]) => '<polygon points="' + [0, 1, 2, 3, 4, 5].map(i => { const w = (i * 60 + 30) * Math.PI / 180; return (x + 6 * Math.cos(w)).toFixed(1) + ',' + (y + 6 * Math.sin(w)).toFixed(1); }).join(' ') + '" fill="' + c.a + '" opacity=".85"/>').join('');
+    if (extras.indexOf('schnecke') >= 0) s += '<g transform="translate(-26 -40)"><circle r="23" fill="' + c.a + '" stroke="' + dk(c.a, .6) + '" stroke-width="2"/><path d="M0 0 m-2 0 a3 3 0 1 1 5 2 a8 8 0 1 1 -12 -6 a14 14 0 1 1 20 12" stroke="' + dk(c.a, .55) + '" stroke-width="2.4" fill="none"/></g>';
+    if (extras.indexOf('stacheln') >= 0) [-160, -135, -110, -70, -45, -20].forEach(gr => { const w = gr * Math.PI / 180, x = (Math.cos(w) * 30).toFixed(1), y = (-32 + Math.sin(w) * 29).toFixed(1); s += '<path transform="translate(' + x + ' ' + y + ') rotate(' + (gr + 90) + ')" d="M-7 4 L0 -16 L7 4Z" fill="' + dk(c.f, .78) + '" stroke="' + dk(c.f, .5) + '" stroke-width="1.2"/>'; });
+    if (extras.indexOf('wolke') >= 0) [[-26, -30], [-20, -50], [0, -58], [20, -50], [26, -30], [14, -14], [-14, -14]].forEach(([x, y]) => { s += '<circle cx="' + x + '" cy="' + y + '" r="14" fill="' + c.f + '" stroke="' + dk(c.f, .82) + '" stroke-width="1.4"/>'; });
+    return s;
+  }
+
+  /* ---------- Kopfschmuck ---------- */
+  function ohren(art, c) {
+    const k = c.k;
+    switch (art) {
+      case 'spitz': return [-1, 1].map(s => '<path d="M' + (s * 8) + ' -86 L' + (s * 20) + ' -106 L' + (s * 24) + ' -80Z" fill="url(#' + c.g + ')" stroke="' + k + '" stroke-width="1.5" stroke-linejoin="round"/><path d="M' + (s * 12) + ' -86 L' + (s * 19) + ' -99 L' + (s * 21) + ' -84Z" fill="' + c.b + '"/>').join('');
+      case 'lang': return [-1, 1].map(s => '<ellipse cx="' + (s * 11) + '" cy="-104" rx="7" ry="20" fill="url(#' + c.g + ')" stroke="' + k + '" stroke-width="1.5" transform="rotate(' + (s * 12) + ' ' + (s * 11) + ' -88)"/><ellipse cx="' + (s * 11) + '" cy="-104" rx="3.5" ry="14" fill="' + c.b + '" transform="rotate(' + (s * 12) + ' ' + (s * 11) + ' -88)"/>').join('');
+      case 'rund': return [-1, 1].map(s => '<circle cx="' + (s * 17) + '" cy="-88" r="8" fill="url(#' + c.g + ')" stroke="' + k + '" stroke-width="1.5"/><circle cx="' + (s * 17) + '" cy="-88" r="4" fill="' + c.b + '"/>').join('');
+      case 'fuehler': return [-1, 1].map(s => '<path d="M' + (s * 7) + ' -88 Q' + (s * 12) + ' -102 ' + (s * 18) + ' -106" stroke="' + k + '" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="' + (s * 18) + '" cy="-107" r="4" fill="' + c.a + '" stroke="' + k + '" stroke-width="1.2"/>').join('');
+      case 'hoerner': return [-1, 1].map(s => '<path d="M' + (s * 10) + ' -86 Q' + (s * 26) + ' -96 ' + (s * 22) + ' -110 Q' + (s * 18) + ' -98 ' + (s * 4) + ' -90Z" fill="' + hl(c.a, .2) + '" stroke="' + dk(c.a, .6) + '" stroke-width="1.5"/>').join('');
+      case 'flossen': return [-1, 1].map(s => '<path d="M' + (s * 20) + ' -78 Q' + (s * 36) + ' -92 ' + (s * 34) + ' -70 Q' + (s * 30) + ' -64 ' + (s * 22) + ' -66Z" fill="' + c.a + '" stroke="' + dk(c.a, .7) + '" stroke-width="1.3" opacity=".9"/>').join('');
+      case 'blatt': return '<path d="M0 -88 Q-2 -96 0 -100" stroke="#3a8a2e" stroke-width="2" fill="none"/><path d="M0 -100 Q-16 -104 -18 -116 Q-4 -114 0 -100Z" fill="#6cc94f" stroke="#3a8a2e" stroke-width="1.2"/><path d="M0 -100 Q14 -106 18 -114 Q4 -116 0 -100Z" fill="#8fdc6a" stroke="#3a8a2e" stroke-width="1.2"/><circle cx="0" cy="-101" r="4" fill="' + c.a + '"/>';
+      case 'federn': return [-22, 0, 22].map((w, i) => '<path transform="translate(0 -88) rotate(' + w + ')" d="M0 0 Q-5 -12 0 -22 Q5 -12 0 0Z" fill="' + (i === 1 ? c.a : hl(c.a, .35)) + '" stroke="' + dk(c.a, .7) + '" stroke-width="1"/>').join('');
+      default: return '';
+    }
+  }
+  function kopfExtras(extras, c) {
+    let s = '';
+    if (extras.indexOf('muschel') >= 0) s += '<path d="M-16 -88 Q0 -108 16 -88 Z" fill="' + c.a + '" stroke="' + dk(c.a, .65) + '" stroke-width="1.5"/>' + [-8, -3, 3, 8].map(x => '<path d="M0 -89 L' + x * 1.6 + ' -101" stroke="' + dk(c.a, .65) + '" stroke-width="1"/>').join('') + '<circle cx="0" cy="-90" r="3" fill="#fff"/>';
+    if (extras.indexOf('krone') >= 0) s += '<path d="M-13 -92 L-13 -104 L-7 -98 L0 -108 L7 -98 L13 -104 L13 -92Z" fill="#ffd23f" stroke="#c98a00" stroke-width="1.4" stroke-linejoin="round"/><circle cx="0" cy="-97" r="2.4" fill="#ff5d73"/>';
+    if (extras.indexOf('kristalle') >= 0) [[-12, -92, -15], [0, -96, 0], [12, -92, 15]].forEach(([x, y, w]) => { s += '<path transform="translate(' + x + ' ' + y + ') rotate(' + w + ')" d="M0 -14 L5 -4 L3 4 L-3 4 L-5 -4Z" fill="' + c.a + '" stroke="' + dk(c.a, .6) + '" stroke-width="1.2" opacity=".95"/>'; });
+    return s;
+  }
+
+  function auge(x, y, r) {
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (r * 1.15) + '" fill="#2b2350"/>' +
+      '<circle cx="' + (x + r * .3) + '" cy="' + (y - r * .4) + '" r="' + (r * .38) + '" fill="#fff"/><circle cx="' + (x - r * .3) + '" cy="' + (y + r * .45) + '" r="' + (r * .16) + '" fill="#fff" opacity=".85"/>';
+  }
+
+  /* ---------- Gesamtbild ---------- */
+  function bild(id, form, klasse, opt) {
+    const L = linie(id); if (!L) return '';
+    const f = Math.max(0, Math.min(2, form || 0)), o = opt || {};
+    const fb = L.farben[f], tl = L.teile[f], ex = tl.extras;
+    const g = 'wg' + (++uid), au = 'wa' + uid;
+    const c = { f: fb.f, b: fb.b, a: fb.a, k: dk(fb.f, .55), g: g };
+    const sc = GROESSE[f], kf = KOPF[f];
+    let s = '<svg class="' + (klasse || 'wesen') + (o.schatten ? ' schatten' : '') + ' wf' + f + '" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + (o.schatten ? 'Unbekanntes Zauberwesen' : L.namen[f]) + '">';
+    s += '<defs><radialGradient id="' + g + '" cx="35%" cy="28%" r="85%"><stop offset="0" stop-color="' + hl(c.f, .45) + '"/><stop offset=".55" stop-color="' + c.f + '"/><stop offset="1" stop-color="' + dk(c.f, .75) + '"/></radialGradient>' +
+      '<radialGradient id="' + au + '"><stop offset=".25" stop-color="' + c.a + '" stop-opacity=".5"/><stop offset="1" stop-color="' + c.a + '" stop-opacity="0"/></radialGradient></defs>';
+    if (f === 2 && !o.schatten) s += '<circle class="w-aura" cx="70" cy="76" r="62" fill="url(#' + au + ')"/>';
+    s += '<ellipse cx="70" cy="131" rx="' + (36 * sc) + '" ry="5" fill="#140c3a" opacity=".2"/>';
+    s += '<g class="w-koerper" transform="translate(70 130) scale(' + sc + ')"><g class="w-wippen">';
+    s += hinten(ex, c) + schwanz(tl.schwanz, c);
+    // Füße
+    s += [-1, 1].map(v => '<ellipse cx="' + (v * 14) + '" cy="-5" rx="10" ry="6.5" fill="' + dk(c.f, .82) + '" stroke="' + c.k + '" stroke-width="1.4"/>').join('');
+    // Körper
+    if (ex.indexOf('wolke') < 0) s += '<ellipse cx="0" cy="-32" rx="28" ry="27" fill="url(#' + g + ')" stroke="' + c.k + '" stroke-width="1.6"/>';
+    s += '<ellipse cx="0" cy="-27" rx="17" ry="17" fill="' + c.b + '" opacity=".95"/>';
+    if (ex.indexOf('streifen') >= 0) [-40, -30, -20].forEach(y => { s += '<path d="M-24 ' + y + ' Q0 ' + (y + 6) + ' 24 ' + y + '" stroke="' + c.a + '" stroke-width="4.5" fill="none" opacity=".85"/>'; });
+    if (ex.indexOf('flecken') >= 0) [[-18, -44, 4], [19, -38, 3.4], [-21, -26, 3]].forEach(([x, y, r]) => { s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c.a + '" opacity=".8"/>'; });
+    // Ärmchen
+    s += [-1, 1].map(v => '<ellipse cx="' + (v * 25) + '" cy="-36" rx="6.5" ry="9" fill="url(#' + g + ')" stroke="' + c.k + '" stroke-width="1.3" transform="rotate(' + (v * -25) + ' ' + (v * 25) + ' -36)"/>').join('');
+    // Kopf
+    let k = ohren(tl.ohren, c);
+    k += '<circle cx="0" cy="-70" r="24" fill="url(#' + g + ')" stroke="' + c.k + '" stroke-width="1.6"/>';
+    k += '<ellipse cx="0" cy="-62" rx="13" ry="9" fill="' + c.b + '" opacity=".9"/>';
+    k += kopfExtras(ex, c);
+    k += auge(-9, -73, 4.6) + auge(9, -73, 4.6);
+    k += '<ellipse cx="-15" cy="-63" rx="4" ry="2.5" fill="#ff7d93" opacity=".45"/><ellipse cx="15" cy="-63" rx="4" ry="2.5" fill="#ff7d93" opacity=".45"/>';
+    k += '<path d="M-5 -63 Q0 -58 5 -63" stroke="' + c.k + '" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+    s += '<g transform="translate(0 -56) scale(' + kf + ') translate(0 56)">' + k + '</g>';
+    s += '</g></g>';
+    if (ex.indexOf('funken') >= 0 && !o.schatten) s += [[22, 34], [118, 30], [124, 92], [16, 96]].map(([x, y], i) => '<g class="w-funkeln" style="animation-delay:' + (-i * .4) + 's">' + stern(x, y, 5, i % 2 ? '#fff' : c.a, 4) + '</g>').join('');
+    s += '</svg>';
+    return s;
+  }
+
+  ZZ.wesenBild = bild;
+})();
+
+</script>
 <!-- Tiere: neue Tierart als Datei in tiere/ anlegen und hier eintragen -->
 <script>/* tiere/_basis.js */
 /* =====================================================================
@@ -2257,6 +2510,159 @@ ZZ.welt = ZZ.welt || {};
   }));
 
 })(ZZ.welt);
+
+</script>
+<script>/* daten/wesen.js */
+/* =====================================================================
+   ZAHLENZAUBER – Zauberwesen (eigene Sammelwesen mit 3 Formen)
+   Jede Linie hat 3 Formen: namen, farben und teile je Form.
+   teile: ohren (spitz|lang|rund|fuehler|hoerner|flossen|blatt|federn|keine),
+          schwanz (flamme|buschig|fisch|blatt|stachel|feder|keiner),
+          extras (fluegel|panzer|stacheln|maehne|kristalle|muschel|krone|flecken|streifen|wolke|funken|schnecke)
+   gebiete: wo das Wesen nach einem Sieg auftauchen kann. selten: taucht seltener auf.
+   Neues Wesen: einfach unten anhängen – Zeichnung, Sammelbuch und Fundorte passen sich an.
+   ===================================================================== */
+ZZ.welt = ZZ.welt || {};
+(function (W) {
+  W.ELEMENTE = {
+    feuer:   { name: 'Feuer',   farbe: '#ff6b2c', zeichen: '🔥' },
+    wasser:  { name: 'Wasser',  farbe: '#2f8cff', zeichen: '💧' },
+    pflanze: { name: 'Pflanze', farbe: '#3fae4a', zeichen: '🍃' },
+    blitz:   { name: 'Blitz',   farbe: '#e0a800', zeichen: '⚡' },
+    luft:    { name: 'Luft',    farbe: '#5aa9e6', zeichen: '🌀' },
+    stein:   { name: 'Stein',   farbe: '#8a7f99', zeichen: '🪨' },
+    stern:   { name: 'Stern',   farbe: '#9b6bff', zeichen: '⭐' }
+  };
+
+  const T = (ohren, schwanz, extras) => ({ ohren, schwanz, extras: extras || [] });
+
+  W.WESEN = [
+    { id: 'fuenkchen', element: 'feuer', start: true, gebiete: ['markt'],
+      namen: ['Fünkchen', 'Flammfuchs', 'Lodernix'],
+      text: 'Ein kleiner Feuerfuchs, dessen Schwanz wie eine Kerze flackert.',
+      farben: [{ f: '#ff9a4d', b: '#ffe6c4', a: '#ffd23f' }, { f: '#ff7a33', b: '#ffe0b8', a: '#ffd23f' }, { f: '#e8522a', b: '#ffd9a8', a: '#ffe14a' }],
+      teile: [T('spitz', 'flamme'), T('spitz', 'flamme', ['flecken']), T('spitz', 'flamme', ['maehne', 'funken'])] },
+
+    { id: 'glimmer', element: 'feuer', gebiete: ['markt', 'wald'],
+      namen: ['Glimmer', 'Glutpanzer', 'Vulkanox'],
+      text: 'Trägt warme Glutsteine auf dem Rücken und schnurrt wie ein Ofen.',
+      farben: [{ f: '#8d6e66', b: '#ffcf9e', a: '#ff7a33' }, { f: '#76574f', b: '#ffc58a', a: '#ff5a1f' }, { f: '#5a3f3a', b: '#ffb870', a: '#ff4a12' }],
+      teile: [T('rund', 'stachel'), T('rund', 'stachel', ['panzer']), T('hoerner', 'stachel', ['panzer', 'funken'])] },
+
+    { id: 'troepfli', element: 'wasser', start: true, gebiete: ['wolken'],
+      namen: ['Tröpfli', 'Wellmolch', 'Flutdrache'],
+      text: 'Ein fröhlicher Wassermolch, der am liebsten in Pfützen springt.',
+      farben: [{ f: '#6cc0ff', b: '#e3f6ff', a: '#2f7ee8' }, { f: '#4aa8f5', b: '#dcf2ff', a: '#1f66d1' }, { f: '#2f86e0', b: '#d4eeff', a: '#7fe3ff' }],
+      teile: [T('flossen', 'fisch'), T('flossen', 'fisch', ['streifen']), T('hoerner', 'fisch', ['stacheln', 'fluegel'])] },
+
+    { id: 'blubbi', element: 'wasser', gebiete: ['wolken', 'wiese'],
+      namen: ['Blubbi', 'Perlkrabbe', 'Muschelritter'],
+      text: 'Pustet glitzernde Seifenblasen und sammelt Perlen.',
+      farben: [{ f: '#ff9fb4', b: '#ffe6ec', a: '#7fd8ff' }, { f: '#ff8099', b: '#ffdbe3', a: '#5cc8ff' }, { f: '#e8607e', b: '#ffd0db', a: '#ffe14a' }],
+      teile: [T('fuehler', 'keiner'), T('fuehler', 'keiner', ['muschel']), T('fuehler', 'keiner', ['muschel', 'krone'])] },
+
+    { id: 'knospi', element: 'pflanze', start: true, gebiete: ['wiese'],
+      namen: ['Knospi', 'Blätterhase', 'Waldwächter'],
+      text: 'Auf seinem Kopf wächst eine Knospe, die bei Sonne aufblüht.',
+      farben: [{ f: '#8fdc6a', b: '#f0ffd9', a: '#ff8fc7' }, { f: '#6cc94f', b: '#e8ffd0', a: '#ff6fb4' }, { f: '#4caf50', b: '#e0fbc8', a: '#ffd23f' }],
+      teile: [T('blatt', 'blatt'), T('lang', 'blatt', ['flecken']), T('lang', 'blatt', ['maehne', 'krone'])] },
+
+    { id: 'moosling', element: 'pflanze', gebiete: ['wald'],
+      namen: ['Moosling', 'Rankenschnecke', 'Blütenpanzer'],
+      text: 'Kriecht gemütlich durch den Wald und lässt Blumen hinter sich wachsen.',
+      farben: [{ f: '#cde86a', b: '#fbffe0', a: '#4caf50' }, { f: '#b5dc4a', b: '#f6ffd2', a: '#3a9a40' }, { f: '#9acb3a', b: '#efffc4', a: '#ff8fc7' }],
+      teile: [T('fuehler', 'keiner', ['schnecke']), T('fuehler', 'keiner', ['schnecke', 'flecken']), T('fuehler', 'keiner', ['schnecke', 'krone'])] },
+
+    { id: 'bitzel', element: 'blitz', gebiete: ['markt', 'wolken'],
+      namen: ['Bitzel', 'Blitzwiesel', 'Donnerwiesel'],
+      text: 'Ein flinkes Wiesel, dessen Fell vor Energie knistert.',
+      farben: [{ f: '#8c9cff', b: '#ebeeff', a: '#ffe14a' }, { f: '#7183ff', b: '#e3e7ff', a: '#ffd23f' }, { f: '#5a68e8', b: '#dde1ff', a: '#ffe14a' }],
+      teile: [T('spitz', 'buschig'), T('spitz', 'buschig', ['streifen']), T('spitz', 'buschig', ['maehne', 'funken'])] },
+
+    { id: 'summsi', element: 'blitz', gebiete: ['wiese', 'markt'],
+      namen: ['Summsi', 'Stromhummel', 'Gewitterkönigin'],
+      text: 'Summt so schnell, dass kleine Funken um sie herumtanzen.',
+      farben: [{ f: '#ffd84a', b: '#fff6c2', a: '#3b2a8a' }, { f: '#ffc93c', b: '#fff1b0', a: '#2b1d6b' }, { f: '#ffb820', b: '#ffeaa0', a: '#7fe3ff' }],
+      teile: [T('fuehler', 'stachel', ['fluegel']), T('fuehler', 'stachel', ['fluegel', 'streifen']), T('fuehler', 'stachel', ['fluegel', 'streifen', 'krone'])] },
+
+    { id: 'flaumi', element: 'luft', gebiete: ['wiese', 'wolken'],
+      namen: ['Flaumi', 'Wolkenpiep', 'Sturmfalke'],
+      text: 'Ein Federknäuel, das sich vom Wind tragen lässt.',
+      farben: [{ f: '#bfe6ff', b: '#ffffff', a: '#5b8bd6' }, { f: '#9fd6ff', b: '#ffffff', a: '#3f72c9' }, { f: '#78bdf0', b: '#f4fbff', a: '#ffd23f' }],
+      teile: [T('federn', 'feder'), T('federn', 'feder', ['fluegel']), T('federn', 'feder', ['fluegel', 'funken'])] },
+
+    { id: 'wuschel', element: 'luft', gebiete: ['wolken', 'wiese'],
+      namen: ['Wuschel', 'Wolkenschaf', 'Gewitterwidder'],
+      text: 'Sein Fell ist so weich wie eine Wolke – und manchmal regnet es daraus.',
+      farben: [{ f: '#ece8ff', b: '#ffffff', a: '#8e7cff' }, { f: '#ddd6ff', b: '#ffffff', a: '#7563f0' }, { f: '#c9bfff', b: '#f7f5ff', a: '#ffd23f' }],
+      teile: [T('rund', 'keiner', ['wolke']), T('hoerner', 'keiner', ['wolke']), T('hoerner', 'keiner', ['wolke', 'funken'])] },
+
+    { id: 'kiesel', element: 'stein', gebiete: ['wald', 'wiese'],
+      namen: ['Kiesel', 'Felsigel', 'Kristallberg'],
+      text: 'Rollt sich bei Gefahr zu einer harten Kugel zusammen.',
+      farben: [{ f: '#b3abc4', b: '#ebe7f2', a: '#8a7f99' }, { f: '#9d94b0', b: '#e4dfee', a: '#6e6380' }, { f: '#857b99', b: '#ddd7ea', a: '#7fe3ff' }],
+      teile: [T('rund', 'keiner'), T('rund', 'keiner', ['stacheln']), T('rund', 'keiner', ['stacheln', 'kristalle'])] },
+
+    { id: 'sternchen', element: 'stern', selten: true, gebiete: ['wolken'],
+      namen: ['Sternchen', 'Mondkatze', 'Kometenlöwe'],
+      text: 'Ganz selten! Fällt in klaren Nächten vom Himmel und leuchtet sanft.',
+      farben: [{ f: '#fff0b8', b: '#fffbef', a: '#b38bff' }, { f: '#ffe48a', b: '#fff8e0', a: '#9b6bff' }, { f: '#ffd86a', b: '#fff4d6', a: '#7fe3ff' }],
+      teile: [T('spitz', 'buschig', ['funken']), T('spitz', 'buschig', ['funken', 'flecken']), T('spitz', 'buschig', ['maehne', 'krone', 'funken'])] }
+  ];
+})(ZZ.welt);
+
+</script>
+<script>/* daten/kontakt.js */
+/* =====================================================================
+   ZAHLENZAUBER – Kontakt für Rückmeldungen
+   feedbackAdresse: an diese E-Mail-Adresse schickt der Elternbereich die Rückmeldungen
+   („Per E-Mail senden“ öffnet das E-Mail-Programm mit fertigem Text).
+   Leer lassen: Die Eltern tragen die Adresse selbst ein.
+   Achtung: Die Seite ist öffentlich – die Adresse ist für jeden im Quelltext sichtbar.
+   ===================================================================== */
+ZZ.kontakt = {
+  feedbackAdresse: '',
+  betreff: 'Rückmeldung zu Zahlenzauber'
+};
+
+</script>
+<script>/* daten/lehrplan.js */
+/* =====================================================================
+   ZAHLENZAUBER – Lehrplan: Ab welchem Quartal kommt ein Thema dran?
+   Das Schuljahr hat 4 Quartale: 1. Aug–Okt, 2. Nov–Jan, 3. Feb–Apr, 4. Mai–Jul.
+   Eintrag 'modul-id': { klasse: abQuartal } – das Modul ist in dieser Klasse erst ab diesem
+   Quartal automatisch aktiv. Fehlt ein Eintrag, ist das Modul ab dem 1. Quartal dabei.
+   Grobe Orientierung an den gängigen Schulbüchern; die Reihenfolge variiert je Bundesland.
+   Zusätzlich wächst bei neuen Themen der Klasse die höchste Stufe mit dem Quartal (kern/engine.js).
+   Eltern können jedes Modul im Elternbereich trotzdem an- oder abschalten.
+   ===================================================================== */
+ZZ.lehrplan = {
+  // Klasse 1: erst Mengen und Zahlen bis 10, dann Plus/Minus, ab dem 3. Quartal bis 20, Geld und Uhr
+  'minus-10': { 1: 2 }, 'nachbarzahlen': { 1: 2 }, 'aufgabenfamilie': { 1: 2 }, 'zahlenfolgen': { 1: 2 },
+  'sachaufgaben': { 1: 2 }, 'zahlenmauer': { 1: 2 },
+  'rechnen-20': { 1: 3 }, 'zehner-einer': { 1: 3 }, 'verdoppeln': { 1: 3 }, 'geld': { 1: 3 },
+  'zahlenstrahl': { 1: 3 }, 'kalender': { 1: 3 }, 'koerper': { 1: 3 },
+  'uhr': { 1: 4 },
+
+  // Klasse 2: Zahlenraum bis 100, dann Einmaleins, später Geteilt, Zeit und Daten
+  'einmaleins': { 2: 2 }, 'laengen': { 2: 2 }, 'gerade-ungerade': { 2: 2 }, 'geld-rechnen': { 2: 2 },
+  'wuerfelgebaeude': { 2: 2 }, 'zahlenraetsel': { 2: 2 },
+  'geteilt': { 2: 3 }, 'zeitspannen': { 2: 3 }, 'groessen-schaetzen': { 2: 3 }, 'symmetrie': { 2: 3 },
+  'tabellen-diagramme': { 2: 3 }, 'diagramm': { 2: 3 },
+  'wahrscheinlichkeit': { 2: 4 }, 'kombinatorik': { 2: 4 },
+
+  // Klasse 3: Zahlenraum bis 1000, dann schriftlich addieren, später subtrahieren und Größen
+  'runden': { 3: 2 }, 'malnehmen-gross': { 3: 2 }, 'teilen-rest': { 3: 2 }, 'schriftlich-plus': { 3: 2 },
+  'gewichte': { 3: 2 }, 'laengen-umrechnen': { 3: 2 }, 'planquadrate': { 3: 2 }, 'folgen-profi': { 3: 2 },
+  'sachaufgaben-profi': { 3: 2 },
+  'schriftlich-minus': { 3: 3 }, 'ueberschlag': { 3: 3 }, 'rechenregeln': { 3: 3 }, 'hohlmasse': { 3: 3 },
+  'flaeche-umfang': { 3: 3 }, 'wuerfelnetze': { 3: 3 }, 'tabellen-fortsetzen': { 3: 3 },
+  'teiler-vielfache': { 3: 4 },
+
+  // Klasse 4: Zahlenraum bis zur Million, dann schriftlich multiplizieren, später dividieren
+  'schriftlich-mal': { 4: 2 },
+  'schriftlich-geteilt': { 4: 3 }
+};
 
 </script>
 <!-- Event-System -->
@@ -3137,6 +3543,7 @@ ZZ.welt = ZZ.welt || {};
   const tsd = n => ZZ.bild.tsd(n);
   const uhrzeit = min => Math.floor(min / 60) % 24 + ':' + String(min % 60).padStart(2, '0') + ' Uhr';
   const euro = ct => Math.floor(ct / 100) + ',' + String(ct % 100).padStart(2, '0') + ' €';
+  const euroZahl = ct => Math.floor(ct / 100) + ',' + String(ct % 100).padStart(2, '0');   // Antwort mit Komma, z. B. 2,50
 
   ZZ.modul({
     id: 'zeitspannen', skaliert: true, titel: 'Zeitspannen und Zeit umrechnen', klassen: [2, 3, 4], bereich: 'groessen', thema: 'Zeit', typ: 'eingabe', stufen: 3,
@@ -3176,7 +3583,7 @@ ZZ.welt = ZZ.welt || {};
 
   ZZ.modul({
     id: 'geld-rechnen', skaliert: true, titel: 'Rechnen mit Geld', klassen: [2, 3, 4], bereich: 'groessen', thema: 'Geld', typ: 'eingabe', stufen: 3,
-    beschreibung: 'Stufe 1 Euro und Cent umrechnen, Stufe 2 Rückgeld, Stufe 3 Einkauf mit mehreren Artikeln',
+    beschreibung: 'Stufe 1 Euro und Cent umrechnen, Stufe 2 Rückgeld, Stufe 3 Einkauf mit mehreren Artikeln (Antwort in Euro mit Komma)',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 2, 4);
       if (stufe === 1) {
@@ -3188,13 +3595,13 @@ ZZ.welt = ZZ.welt || {};
         const schein = k === 2 ? h.wahl([500, 1000]) : h.wahl([1000, 2000, 5000]);
         const step = k === 2 ? 50 : 10, preis = h.zufall(Math.ceil(100 / step), schein / step - 1) * step;
         const rueck = schein - preis;
-        return { frage: '<span class="fragetext">Ein Spiel kostet ' + euro(preis) + '. Du bezahlst mit ' + schein / 100 + ' €. Wie viel Rückgeld bekommst du?</span>', antwort: rueck, einheit: 'ct',
-          hinweis: 'Gib das Rückgeld in Cent an.', erklaerung: schein / 100 + ' € − ' + euro(preis) + ' = ' + euro(rueck) + ' = ' + rueck + ' ct' };
+        return { frage: '<span class="fragetext">Ein Spiel kostet ' + euro(preis) + '. Du bezahlst mit ' + schein / 100 + ' €. Wie viel Rückgeld bekommst du?</span>', antwort: euroZahl(rueck), einheit: '€', komma: true,
+          hinweis: 'Gib den Betrag in Euro an, z. B. 2,50.', erklaerung: schein / 100 + ' € − ' + euro(preis) + ' = ' + euro(rueck) };
       }
       const waren = h.mische([['Hefte', 'Heft'], ['Stifte', 'Stift'], ['Brötchen', 'Brötchen'], ['Äpfel', 'Apfel'], ['Kugeln Eis', 'Kugel Eis']]);
       const [mehr, eins] = waren[0], n = h.zufall(2, k === 2 ? 4 : 8), preis = h.zufall(k === 2 ? 2 : 3, k === 2 ? 9 : 30) * (k === 2 ? 10 : 5);
-      return { frage: '<span class="fragetext">1 ' + eins + ' kostet ' + euro(preis) + '. Wie viel kosten ' + n + ' ' + mehr + '?</span>', antwort: n * preis, einheit: 'ct',
-        hinweis: 'Gib den Preis in Cent an.', erklaerung: n + ' · ' + preis + ' ct = ' + n * preis + ' ct = ' + euro(n * preis) };
+      return { frage: '<span class="fragetext">1 ' + eins + ' kostet ' + euro(preis) + '. Wie viel kosten ' + n + ' ' + mehr + '?</span>', antwort: euroZahl(n * preis), einheit: '€', komma: true,
+        hinweis: 'Gib den Preis in Euro an, z. B. 2,50.', erklaerung: n + ' · ' + euro(preis) + ' = ' + n + ' · ' + preis + ' ct = ' + n * preis + ' ct = ' + euro(n * preis) };
     }
   });
 
@@ -3753,7 +4160,7 @@ ZZ.welt = ZZ.welt || {};
       return { text: 'Ein Fahrrad kostet ' + anz + ' €. Familie Yilmaz bezahlt es in ' + raten + ' gleich großen Raten. Wie viel Euro kostet eine Rate?', antwort: preis, einheit: '€', rechnung: anz + ' € : ' + raten + ' = ' + preis + ' €' }; } },
     { stufe: 3, f: n => { const kg = h.zufall(3, 9), beutel = h.wahl([250, 500]), p = h.wahl([2, 3, 4]) * 50;
       const b = kg * 1000 / beutel;
-      return { text: 'Ein Bauer füllt ' + kg + ' kg Kartoffeln in Beutel zu je ' + beutel + ' g. Jeder Beutel kostet ' + euro(p) + '. Wie viel Cent nimmt er ein, wenn er alle Beutel verkauft?', antwort: b * p, einheit: 'ct', rechnung: kg + ' kg = ' + kg * 1000 + ' g, ' + kg * 1000 + ' : ' + beutel + ' = ' + b + ' Beutel, ' + b + ' · ' + p + ' ct = ' + b * p + ' ct' }; } }
+      return { text: 'Ein Bauer füllt ' + kg + ' kg Kartoffeln in Beutel zu je ' + beutel + ' g. Jeder Beutel kostet ' + euro(p) + '. Wie viel Euro nimmt er ein, wenn er alle Beutel verkauft?', antwort: euro(b * p).replace(' €', ''), einheit: '€', komma: true, rechnung: kg + ' kg = ' + kg * 1000 + ' g, ' + kg * 1000 + ' : ' + beutel + ' = ' + b + ' Beutel, ' + b + ' · ' + euro(p) + ' = ' + euro(b * p) }; } }
   ];
 
   ZZ.modul({
@@ -3761,7 +4168,7 @@ ZZ.welt = ZZ.welt || {};
     beschreibung: 'Stufe 1 zwei Rechenschritte, Stufe 2 Zeit, Größen und Geld, Stufe 3 große Zahlen. Mit Vorlesen-Knopf.',
     erzeuge(stufe) {
       const g = h.wahl(GESCHICHTEN.filter(x => x.stufe === stufe)).f(h.name());
-      return { frage: '<span class="sachtext">' + g.text + '</span>', vorlesen: true, antwort: g.antwort, einheit: g.einheit, hinweis: 'Lies genau: Was ist gefragt? Welche Schritte brauchst du?', erklaerung: 'Rechnung: ' + g.rechnung };
+      return { frage: '<span class="sachtext">' + g.text + '</span>', vorlesen: true, antwort: g.antwort, einheit: g.einheit, komma: g.komma, hinweis: 'Lies genau: Was ist gefragt? Welche Schritte brauchst du?', erklaerung: 'Rechnung: ' + g.rechnung };
     }
   });
 })();
@@ -3907,6 +4314,177 @@ ZZ.welt = ZZ.welt || {};
 })();
 
 </script>
+<script>/* extras/zauberwesen.js */
+/* =====================================================================
+   ZAHLENZAUBER – Zauberwesen: sammeln, wachsen lassen, entwickeln
+   - Zum Start wählt das Kind eines von drei Wesen (Feuer, Wasser, Pflanze).
+   - Das aktive Wesen sammelt Kraft: jede richtige Antwort, jeder Sieg, jeder Boss.
+   - Entwicklung: genug Kraft UND genug besiegte Bosse (Werte in balance.js → wesen).
+   - Nach Siegen taucht manchmal ein wildes Wesen auf, passend zum Gebiet.
+   - Sammelbuch im Tier-Bildschirm: unentdeckte Formen als Schatten.
+   Gespeichert im Profil: P.wesen = { id: { xp, form, seit } }, P.wesenAktiv,
+   P.wesenEntwicklung (wartet auf Animation), P.wesenBegegnung (wildes Wesen wartet).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const B = ZZ.balance.wesen, W = ZZ.welt;
+  const linie = id => W.WESEN.find(w => w.id === id);
+  const bild = (...a) => ZZ.wesenBild(...a);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function daten(P) { if (!P.wesen || typeof P.wesen !== 'object' || Array.isArray(P.wesen)) P.wesen = {}; return P.wesen; }
+  function aktiv(P) { const d = daten(P); return P.wesenAktiv && d[P.wesenAktiv] && linie(P.wesenAktiv) ? P.wesenAktiv : null; }
+  const bosse = P => Object.values(P.gebiete || {}).filter(g => g && g.boss).length;
+  function naechste(P, id) {
+    const w = daten(P)[id]; if (!w || w.form >= 2) return null;
+    const ziel = B.entwicklung[w.form];
+    return { ziel, xpOk: w.xp >= ziel.xp, bossOk: bosse(P) >= ziel.bosse, fehltXp: Math.max(0, ziel.xp - w.xp), fehltBosse: Math.max(0, ziel.bosse - bosse(P)) };
+  }
+  function elementHtml(e) { const E = W.ELEMENTE[e]; return E ? '<span class="element" style="background:' + E.farbe + '">' + E.zeichen + ' ' + E.name + '</span>' : ''; }
+  function neuesWesen(P, id) { daten(P)[id] = { xp: 0, form: 0, seit: Date.now() }; if (!aktiv(P)) P.wesenAktiv = id; }
+  function pruefeEntwicklung(P) {
+    const id = aktiv(P); if (!id) return;
+    const n = naechste(P, id);
+    if (n && n.xpOk && n.bossOk) P.wesenEntwicklung = id;
+  }
+  function geben(P, menge) {
+    const id = aktiv(P); if (!id) return;
+    daten(P)[id].xp += menge;
+    pruefeEntwicklung(P);
+  }
+  const anzahl = P => Object.keys(daten(P)).filter(linie).length;
+  const entdeckt = P => W.WESEN.reduce((n, l) => n + (daten(P)[l.id] ? daten(P)[l.id].form + 1 : 0), 0);
+
+  /* ---------- Abzeichen ---------- */
+  ZZ.abzeichen({ id: 'wesen1', name: 'Wesenfreund', text: 'Bekomme dein erstes Zauberwesen', z: '♥', farbe: '#ff8fc7', m: 10, ok: (S, P) => anzahl(P) >= 1 });
+  ZZ.abzeichen({ id: 'wesen-ent', name: 'Verwandlung', text: 'Ein Zauberwesen entwickelt sich', z: '✧', farbe: '#9b6bff', m: 25, ok: (S, P) => Object.values(daten(P)).some(w => w.form >= 1) });
+  ZZ.abzeichen({ id: 'wesen5', name: 'Wesen-Sammler', text: 'Sammle 5 Zauberwesen', z: '5', farbe: '#3fae4a', m: 30, ok: (S, P) => anzahl(P) >= 5 });
+  ZZ.abzeichen({ id: 'wesen-max', name: 'Meister der Wesen', text: 'Ein Zauberwesen erreicht seine letzte Form', z: '★', farbe: '#ffb820', m: 50, ok: (S, P) => Object.values(daten(P)).some(w => w.form >= 2) });
+
+  /* ---------- Kraft sammeln ---------- */
+  ZZ.bei('richtig', ctx => geben(ctx.P, B.xpProRichtig));
+
+  ZZ.bei('sieg', ctx => {
+    const P = ctx.P, k = ctx.kampf, id = aktiv(P);
+    if (id) {
+      geben(P, k.boss ? B.xpBoss : B.xpSieg);
+      const l = linie(id), w = daten(P)[id], n = naechste(P, id);
+      // Bosse zählen erst nach dem Sieg-Andockpunkt; ein frischer Boss-Sieg zählt hier schon mit
+      const bossJetzt = k.boss && !(P.gebiete[k.g.id] || {}).boss ? 1 : 0;
+      if (n && n.xpOk && (n.bossOk || n.fehltBosse <= bossJetzt)) ctx.html.push('<p class="ueberraschung">✨ Mit deinem ' + esc(l.namen[w.form]) + ' passiert etwas … Geh zur Karte!</p>');
+      else if (n && n.xpOk && w.bossHinweis !== w.form) {
+        w.bossHinweis = w.form;
+        ctx.html.push('<p class="tier-info">' + esc(l.namen[w.form]) + ' hat genug Kraft! Besiege noch ' + (n.fehltBosse === 1 ? 'einen Boss' : n.fehltBosse + ' Bosse') + ', dann entwickelt es sich.</p>');
+      } else if (n) ctx.html.push('<p class="tier-info">' + esc(l.namen[w.form]) + ': noch ' + n.fehltXp + ' Kraft bis zur Entwicklung</p>');
+    }
+    // Wildes Wesen (erst, wenn das Kind schon eins hat)
+    if (anzahl(P) && !P.wesenBegegnung && Math.random() < B.begegnung) {
+      const moeglich = W.WESEN.filter(l => !daten(P)[l.id] && l.gebiete.indexOf(k.g.id) >= 0);
+      const gew = moeglich.map(l => l.selten ? B.seltenFaktor : 1), summe = gew.reduce((a, b) => a + b, 0);
+      let r = Math.random() * summe, wahl = null;
+      for (let i = 0; i < moeglich.length && !wahl; i++) { r -= gew[i]; if (r <= 0) wahl = moeglich[i]; }
+      if (wahl) { P.wesenBegegnung = wahl.id; ctx.html.push('<p class="ueberraschung">Im Gebüsch raschelt etwas … Schau auf der Karte nach!</p>'); }
+    }
+  });
+
+  /* Das aktive Wesen kämpft sichtbar mit */
+  ZZ.bei('arena', ctx => {
+    const id = aktiv(ctx.P), held = ctx.arena.querySelector('#held');
+    if (!id || !held) return;
+    held.insertAdjacentHTML('beforeend', '<div class="kampf-wesen">' + bild(id, daten(ctx.P)[id].form, 'wesen im-kampf') + '</div>');
+  });
+
+  /* ---------- Fenster auf der Karte: Start-Wesen, Entwicklung, Begegnung ---------- */
+  ZZ.bei('karte', ctx => {
+    const P = ctx.P, ui = ctx.ui;
+    setTimeout(() => {
+      if (document.querySelector('.overlay') || ZZ.spiel.zustand.P !== P || document.getElementById('s-karte').hidden) return;
+      const heute = ZZ.spiel.heute();
+      pruefeEntwicklung(P);
+      if (P.wesenEntwicklung && daten(P)[P.wesenEntwicklung]) return entwickeln(P, ui);
+      if (P.wesenBegegnung && linie(P.wesenBegegnung) && !daten(P)[P.wesenBegegnung]) return begegnung(P, ui);
+      // Start-Wesen anbieten: nach dem ersten Sieg, nicht gleichzeitig mit der Tier-Auswahl
+      const tierFertig = Object.keys(P.haustiere || {}).length || P.eiSpaeter === heute;
+      if (!anzahl(P) && (P.statistik && P.statistik.siege >= 1) && tierFertig && P.wesenSpaeter !== heute) startWahl(P, ui);
+    }, 450);
+  });
+
+  function startKarten(P) {
+    return W.WESEN.filter(l => l.start).map(l => '<button class="wesen-karte" data-wesen="' + l.id + '">' + bild(l.id, 0, 'wesen') + '<span class="iname">' + esc(l.namen[0]) + '</span>' + elementHtml(l.element) + '</button>').join('');
+  }
+  function waehlen(P, ui, id) {
+    neuesWesen(P, id); P.wesenAktiv = id;
+    ui.pruefeAbzeichen(); ui.speichern(); ui.piep('kauf');
+    const l = linie(id);
+    const k = ui.overlay('<div class="sieg-bild">' + bild(id, 0, 'wesen gross-wesen') + '</div><h2>' + esc(l.namen[0]) + ' begleitet dich!</h2><p>' + esc(l.text) + '</p><p>Mit jeder richtigen Antwort sammelt es Kraft. Mit genug Kraft und nach einem Boss-Sieg entwickelt es sich!</p><div class="reihe"><button class="knopf" id="ok">Los geht\'s</button></div>');
+    k.querySelector('#ok').onclick = () => { ui.schliesse(); if (!document.getElementById('s-tiere').hidden) ZZ.spiel.tiere(); };
+  }
+  function startWahl(P, ui) {
+    const k = ui.overlay('<h2>Ein Zauberwesen möchte dich begleiten!</h2><p>Such dir eins aus. Es wächst mit jeder richtigen Antwort und kann sich verwandeln.</p><div class="wesen-wahl">' + startKarten(P) + '</div><button class="zurueck dunkel" id="spaeter">Später</button>', 'fest breit');
+    k.querySelectorAll('[data-wesen]').forEach(b => b.onclick = () => waehlen(P, ui, b.dataset.wesen));
+    k.querySelector('#spaeter').onclick = () => { P.wesenSpaeter = ZZ.spiel.heute(); ui.speichern(); ui.schliesse(); };
+  }
+
+  function entwickeln(P, ui) {
+    const id = P.wesenEntwicklung; P.wesenEntwicklung = null;
+    const w = daten(P)[id], l = linie(id);
+    if (!w || w.form >= 2) { ui.speichern(); return; }
+    const vor = w.form; w.form++;
+    ui.pruefeAbzeichen(); ui.speichern();
+    const k = ui.overlay('<h2>Was passiert mit ' + esc(l.namen[vor]) + '?</h2><div class="entwicklung-buehne">' + bild(id, vor, 'wesen alt') + bild(id, w.form, 'wesen neu') + '</div>' +
+      '<div class="entwicklung-text"><h2>' + esc(l.namen[vor]) + ' hat sich zu ' + esc(l.namen[w.form]) + ' entwickelt!</h2>' + (w.form < 2 ? '<p>Sammle weiter Kraft für die letzte Form.</p>' : '<p>Das ist seine stärkste Form!</p>') +
+      '<div class="reihe"><button class="knopf" id="ok">Super!</button></div></div>', 'fest');
+    setTimeout(() => ui.piep('sieg'), 2500);
+    k.querySelector('#ok').onclick = () => ui.schliesse();
+  }
+
+  function begegnung(P, ui) {
+    const id = P.wesenBegegnung, l = linie(id);
+    const k = ui.overlay('<div class="sieg-bild">' + bild(id, 0, 'wesen gross-wesen') + '</div><h2>Ein wildes ' + esc(l.namen[0]) + '!</h2>' + elementHtml(l.element) + '<p>' + esc(l.text) + '</p><p>Es schaut dich neugierig an und möchte mitkommen.</p>' +
+      '<div class="reihe"><button class="knopf gruen" id="ja">Mitnehmen</button><button class="knopf hell" id="nein">Weiterziehen</button></div>', 'fest');
+    k.querySelector('#ja').onclick = () => {
+      P.wesenBegegnung = null; neuesWesen(P, id); ui.pruefeAbzeichen(); ui.speichern(); ui.piep('kauf'); ui.schliesse();
+      ui.toast(l.namen[0] + ' ist jetzt in deinem Sammelbuch!');
+    };
+    k.querySelector('#nein').onclick = () => { P.wesenBegegnung = null; ui.speichern(); ui.schliesse(); };
+  }
+
+  /* ---------- Abschnitt im Tier-Bildschirm ---------- */
+  ZZ.bei('tiere', ctx => {
+    const P = ctx.P, ui = ctx.ui, box = document.getElementById('w-inhalt');
+    if (!box) return;
+    document.getElementById('w-zahl').textContent = entdeckt(P) + ' von ' + W.WESEN.length * 3 + ' entdeckt';
+    if (!anzahl(P)) {
+      box.innerHTML = '<p class="leer">Such dir dein erstes Zauberwesen aus!</p><div class="wesen-wahl">' + startKarten(P) + '</div>';
+      box.querySelectorAll('[data-wesen]').forEach(b => b.onclick = () => waehlen(P, ui, b.dataset.wesen));
+      return;
+    }
+    const id = aktiv(P) || Object.keys(daten(P)).find(linie);
+    P.wesenAktiv = id;
+    const w = daten(P)[id], l = linie(id), n = naechste(P, id);
+    let status, anteil = 1;
+    if (!n) status = 'Voll entwickelt!';
+    else {
+      anteil = Math.min(1, w.xp / n.ziel.xp);
+      status = !n.xpOk ? 'Noch ' + n.fehltXp + ' Kraft bis zur nächsten Entwicklung' :
+        !n.bossOk ? '<span class="bereit">Genug Kraft! Besiege noch ' + (n.fehltBosse === 1 ? 'einen Boss' : n.fehltBosse + ' Bosse') + '.</span>' : '<span class="bereit">Bereit zur Entwicklung – geh zur Karte!</span>';
+    }
+    let html = '<div class="wesen-aktiv">' + bild(id, w.form, 'wesen') + '<div><b>' + esc(l.namen[w.form]) + '</b>' + elementHtml(l.element) +
+      '<small>Form ' + (w.form + 1) + ' von 3 · kämpft mit dir</small><div class="xpbalken"><span style="width:' + Math.round(anteil * 100) + '%"></span></div><small>' + status + '</small></div></div>';
+    const meine = W.WESEN.filter(x => daten(P)[x.id]);
+    if (meine.length > 1) html += '<div class="wesen-liste">' + meine.map(x => '<button class="wesen-karte' + (x.id === id ? ' an' : '') + '" data-wesen="' + x.id + '">' + bild(x.id, daten(P)[x.id].form, 'wesen') + '<span class="iname">' + esc(x.namen[daten(P)[x.id].form]) + '</span><small>' + (x.id === id ? 'Kämpft mit dir' : 'Mitnehmen') + '</small></button>').join('') + '</div>';
+    html += '<h3 style="margin-top:18px">Sammelbuch</h3><div class="sammelbuch">' + W.WESEN.map(x => [0, 1, 2].map(f => {
+      const ok = daten(P)[x.id] && daten(P)[x.id].form >= f;
+      return '<div class="sammel-eintrag' + (ok ? '' : ' unbekannt') + '">' + bild(x.id, f, 'wesen', { schatten: !ok }) + '<span>' + (ok ? esc(x.namen[f]) : '???') + '</span></div>';
+    }).join('')).join('') + '</div>';
+    box.innerHTML = html;
+    box.querySelectorAll('.wesen-liste [data-wesen]').forEach(b => b.onclick = () => { P.wesenAktiv = b.dataset.wesen; ui.speichern(); ZZ.spiel.tiere(); });
+  });
+
+  ZZ.zauberwesen = { daten, aktiv, naechste, neuesWesen, bosse };
+})();
+
+</script>
 <!-- Spiel: gemeinsamer Zustand, Oberfläche, Bildschirme, Start -->
 <script>/* kern/spielstand.js */
 /* =====================================================================
@@ -3945,7 +4523,7 @@ ZZ.welt = ZZ.welt || {};
   }
   function rang(p) { const l = level(p.xp).l; let r = 0; RAENGE.forEach((x, i) => { if (l >= x.ab) r = i; }); return r; }
   function av(p, extra) { return Object.assign({}, STANDARD, p.avatar, { rang: rang(p) }, extra || {}); }
-  function meister(p, mo) { const s = (p.stand || {})[mo.id]; if (!s) return false; const n = s.richtig + s.falsch; return s.stufe >= ZZ.maxStufe(mo, p.klasse) && n >= 15 && s.richtig / n >= 0.8; }
+  function meister(p, mo) { const s = (p.stand || {})[mo.id]; if (!s) return false; const n = s.richtig + s.falsch; return s.stufe >= ZZ.maxStufe(mo, p) && n >= 15 && s.richtig / n >= 0.8; }
   function tageInFolge(S) {
     const d = new Date(); let n = 0;
     const key = x => x.toISOString().slice(0, 10);
@@ -4400,7 +4978,7 @@ ZZ.welt = ZZ.welt || {};
     zeige('s-profile');
     const liste = $('#profilliste'); liste.innerHTML = '';
     Z.D.profile.forEach(p => {
-      const b = el('button', 'profilkarte', ZZ.kunst.avatar(av(p), 'avatar mini') + '<span class="pname">' + esc(p.name) + '</span><span class="pinfo">Klasse ' + p.klasse + ' · Stufe ' + level(p.xp).l + '</span>');
+      const b = el('button', 'profilkarte', ZZ.kunst.avatar(av(p), 'avatar mini') + '<span class="pname">' + esc(p.name) + '</span><span class="pinfo">Klasse ' + p.klasse + ' · ' + ZZ.quartal(p) + '. Quartal</span>');
       b.onclick = () => { Z.P = p; Z.D.aktiv = p.id; speichern(); karte(); };
       liste.appendChild(b);
     });
@@ -4445,14 +5023,23 @@ ZZ.welt = ZZ.welt || {};
       kl.appendChild(b);
     });
     kl.parentNode.classList.remove('fehlt');
+    // Quartal: leer = automatisch nach Datum
+    let quartal = profil ? (profil.quartal || null) : null;
+    const qw = $('#e-quartal');
+    const quartale = () => { qw.innerHTML = ''; [null, 1, 2, 3, 4].forEach(q => {
+      const b = el('button', 'wahl' + (q === quartal ? ' an' : ''), q ? q + '. Quartal' : 'Automatisch (jetzt ' + ZZ.quartalNachDatum() + '.)');
+      b.onclick = () => { quartal = q; quartale(); };
+      qw.appendChild(b);
+    }); };
+    quartale();
     vorschau();
     const wackel = e => { e.classList.add('wackeln'); setTimeout(() => e.classList.remove('wackeln'), 500); };
     $('#e-fertig').onclick = () => {
       const name = $('#e-name').value.trim();
       if (!name) { $('#e-name').focus(); wackel($('#e-name')); return; }
       if (!klasse) { kl.parentNode.classList.add('fehlt'); wackel(kl); kl.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-      if (profil) { profil.name = name; profil.avatar = a; profil.klasse = klasse; Z.P = profil; }
-      else { Z.P = neuesProfil(name, klasse, a); Z.D.profile.push(Z.P); }
+      if (profil) { profil.name = name; profil.avatar = a; profil.klasse = klasse; profil.quartal = quartal; Z.P = profil; }
+      else { Z.P = neuesProfil(name, klasse, a); Z.P.quartal = quartal; Z.D.profile.push(Z.P); }
       Z.D.aktiv = Z.P.id; speichern(); karte();
     };
     $('#e-zurueck').onclick = () => profil ? karte() : profilWahl();
@@ -4598,7 +5185,7 @@ ZZ.welt = ZZ.welt || {};
     const box = $('#aufgabe');
     if (!a) { box.innerHTML = '<p>Für diese Klasse sind keine Module aktiv. Bitte im Elternbereich Module einschalten.</p>'; return; }
     Z.kampf.aufgabe = a; Z.kampf.letzte = a.modul.id; Z.kampf.eingabe = ''; Z.kampf.sperre = false;
-    let html = '<div class="aufgabe-kopf"><span class="modulname">' + esc(a.modul.titel) + '</span><button class="vorlesen" id="vorlesen" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>';
+    let html = '<div class="aufgabe-kopf"><span class="modulname">' + esc(a.modul.titel) + '</span><span class="kopf-knoepfe"><button class="zu-schwer" id="zu-schwer"' + ((Z.kampf.zuSchwer || 0) >= B.kampf.zuSchwerProKampf ? ' hidden' : '') + '>Zu schwer</button><button class="vorlesen" id="vorlesen" aria-label="Vorlesen"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></span></div>';
     if (a.hinweis) html += '<div class="hinweis">' + a.hinweis + '</div>';
     // Lange Textfragen in normaler Schrift, Rechnungen weiter groß
     const reinerText = String(a.frage).replace(/<[^>]+>/g, '');
@@ -4613,12 +5200,14 @@ ZZ.welt = ZZ.welt || {};
     } else {
       html += '<div class="antwortfeld"><span id="eingabe" class="eingabe"></span>' + (a.einheit ? '<span class="einheit">' + esc(a.einheit) + '</span>' : '') + '</div>';
       html += '<div class="ziffern">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(z => '<button data-z="' + z + '">' + z + '</button>').join('') +
-        '<button data-z="del" class="del" aria-label="Löschen">⌫</button><button data-z="0">0</button><button data-z="ok" class="ok">Zaubern!</button></div>';
+        (a.komma ? '<button data-z="," class="komma" aria-label="Komma">,</button><button data-z="0">0</button><button data-z="del" class="del" aria-label="Löschen">⌫</button><button data-z="ok" class="ok breit">Zaubern!</button>'
+        : '<button data-z="del" class="del" aria-label="Löschen">⌫</button><button data-z="0">0</button><button data-z="ok" class="ok">Zaubern!</button>') + '</div>';
     }
     box.innerHTML = html;
     box.classList.remove('neu'); void box.offsetWidth; box.classList.add('neu');
     $('#vorlesen').onclick = () => vorlesen((a.hinweis ? a.hinweis + '. ' : '') + a.frage);
     if (a.vorlesen) $('#vorlesen').classList.add('betont');
+    $('#zu-schwer').onclick = zuSchwer;
     box.querySelectorAll('.option').forEach(b => b.onclick = () => antworten(b.dataset.wert, b));
     box.querySelectorAll('.ziffern button').forEach(b => b.onclick = () => taste(b.dataset.z));
     eingabeZeigen();
@@ -4628,12 +5217,17 @@ ZZ.welt = ZZ.welt || {};
     if (!Z.kampf || Z.kampf.sperre || !Z.kampf.aufgabe || Z.kampf.aufgabe.typ === 'auswahl') return;
     if (z === 'del') Z.kampf.eingabe = Z.kampf.eingabe.slice(0, -1);
     else if (z === 'ok') { if (Z.kampf.eingabe) antworten(Z.kampf.eingabe); return; }
-    else if (Z.kampf.eingabe.length < 7) Z.kampf.eingabe += z;   // 7 Ziffern: Zahlenraum bis 1 Million (Klasse 4)
+    else if (z === ',') {                                    // Komma nur bei Aufgaben mit Kommazahlen (z. B. Euro), höchstens eins
+      if (!Z.kampf.aufgabe.komma || Z.kampf.eingabe.indexOf(',') >= 0) return;
+      Z.kampf.eingabe = (Z.kampf.eingabe || '0') + ',';
+    }
+    else if (Z.kampf.eingabe.length < 7 && !/,\d\d$/.test(Z.kampf.eingabe)) Z.kampf.eingabe += z;   // 7 Zeichen: bis 1 Million; nach dem Komma höchstens 2 Stellen
     eingabeZeigen();
   }
   document.addEventListener('keydown', e => {
     if (!Z.kampf || $('#s-kampf').hidden || document.querySelector('.overlay')) return;
     if (/^[0-9]$/.test(e.key)) taste(e.key);
+    else if (e.key === ',' || e.key === '.') taste(',');
     else if (e.key === 'Backspace') taste('del');
     else if (e.key === 'Enter') taste('ok');
   });
@@ -4682,6 +5276,25 @@ ZZ.welt = ZZ.welt || {};
       $('#weiter').onclick = () => Z.kampf.herzen <= 0 ? niederlage() : naechsteAufgabe();
       $('#weiter').focus();
     }
+  }
+
+  /* „Zu schwer“: Lösung zeigen, kein Herz verlieren, eine leichtere Aufgabe kommt.
+     Die Aufgabe wird für die Eltern als Rückmeldung gemerkt (Elternbereich → Rückmeldungen). */
+  function zuSchwer() {
+    if (!Z.kampf || Z.kampf.sperre || !Z.kampf.aufgabe) return;
+    Z.kampf.sperre = true;
+    Z.kampf.zuSchwer = (Z.kampf.zuSchwer || 0) + 1;
+    const a = Z.kampf.aufgabe;
+    ZZ.zuSchwer(Z.P, a);
+    Z.kampf.serie = 0; statusZeichnen(); speichern();
+    const box = $('#aufgabe');
+    box.querySelectorAll('.option, .ziffern button, #zu-schwer').forEach(b => { b.disabled = true; });
+    const rest = B.kampf.zuSchwerProKampf - Z.kampf.zuSchwer;
+    const ri = el('div', 'loesung hilfe', '<b>Kein Problem!</b><span>So geht’s: ' + esc(a.erklaerung || ('Richtig ist ' + a.antwort)) + '</span><small>Danke! Wir haben uns die Aufgabe gemerkt. Jetzt kommt eine leichtere.' + (rest > 0 ? '' : ' (In diesem Kampf kannst du nicht mehr überspringen.)') + '</small><button class="knopf" id="weiter">Weiter</button>');
+    box.appendChild(ri);
+    ri.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('#weiter').onclick = () => naechsteAufgabe();
+    $('#weiter').focus();
   }
 
   /* Begleiter wächst; während des Kampfs sofort neu zeichnen */
@@ -4879,7 +5492,7 @@ ZZ.welt = ZZ.welt || {};
       if (!ms.length) return;
       k += '<div class="kunst-gruppe"><h4>' + ZZ.BEREICHE[b].name + '</h4>' + ms.map(m => {
         const s = (Z.P.stand || {})[m.id], n = s ? s.richtig + s.falsch : 0;
-        const sterne = !n ? 0 : meister(Z.P, m) ? 3 : Math.max(1, Math.round((s.stufe - 1) / Math.max(1, ZZ.maxStufe(m, Z.P.klasse) - 1) * 2) + (n >= 5 ? 1 : 0));
+        const sterne = !n ? 0 : meister(Z.P, m) ? 3 : Math.max(1, Math.round((s.stufe - 1) / Math.max(1, ZZ.maxStufe(m, Z.P) - 1) * 2) + (n >= 5 ? 1 : 0));
         return '<div class="kunst"><span class="kname">' + esc(m.titel) + '</span><span class="ksterne">' + [0, 1, 2].map(i => '<i class="' + (i < Math.min(3, sterne) ? 'voll' : '') + '"></i>').join('') + (meister(Z.P, m) ? '<em>Meister</em>' : '') + '</span></div>';
       }).join('') + '</div>';
     });
@@ -4977,6 +5590,7 @@ ZZ.welt = ZZ.welt || {};
       });
     });
     ZZ.events.forEach(ev => Object.keys(ev.monster).forEach(id => m.appendChild(albumKarte(id, ev.monster[id], 'Event: ' + ev.titel))));
+    ZZ.ausloesen('tiere', { P: Z.P, ui: ZZ.ui });   // Erweiterungen (z. B. Zauberwesen) zeichnen ihren Abschnitt
   }
   function albumKarte(id, mo, herkunft) {
     const hat = Z.P.tiere.indexOf(id) >= 0, glanz = (Z.P.schillernd || []).indexOf(id) >= 0;
@@ -5049,6 +5663,16 @@ ZZ.welt = ZZ.welt || {};
       b.onclick = () => { Z.P.klasse = k; speichern(); eltern(); };
       kl.appendChild(b);
     });
+    // Quartal: leer = automatisch nach Datum
+    const qw = $('#el-quartal'); qw.innerHTML = '';
+    [null, 1, 2, 3, 4].forEach(q => {
+      const b = el('button', 'wahl' + ((Z.P.quartal || null) === q ? ' an' : ''), q ? q + '. Quartal' : 'Automatisch');
+      b.onclick = () => { Z.P.quartal = q; speichern(); eltern(); };
+      qw.appendChild(b);
+    });
+    const mo = new Date().getMonth();
+    $('#el-quartal-info').textContent = 'Gerade aktiv: ' + ZZ.quartal(Z.P) + '. Quartal' + (Z.P.quartal ? ' (fest eingestellt)' : ' (nach Datum)') +
+      '. Neue Themen kommen im Lauf des Schuljahres dazu und werden schrittweise schwerer.' + (mo === 7 || mo === 8 ? ' Neues Schuljahr? Bitte oben die Klasse anpassen.' : '');
     // Zusammenfassung
     let r = 0, f = 0;
     Object.values(Z.P.stand || {}).forEach(s => { r += s.richtig; f += s.falsch; });
@@ -5070,8 +5694,8 @@ ZZ.welt = ZZ.welt || {};
         const ov = (Z.P.modulWahl || {})[m.id];
         const tr = el('tr', '', '<td><input type="checkbox" id="mod-' + m.id + '"' + (ZZ.modulAktiv(Z.P, m) ? ' checked' : '') + ' aria-label="' + esc(m.titel) + ' aktiv"></td>' +
           '<td><b>' + esc(m.titel) + '</b><small>' + esc(m.thema) + (m.beschreibung ? ' · ' + esc(m.beschreibung) : '') + (ov !== undefined ? ' · <em>manuell ' + (ov ? 'an' : 'aus') + '</em>' : '') + '</small></td>' +
-          '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : ZZ.startStufe(m, Z.P.klasse)) + ' / ' + ZZ.maxStufe(m, Z.P.klasse) + '</td>' +
-          '<td class="zahl">' + (q === null ? '–' : '<span class="quote ' + (q >= 80 ? 'gut' : q >= 60 ? 'mittel' : 'schwach') + '">' + q + ' %</span> <small>(' + n + ')</small>') + '</td>');
+          '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : ZZ.startStufe(m, Z.P)) + ' / ' + ZZ.maxStufe(m, Z.P) + '</td>' +
+          '<td class="zahl">' + (q === null ? '–' : '<span class="quote ' + (q >= 80 ? 'gut' : q >= 60 ? 'mittel' : 'schwach') + '">' + q + ' %</span> <small>(' + n + ')</small>') + (s && s.zuSchwer ? '<small title="als zu schwer markiert">⚑ ' + s.zuSchwer + '× zu schwer</small>' : '') + '</td>');
         tr.querySelector('input').onchange = e => {
           Z.P.modulWahl = Z.P.modulWahl || {};
           if (e.target.checked === auto) delete Z.P.modulWahl[m.id]; else Z.P.modulWahl[m.id] = e.target.checked;
@@ -5096,6 +5720,7 @@ ZZ.welt = ZZ.welt || {};
     G.speicherDauerhaftAnfragen().then(sicherungsStatus);   // Eltern sind da: Browser um dauerhaften Speicher bitten
     $('#el-export').onclick = async () => { const w = await G.sicherungExportieren(); if (w) { G.sprechToast(w === 'teilen' ? 'Im Menü „In Dateien sichern“ wählen.' : 'Spielstand wurde heruntergeladen.'); sicherungsStatus(); } };
     $('#el-import').onclick = () => G.sicherungImportieren();
+    rueckmeldungen();
     dateiStatus();
     $('#el-datei-neu').onclick = async () => { if (await G.speicherdatei.anlegen()) G.sprechToast('Speicherdatei angelegt. Ab jetzt wird automatisch gespeichert.'); dateiStatus(); sicherungsStatus(); };
     $('#el-datei-oeffnen').onclick = () => G.speicherdatei.oeffnen();
@@ -5114,6 +5739,45 @@ ZZ.welt = ZZ.welt || {};
     };
   }
 
+
+  /* „Zu schwer“-Rückmeldungen anzeigen und per E-Mail verschicken (ohne Namen des Kindes) */
+  const datumKurz = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); };
+  function rueckmeldungen() {
+    const liste = Array.isArray(Z.P.feedback) ? Z.P.feedback : [];
+    const box = $('#el-feedback');
+    if (!liste.length) box.innerHTML = '<div class="sicherung-status"><div class="hinweis-klein">Noch keine Aufgabe als „Zu schwer“ markiert.</div></div>';
+    else {
+      // nach Modul zusammenfassen, neueste zuerst
+      const gruppen = {};
+      liste.slice().reverse().forEach(f => { (gruppen[f.titel] = gruppen[f.titel] || []).push(f); });
+      box.innerHTML = '<div class="feedback-liste">' + Object.keys(gruppen).sort((a, b) => gruppen[b].length - gruppen[a].length).map(t =>
+        '<details><summary><b>' + esc(t) + '</b> <span class="quote schwach">' + gruppen[t].length + '×</span></summary><ul>' +
+        gruppen[t].slice(0, 8).map(f => '<li><small>' + datumKurz(f.zeit) + ' · Stufe ' + f.stufe + '</small> ' + esc(f.frage || '(Bildaufgabe)') + (f.antwort ? ' <em>→ ' + esc(f.antwort) + '</em>' : '') + '</li>').join('') + '</ul></details>').join('') + '</div>';
+    }
+    $('#el-feedback-leeren').hidden = !liste.length;
+    $('#el-feedback-leeren').onclick = () => {
+      const k = overlay('<h2>Liste leeren?</h2><p>Die gemerkten „Zu schwer“-Aufgaben von ' + esc(Z.P.name) + ' werden gelöscht.</p><div class="reihe"><button class="knopf rot" id="j">Leeren</button><button class="knopf hell" id="n">Abbrechen</button></div>');
+      k.querySelector('#j').onclick = () => { Z.P.feedback = []; speichern(); schliesseOverlay(); rueckmeldungen(); };
+      k.querySelector('#n').onclick = schliesseOverlay;
+    };
+    $('#el-feedback-senden').onclick = () => {
+      const notiz = $('#el-feedback-text').value.trim();
+      if (!liste.length && !notiz) { G.sprechToast('Bitte zuerst eine Anmerkung schreiben.'); return; }
+      const q = Z.P.quartal ? ', ' + Z.P.quartal + '. Quartal' : '';
+      let text = 'Rückmeldung zu Zahlenzauber\nKind: Klasse ' + Z.P.klasse + q + '\n';
+      if (notiz) text += '\nAnmerkung:\n' + notiz + '\n';
+      if (liste.length) {
+        text += '\n„Zu schwer“ markiert (' + liste.length + '):\n';
+        const zeilen = liste.slice().reverse().map(f => '- ' + f.titel + ' (Stufe ' + f.stufe + (f.quartal ? ', Q' + f.quartal : '') + ', ' + datumKurz(f.zeit) + '): ' + (f.frage || 'Bildaufgabe') + (f.antwort ? ' → ' + f.antwort : ''));
+        let n = 0;
+        for (const z of zeilen) { if (text.length + z.length > 1700) break; text += z + '\n'; n++; }
+        if (n < zeilen.length) text += '… und ' + (zeilen.length - n) + ' weitere\n';
+      }
+      text += '\nVersion: ' + (document.lastModified || '') + ' · ' + navigator.userAgent.replace(/\s*\(.*?\)\s*/g, ' ').slice(0, 80);
+      const K = ZZ.kontakt || {};
+      location.href = 'mailto:' + encodeURIComponent(K.feedbackAdresse || '') + '?subject=' + encodeURIComponent(K.betreff || 'Rückmeldung zu Zahlenzauber') + '&body=' + encodeURIComponent(text);
+    };
+  }
 
   /* Zeigt, ob und wohin automatisch gespeichert wird */
   function dateiStatus() {

@@ -34,7 +34,7 @@
       return { text: 'Ein Fahrrad kostet ' + anz + ' €. Familie Yilmaz bezahlt es in ' + raten + ' gleich großen Raten. Wie viel Euro kostet eine Rate?', antwort: preis, einheit: '€', rechnung: anz + ' € : ' + raten + ' = ' + preis + ' €' }; } },
     { stufe: 3, f: n => { const kg = h.zufall(3, 9), beutel = h.wahl([250, 500]), p = h.wahl([2, 3, 4]) * 50;
       const b = kg * 1000 / beutel;
-      return { text: 'Ein Bauer füllt ' + kg + ' kg Kartoffeln in Beutel zu je ' + beutel + ' g. Jeder Beutel kostet ' + euro(p) + '. Wie viel Cent nimmt er ein, wenn er alle Beutel verkauft?', antwort: b * p, einheit: 'ct', rechnung: kg + ' kg = ' + kg * 1000 + ' g, ' + kg * 1000 + ' : ' + beutel + ' = ' + b + ' Beutel, ' + b + ' · ' + p + ' ct = ' + b * p + ' ct' }; } }
+      return { text: 'Ein Bauer füllt ' + kg + ' kg Kartoffeln in Beutel zu je ' + beutel + ' g. Jeder Beutel kostet ' + euro(p) + '. Wie viel Euro nimmt er ein, wenn er alle Beutel verkauft?', antwort: euro(b * p).replace(' €', ''), einheit: '€', komma: true, rechnung: kg + ' kg = ' + kg * 1000 + ' g, ' + kg * 1000 + ' : ' + beutel + ' = ' + b + ' Beutel, ' + b + ' · ' + euro(p) + ' = ' + euro(b * p) }; } }
   ];
 
   ZZ.modul({
@@ -42,7 +42,7 @@
     beschreibung: 'Stufe 1 zwei Rechenschritte, Stufe 2 Zeit, Größen und Geld, Stufe 3 große Zahlen. Mit Vorlesen-Knopf.',
     erzeuge(stufe) {
       const g = h.wahl(GESCHICHTEN.filter(x => x.stufe === stufe)).f(h.name());
-      return { frage: '<span class="sachtext">' + g.text + '</span>', vorlesen: true, antwort: g.antwort, einheit: g.einheit, hinweis: 'Lies genau: Was ist gefragt? Welche Schritte brauchst du?', erklaerung: 'Rechnung: ' + g.rechnung };
+      return { frage: '<span class="sachtext">' + g.text + '</span>', vorlesen: true, antwort: g.antwort, einheit: g.einheit, komma: g.komma, hinweis: 'Lies genau: Was ist gefragt? Welche Schritte brauchst du?', erklaerung: 'Rechnung: ' + g.rechnung };
     }
   });
 })();

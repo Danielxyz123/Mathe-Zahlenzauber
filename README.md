@@ -34,6 +34,21 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
   - Module können pro Klasse eine Höchststufe haben (`stufenFuer: { 1: 2 }`), z. B. kein
     Mal und Geteilt in Klasse 1. Module, die ihren Zahlenraum selbst an die Klasse anpassen,
     tragen `skaliert: true` und starten höchstens eine Stufe höher.
+- **Quartale im Schuljahr** (`daten/lehrplan.js`): Neue Themen kommen im Lauf des Jahres
+  dazu (z. B. Klasse 2: Einmaleins ab dem 2., Geteilt ab dem 3. Quartal), und neue Themen
+  der eigenen Klasse öffnen ihre Stufen schrittweise. Das Quartal läuft automatisch nach Datum
+  (Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4.) oder wird beim Profil bzw. im
+  Elternbereich fest eingestellt, z. B. „Klasse 4, 2. Quartal“.
+- **„Zu schwer“-Knopf** in jeder Aufgabe: Lösung wird gezeigt, kein Herz geht verloren,
+  das Modul geht eine Stufe runter und eine leichtere Aufgabe folgt (höchstens 3-mal pro
+  Kampf, `balance.kampf.zuSchwerProKampf`). Die Aufgabe wird als Rückmeldung gemerkt.
+- **Rückmeldungen** im Elternbereich: alle „Zu schwer“-Aufgaben nach Modul, eigene Anmerkung,
+  „Per E-Mail senden“ öffnet eine fertige E-Mail (ohne Namen des Kindes) an die Adresse in
+  `daten/kontakt.js`.
+- **Zauberwesen** (`daten/wesen.js`, `grafik/wesen.js`, `extras/zauberwesen.js`): 12 eigene
+  Sammelwesen mit je 3 Formen in 7 Elementen. Das aktive Wesen kämpft mit, sammelt Kraft durch
+  richtige Antworten und Siege und entwickelt sich mit genug Kraft und besiegten Bossen
+  (`balance.wesen`). Nach Siegen tauchen wilde Wesen auf; Sammelbuch im Tier-Bildschirm.
 - **4 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg),
   jedes mit eigenen Monstern und einem Boss, der das nächste Gebiet freischaltet
 - **Avatar & Laden:** Haut, Haare, Frisur, Umhang, Hüte, Brillen, Muster – bezahlt
@@ -41,12 +56,13 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
 - **Tiere:** 8 Tierarten (Dino, Pferd, Spinne, Drache, Katze, Hund, Hai, Eule), die
   aus Eiern schlüpfen, wachsen und als Begleiter mitkämpfen
 - **Zauberbuch:** Rang (vom Zauberlehrling bis zum Großmeister), Wochenübersicht,
-  Lernstand je Modul und 26 Abzeichen
+  Lernstand je Modul und 30 Abzeichen
 - **Tagesauftrag** und **Jahreszeiten-Events** (Herbst: „Blätterwirbel“,
   Winter: „Winterzauber“)
-- **Elternbereich** (geschützt durch eine Malaufgabe): Klasse einstellen, Module an-
-  und abschalten, Trefferquote je Modul sehen, Ton, Lernstand zurücksetzen, Profil löschen
-- **Mehrere Profile** auf einem Gerät
+- **Elternbereich** (geschützt durch eine Malaufgabe): Klasse und Quartal einstellen, Module
+  an- und abschalten, Trefferquote und „Zu schwer“-Meldungen je Modul sehen, Rückmeldungen
+  senden, Ton, Lernstand zurücksetzen, Profil löschen
+- **Mehrere Profile** auf einem Gerät; bei mehreren Kindern startet das Spiel mit „Wer spielt heute?“
 
 ## Aufgabenmodule
 
@@ -143,11 +159,15 @@ grafik/
   bild-erweitert.js Weitere Bilder (Zahlenstrahl, Zahlenmauer, Stellentafel, Körper,
                     Würfelgebäude, Kästchengitter, Dose, Messbecher, Tabellen …)
   kunst.js          Avatar, Monster, Landschaften, Münzen, Medaillen
+  wesen.js          Baukasten für die Zauberwesen (Körper, Ohren, Schwanz, Extras)
 daten/              Reine Spieldaten ohne Logik
   gebiete.js        Gebiete der Karte und ihre Monster
   laden.js          Artikel, Preise, Haut-/Haarfarben, Frisuren
   raenge.js         Ränge des Avatars
   abzeichen.js      Abzeichen
+  wesen.js          Zauberwesen: Elemente, Namen, Farben und Teile je Form, Fundorte
+  lehrplan.js       Ab welchem Quartal ein Modul in einer Klasse dran ist
+  kontakt.js        E-Mail-Adresse für Rückmeldungen
 bildschirme/        Ein Bildschirm pro Datei
   profil.js  karte.js  kampf.js  laden.js  zauberbuch.js  tiere.js  eltern.js
 tiere/
@@ -159,7 +179,7 @@ modules/            Aufgabenmodule + _vorlage.js
   groessen.js, groessen-mehr.js                                 Größen & Messen
   daten-sach.js, muster-daten.js, sachaufgaben-gross.js         Daten, Muster, Sachaufgaben
 events/             Jahreszeiten-Events (herbst.js, winter.js)
-extras/             Zusatzfunktionen (ueberraschungen.js)
+extras/             Zusatzfunktionen (ueberraschungen.js, zauberwesen.js)
 tools/
   einzeldatei.py    Baut das Spiel als eine HTML-Datei nach release/
   symbole.py        Erzeugt die App-Symbole in bilder/
@@ -207,8 +227,10 @@ ZZ.modul({
 Fehlerhafte Module werden abgelehnt und im Elternbereich angezeigt (`ZZ.fehler`).
 Alle Felder sind in `modules/_vorlage.js` beschrieben. Module für mehrere Klassen
 können über `ctx.klasse` den Zahlenraum anpassen (Beispiel: `modules/zahlenraum.js`).
-Antworten im Zahlenfeld sind ganze Zahlen mit höchstens 7 Ziffern; Text, Kommazahlen
-oder Uhrzeiten werden als Auswahl (`typ: 'auswahl'`) gestellt.
+Antworten im Zahlenfeld sind ganze Zahlen mit höchstens 7 Ziffern. Kommazahlen (z. B. Euro)
+gehen mit `komma: true` – dann hat das Zahlenfeld eine Komma-Taste, und 2,5 und 2,50 zählen
+gleich. Text oder Uhrzeiten werden als Auswahl (`typ: 'auswahl'`) gestellt.
+`ctx.quartal` (1–4) sagt, wo im Schuljahr das Kind gerade ist.
 
 ### Andockpunkte für Erweiterungen
 

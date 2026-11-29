@@ -1,0 +1,79 @@
+---
+name: zahlenzauber
+description: Arbeitswissen zur Mathe-App „Zahlenzauber“ (Grundschule Klasse 1–4, reines HTML/CSS/JS, live auf GitHub Pages). Verwenden bei jeder Änderung an Aufgaben, Schwierigkeit, Quartalen, Zauberwesen, Tieren, Elternbereich, Speicher/Sicherung, PWA, Release-Datei oder Veröffentlichung dieser App – auch wenn der Nutzer nur „die App“, „die Matheapp“, „das Spiel“ oder „online stellen“ sagt.
+---
+
+# Zahlenzauber – Arbeitswissen
+
+Mathe-Abenteuer für Grundschulkinder: Zauberer-Avatar, Karte mit 4 Gebieten, Kämpfe gegen Monster durch Rechenaufgaben. Kein Framework, kein Build, keine Bilddateien (alles SVG im Code). Alle Texte und Bezeichner auf Deutsch.
+
+**Live:** https://danielxyz123.github.io/Mathe-Zahlenzauber/ (Repo `Danielxyz123/Mathe-Zahlenzauber`, öffentlich, GitHub Pages von `main` / root). **Jeder Push auf `main` ist sofort für alle Kinder online.** Arbeitsbranch: `feature/neue-module-klasse-1-4`, `main` wird auf denselben Stand vorgespult.
+
+## Wünsche des Nutzers (immer beachten)
+
+- Antworten knapp halten.
+- **Vor dem Online-Stellen gründlich testen** (siehe Testablauf) und erst nach Zustimmung pushen.
+- Ziel der Schwierigkeit: Kind schafft ~3 von 4 Aufgaben – nie frustrierend schwer, nie langweilig.
+- Klasse 1 bleibt im Zahlenraum bis 20.
+- Keine fremden Marken/Figuren (z. B. keine Pokémon): nur eigene Zauberwesen.
+- Bestehende Tiere (Dino, Pferd, Spinne, Drache, Katze, Hund, Hai, Eule) und Monster bleiben immer erhalten.
+- Datenschutz: Kinder spielen. Keine Daten an Server; Rückmeldungen nur per E-Mail durch die Eltern, ohne Namen.
+- Commits nur mit der GitHub-Noreply-Adresse (`45572823+Danielxyz123@users.noreply.github.com`, ist in der lokalen git-Config gesetzt), nie mit der privaten E-Mail. Commit-Nachrichten auf Deutsch.
+- Release-Dateien heißen versioniert, z. B. `release/zahlenzauber_V3.html`; `release/zahlenzauber_V2.html` ist eine lokale Datei des Nutzers und wird nicht committet.
+
+## Aufbau (wichtigste Dateien)
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Bildschirme und Reihenfolge der Skripte (Kern → Grafik → Tiere → Daten → Module → Events → Extras → Spielstand/Oberfläche/Sicherung → Bildschirme → `kern/start.js`) |
+| `kern/engine.js` | `ZZ.modul()`, adaptive Schwierigkeit (`ANPASSUNG`), Quartale, `pruefe`, `bewerte`, `zuSchwer`, Andockpunkte `ZZ.bei/ausloesen` |
+| `kern/balance.js` | Tempo-Werte: Kampf (inkl. `zuSchwerProKampf`), Belohnungen, Tiere, Überraschungen, `wesen` |
+| `kern/sicherung.js` | Export/Import, Speicherdatei (File System Access API, Chrome/Edge), `G.istApp/istHandy` |
+| `daten/lehrplan.js` | Ab welchem Quartal ein Modul je Klasse aktiv ist |
+| `daten/wesen.js`, `grafik/wesen.js`, `extras/zauberwesen.js` | Zauberwesen: Daten, SVG-Baukasten, Mechanik + Abschnitt im Tier-Bildschirm |
+| `daten/kontakt.js` | E-Mail-Adresse für Rückmeldungen (öffentlich sichtbar!) |
+| `modules/*.js` | 59 Aufgabenmodule, Vorlage in `modules/_vorlage.js` |
+| `bildschirme/*.js` | profil, karte, kampf, laden, zauberbuch, tiere, eltern |
+| `sw.js`, `manifest.webmanifest`, `bilder/` | PWA: offline, installierbar (Home-Bildschirm iPhone/Android). Service Worker „erst Netz, dann Cache“ |
+| `tools/einzeldatei.py [name.html]` | Baut alles in eine Datei nach `release/` |
+| `tools/symbole.py` | Erzeugt App-Symbole (Pillow) |
+| `.nojekyll` | Muss bleiben, sonst liefert GitHub Pages `tiere/_basis.js` nicht aus |
+
+Gemeinsamer Zustand: `ZZ.spiel.zustand` (`P` = aktives Profil, `D` = alle Daten, `kampf`). Speicher: `localStorage['zahlenzauber.v1']`. Andockpunkte: `kampfStart`, `arena`, `richtig`, `sieg`, `karte`, `tiere`. Schnittstelle für Erweiterungen: `ZZ.ui` (overlay, schliesse, toast, piep, speichern, pruefeAbzeichen, …).
+
+## Aufgabenmodule
+
+`ZZ.modul({ id, titel, klassen, bereich, stufen, erzeuge(stufe, ctx) })`, `ctx = { klasse, quartal, h, bild }`.
+- Optionale Felder: `stufenFuer: { klasse: maxStufe }`, `skaliert: true` (Modul passt Zahlenraum selbst an die Klasse an → startet höchstens 1 Stufe höher).
+- Rückgabe: `{ frage, antwort, erklaerung, typ?, optionen?, bild?, einheit?, hinweis?, vorlesen?, komma? }`.
+- Antworten im Zahlenfeld: ganze Zahlen bis 7 Ziffern. Kommazahlen (Euro) nur mit `komma: true` → Komma-Taste; `pruefe` vergleicht Zahlen nach Wert (2 = 2,0 = 2,00 und 2,5 = 2,50).
+- Preise in der Frage mit Komma → Antwort in Euro mit `komma: true`, nicht in Cent.
+- Zahlenmauern: immer genau ein leerer Stein, mit einem Rechenschritt lösbar.
+- Neues Modul: in `index.html` eintragen, ggf. in `daten/lehrplan.js` ein Startquartal setzen, README-Tabelle ergänzen.
+
+## Schwierigkeit (engine.js, `ANPASSUNG`)
+
+Startstufe nach Klasse; Einstufung (2 richtige in Folge bis zum ersten Fehler); Fenster der letzten 5 (≥4 richtig hoch, ≤2 oder 2 Fehler in Folge runter); Tempo-Bonus; Bremse nach Abstieg; Frustschutz (nach 2 Fehlern eine sichere Aufgabe); Fluss über die letzten 10 (Ziel 65–90 %), knifflige Bonusaufgaben; Auffrischen nach 21 Tagen; Abwechslung (letzte 3 Module meiden, keine Aufgabe doppelt in 80, 12 % Wiederholung leichter).
+**Quartale:** `profil.quartal` 1–4 oder leer = automatisch (Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4.). Module erst ab `lehrplan`-Quartal aktiv; bei neuen Themen der eigenen Klasse wächst `maxStufe` mit der Zeit seit Einführung. `ZZ.maxStufe/startStufe(m, profil)` immer mit dem Profil aufrufen.
+**„Zu schwer“:** Knopf in jeder Aufgabe, max. 3 pro Kampf; Lösung zeigen, kein Herz verlieren, Stufe −1, nächste Aufgabe sicher, Eintrag in `profil.feedback` (Elternbereich → Rückmeldungen → mailto).
+
+## Zauberwesen
+
+12 Linien × 3 Formen, Elemente Feuer/Wasser/Pflanze/Blitz/Luft/Stein/Stern. Start: Auswahl aus 3 (`start: true`) nach dem ersten Sieg oder im Tier-Bildschirm. Aktives Wesen kämpft mit, Kraft: richtig +1, Sieg +3, Boss +8. Entwicklung: Form 2 bei 25 Kraft + 1 Boss, Form 3 bei 80 Kraft + 2 Bosse; Animation auf der Karte. Wilde Wesen nach Siegen (30 %, `gebiete`, `selten`). Profilfelder: `wesen`, `wesenAktiv`, `wesenEntwicklung`, `wesenBegegnung`, `wesenSpaeter`. Neues Wesen = Eintrag in `daten/wesen.js` (Teile: ohren, schwanz, extras – siehe Kopfkommentar).
+
+## Testablauf (vor jedem Online-Stellen)
+
+1. Server: `.claude/launch.json` (Name `zahlenzauber`, `python -m http.server 8765`) → `preview_start`. Nach Änderungen Browser-Cache umgehen: Skripte mit `fetch(src, { cache: 'reload' })` neu laden, dann `location.reload()`.
+2. Im Browser per JS: alle Module × Klassen 1–4 × Quartale 1–4 × Stufen erzeugen; prüfen: keine Exceptions, `ZZ.fehler` leer, Eingabe-Antworten nur Ziffern (bzw. Komma-Zahl bei `komma`), richtige Antwort in den Optionen (`ZZ.pruefe`).
+3. Simulation: `ZZ.neueAufgabe`/`ZZ.bewerte` mit Kindern unterschiedlichen Könnens → Trefferquote ~70–80 % bei mittleren Kindern.
+4. Oberfläche durchklicken: Profil anlegen (Klasse + Quartal), Kampf, „Zu schwer“, Sieg, Zauberwesen (Startwahl, Entwicklung, Begegnung), Tier-Bildschirm, Elternbereich; Handy-Ansicht (`resize_window` mobile).
+5. Konsole auf Fehler prüfen (vorher eine Marke loggen, alte Meldungen ignorieren). Testdaten aus `localStorage` löschen, Service Worker/Caches leeren, Viewport zurücksetzen.
+6. `python tools/einzeldatei.py zahlenzauber_V3.html`, README aktualisieren.
+7. Commit, `git push origin HEAD:main HEAD`, dann warten, bis die Live-Seite die Änderung ausliefert (curl mit Cache-Buster), und live einmal laden.
+
+## Stolperfallen
+
+- Python-Heredocs in Git Bash: Sonderzeichen wie „·“ und Backslash-Escapes gehen kaputt → für solche Stellen das Edit-Werkzeug nehmen; Dateien mit `newline=''` lesen/schreiben (Zeilenenden erhalten). Danach nach `Ã`/`â€` suchen.
+- `node` ist nicht installiert; JavaScript im Browser-Pane testen.
+- `gh` ist nicht installiert; GitHub-Einstellungen über den eingebauten Browser (Nutzer meldet sich selbst an).
+- Spielstand hängt am Ursprung der Seite: lokal geöffnete Release-Dateien teilen ihn nicht mit der Live-Seite.

@@ -94,3 +94,13 @@
 @keyframes wutglut { 50% { filter: drop-shadow(0 0 14px #ff3b3b) saturate(1.4); } }
 .blase.wut { background: linear-gradient(180deg, #ff7a7a, var(--rot-d)); box-shadow: 0 4px 0 var(--rot-s); top: 36%; font-size: 1.1rem; }
 .blase.heilen { background: linear-gradient(180deg, #ff9ad1, #e0559f); box-shadow: 0 4px 0 #a8306f; top: 36%; font-size: 1rem; }
+/* „Zu schwer“ */
+.kopf-knoepfe { display: flex; align-items: center; gap: 8px; }
+.zu-schwer { white-space: nowrap; background: #fff; color: var(--tinte-weich); font-weight: 800; font-size: .82rem; border-radius: 999px; padding: 8px 12px; box-shadow: inset 0 0 0 2px var(--linie), 0 3px 0 #e2dbf7; }
+.zu-schwer:hover { color: var(--lila); }
+.zu-schwer:disabled { opacity: .45; }
+.loesung.hilfe { background: linear-gradient(180deg, #f1fbff, #def3ff); box-shadow: inset 0 0 0 2px #b6e2ff; }
+.loesung.hilfe b { color: #1f66d1; }
+.loesung small { font-weight: 700; color: var(--tinte-weich); }
+.ziffern .ok.breit { grid-column: span 3; height: 56px; }
+.ziffern .komma { font-size: 2rem; line-height: 1; }

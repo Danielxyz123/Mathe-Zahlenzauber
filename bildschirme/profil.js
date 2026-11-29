@@ -21,7 +21,7 @@
     zeige('s-profile');
     const liste = $('#profilliste'); liste.innerHTML = '';
     Z.D.profile.forEach(p => {
-      const b = el('button', 'profilkarte', ZZ.kunst.avatar(av(p), 'avatar mini') + '<span class="pname">' + esc(p.name) + '</span><span class="pinfo">Klasse ' + p.klasse + ' · Stufe ' + level(p.xp).l + '</span>');
+      const b = el('button', 'profilkarte', ZZ.kunst.avatar(av(p), 'avatar mini') + '<span class="pname">' + esc(p.name) + '</span><span class="pinfo">Klasse ' + p.klasse + ' · ' + ZZ.quartal(p) + '. Quartal</span>');
       b.onclick = () => { Z.P = p; Z.D.aktiv = p.id; speichern(); karte(); };
       liste.appendChild(b);
     });
@@ -66,14 +66,23 @@
       kl.appendChild(b);
     });
     kl.parentNode.classList.remove('fehlt');
+    // Quartal: leer = automatisch nach Datum
+    let quartal = profil ? (profil.quartal || null) : null;
+    const qw = $('#e-quartal');
+    const quartale = () => { qw.innerHTML = ''; [null, 1, 2, 3, 4].forEach(q => {
+      const b = el('button', 'wahl' + (q === quartal ? ' an' : ''), q ? q + '. Quartal' : 'Automatisch (jetzt ' + ZZ.quartalNachDatum() + '.)');
+      b.onclick = () => { quartal = q; quartale(); };
+      qw.appendChild(b);
+    }); };
+    quartale();
     vorschau();
     const wackel = e => { e.classList.add('wackeln'); setTimeout(() => e.classList.remove('wackeln'), 500); };
     $('#e-fertig').onclick = () => {
       const name = $('#e-name').value.trim();
       if (!name) { $('#e-name').focus(); wackel($('#e-name')); return; }
       if (!klasse) { kl.parentNode.classList.add('fehlt'); wackel(kl); kl.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-      if (profil) { profil.name = name; profil.avatar = a; profil.klasse = klasse; Z.P = profil; }
-      else { Z.P = neuesProfil(name, klasse, a); Z.D.profile.push(Z.P); }
+      if (profil) { profil.name = name; profil.avatar = a; profil.klasse = klasse; profil.quartal = quartal; Z.P = profil; }
+      else { Z.P = neuesProfil(name, klasse, a); Z.P.quartal = quartal; Z.D.profile.push(Z.P); }
       Z.D.aktiv = Z.P.id; speichern(); karte();
     };
     $('#e-zurueck').onclick = () => profil ? karte() : profilWahl();
