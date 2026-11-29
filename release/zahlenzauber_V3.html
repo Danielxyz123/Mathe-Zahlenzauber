@@ -648,6 +648,31 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 </style>
 </head>
 <body>
+<script>
+/* Startschutz (bewusst altes JavaScript, läuft auch auf alten Geräten):
+   Startet das Spiel nicht, zeigt die Seite die Fehlermeldung statt einer leeren Seite,
+   damit Eltern sie melden können. */
+(function () {
+  var fehler = [];
+  window.addEventListener('error', function (e) {
+    var ort = e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '';
+    if (fehler.length < 8) fehler.push((e.message || 'Fehler') + ort);
+  });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var sichtbar = document.querySelectorAll('.screen:not([hidden])').length;
+      if (sichtbar && window.ZZ) return;
+      var text = (fehler.join('\n') || 'Kein Fehlertext (Spiel wurde nicht geladen)') + '\n\nGerät: ' + navigator.userAgent;
+      var box = document.createElement('div');
+      box.setAttribute('style', 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#fff;color:#2b2350;padding:24px;font:16px/1.45 sans-serif;overflow:auto');
+      box.innerHTML = '<h2 style="margin:0 0 8px">Zahlenzauber konnte nicht starten</h2><p>Bitte diese Meldung an <b>mathe.zahlenzauber@gmx.de</b> schicken (Foto oder Text genügt):</p><pre style="white-space:pre-wrap;background:#f3efff;padding:12px;border-radius:10px;font-size:13px"></pre><p><a id="zz-mail" href="#">Per E-Mail senden</a></p>';
+      box.querySelector('pre').textContent = text;
+      box.querySelector('#zz-mail').href = 'mailto:mathe.zahlenzauber@gmx.de?subject=' + encodeURIComponent('Zahlenzauber startet nicht') + '&body=' + encodeURIComponent(text);
+      document.body.appendChild(box);
+    }, 2000);
+  });
+})();
+</script>
 
 <div class="app">
 
