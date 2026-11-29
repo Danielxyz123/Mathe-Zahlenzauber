@@ -33,15 +33,41 @@
    Startet das Spiel nicht, zeigt die Seite die Fehlermeldung statt einer leeren Seite,
    damit Eltern sie melden können. */
 (function () {
-  var fehler = [];
+  var fehler = [], gestartet = false, leiste = null;
+  /* Nach dem Start: Fehler als schmale Leiste unten zeigen, mit Link zum Melden */
+  function melden(text) {
+    if (!gestartet || !document.body) return;
+    var voll = text + '\n\nGerät: ' + navigator.userAgent;
+    if (!leiste) {
+      leiste = document.createElement('div');
+      leiste.setAttribute('style', 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff1f3;color:#7a1630;border:2px solid #ff8fa3;border-radius:12px;padding:8px 12px;font:13px/1.35 sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2)');
+      document.body.appendChild(leiste);
+    }
+    leiste.innerHTML = '<b>Fehler im Spiel:</b> <span></span><br><a href="#" id="zz-melden">Melden</a> · <a href="#" id="zz-zu">Schließen</a>';
+    leiste.querySelector('span').textContent = text;
+    leiste.querySelector('#zz-melden').href = 'mailto:mathe.zahlenzauber@gmx.de?subject=' + encodeURIComponent('Zahlenzauber: Fehler') + '&body=' + encodeURIComponent(voll);
+    leiste.querySelector('#zz-zu').onclick = function (ev) { ev.preventDefault(); leiste.parentNode.removeChild(leiste); leiste = null; };
+  }
   window.addEventListener('error', function (e) {
     var ort = e.filename ? ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')' : '';
-    if (fehler.length < 8) fehler.push((e.message || 'Fehler') + ort);
+    var text = (e.message || 'Fehler') + ort;
+    if (fehler.length < 8) fehler.push(text);
+    melden(text);
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e.reason, text = 'Promise: ' + (r && (r.message || r.name) || String(r));
+    if (fehler.length < 8) fehler.push(text);
+    melden(text);
   });
   window.addEventListener('load', function () {
     setTimeout(function () {
       var sichtbar = document.querySelectorAll('.screen:not([hidden])').length;
-      if (sichtbar && window.ZZ) return;
+      if (sichtbar && window.ZZ) {
+        gestartet = true;
+        // Fehler, die schon beim Laden passiert sind (z. B. eine Datei, die dieser Browser nicht versteht), gleich zeigen
+        if (fehler.length) melden(fehler.join(' | '));
+        return;
+      }
       var text = (fehler.join('\n') || 'Kein Fehlertext (Spiel wurde nicht geladen)') + '\n\nGerät: ' + navigator.userAgent;
       var box = document.createElement('div');
       box.setAttribute('style', 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:#fff;color:#2b2350;padding:24px;font:16px/1.45 sans-serif;overflow:auto');
