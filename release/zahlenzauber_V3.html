@@ -5,6 +5,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zahlenzauber</title>
+<!-- Installierbar als App (Home-Bildschirm auf iPhone und Android) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b3fd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zahlenzauber">
+<link rel="apple-touch-icon" href="bilder/symbol-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="bilder/symbol-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>/* css/basis.css */
@@ -658,8 +667,8 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
       </div>
     </div>
     <div class="blatt">
-      <h3>Speicherdatei (automatisch speichern)</h3>
-      <p class="anleitung">Mit einer Speicherdatei landet jeder Fortschritt sofort in einer Datei auf dem Computer. Bei einer neuen Version des Spiels einfach auf dem Startbildschirm <b>Speicherdatei öffnen</b> wählen – und es geht genau dort weiter.</p>
+      <h3>Spielstand dauerhaft behalten</h3>
+      <p class="anleitung" id="el-datei-text">Mit einer Speicherdatei landet jeder Fortschritt sofort in einer Datei auf dem Computer. Bei einer neuen Version des Spiels einfach auf dem Startbildschirm <b>Speicherdatei öffnen</b> wählen – und es geht genau dort weiter.</p>
       <div class="sicherung-status" id="el-datei-status"></div>
       <div class="reihe" style="justify-content:flex-start;margin-top:12px">
         <button class="knopf gruen" id="el-datei-neu">Speicherdatei anlegen</button>
@@ -4355,6 +4364,11 @@ ZZ.welt = ZZ.welt || {};
     document.addEventListener('pointerdown', beimTippen, true);
   })();
 
+  /* Läuft das Spiel als installierte App (vom Home-Bildschirm)? */
+  const istApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const istHandy = () => istIOS() || /Android/i.test(navigator.userAgent);
+  G.istApp = istApp; G.istHandy = istHandy; G.istIOS = istIOS;
+
   Object.assign(G, { speicherdatei: { kann: kannDatei, get status() { return D.status; }, get name() { return D.handle ? D.handle.name : null; }, anlegen: dateiAnlegen, oeffnen: dateiOeffnen, erlauben } });
 
   Object.assign(G, { sicherungExportieren: exportieren, sicherungImportieren: importDialog, sicherungPruefen: pruefeDatei, sicherungDaten: exportDaten,
@@ -5106,6 +5120,15 @@ ZZ.welt = ZZ.welt || {};
     const box = $('#el-datei-status'), S = G.speicherdatei;
     if (!box) return;
     const kann = S.kann(), st = S.status;
+    // Handy/Tablet: Als App auf dem Home-Bildschirm bleibt der Spielstand dauerhaft (iPhone räumt sonst nach Tagen ohne Nutzung auf)
+    if (G.istHandy()) {
+      $('#el-datei-text').textContent = 'Der Spielstand wird automatisch auf diesem Gerät gespeichert. Neue Versionen kommen automatisch über die Web-Adresse, der Spielstand bleibt dabei erhalten.';
+      box.innerHTML = G.istApp() ? '<div class="ok">Läuft als App vom Home-Bildschirm: Der Spielstand bleibt dauerhaft, auch bei neuen Versionen.</div>'
+        : '<div class="warn">Tipp: Das Spiel zum Home-Bildschirm hinzufügen, dann bleibt der Spielstand sicher. ' +
+          (G.istIOS() ? 'In Safari unten auf <b>Teilen</b> tippen, dann <b>Zum Home-Bildschirm</b>.' : 'In Chrome oben rechts auf <b>⋮</b> tippen, dann <b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b>.') + '</div>';
+      ['#el-datei-neu', '#el-datei-oeffnen', '#el-datei-erlauben'].forEach(s => { $(s).hidden = true; });
+      return;
+    }
     $('#el-datei-neu').hidden = !kann;
     $('#el-datei-oeffnen').hidden = !kann;
     $('#el-datei-erlauben').hidden = !(kann && st === 'erlaubnis');
@@ -5181,6 +5204,14 @@ ZZ.welt = ZZ.welt || {};
   Z.D.profile.forEach(migriere);
   Z.P = Z.D.profile.find(p => p.id === Z.D.aktiv) || null;
   if (Z.P) karte(); else profilWahl();
+
+  /* ---------- Als App: offline spielbar, Spielstand dauerhaft ----------
+     Nur über eine Web-Adresse (nicht als Datei per Doppelklick). Als App auf dem
+     Home-Bildschirm bittet das Spiel den Browser, den Spielstand nie aufzuräumen. */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('[Zahlenzauber] Offline-Modus nicht verfügbar', e)));
+  }
+  if (G.istApp() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 })();
 
 </script>

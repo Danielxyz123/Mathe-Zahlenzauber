@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zahlenzauber</title>
+<!-- Installierbar als App (Home-Bildschirm auf iPhone und Android) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b3fd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zahlenzauber">
+<link rel="apple-touch-icon" href="bilder/symbol-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="bilder/symbol-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="css/basis.css">
@@ -107,8 +116,8 @@
       </div>
     </div>
     <div class="blatt">
-      <h3>Speicherdatei (automatisch speichern)</h3>
-      <p class="anleitung">Mit einer Speicherdatei landet jeder Fortschritt sofort in einer Datei auf dem Computer. Bei einer neuen Version des Spiels einfach auf dem Startbildschirm <b>Speicherdatei öffnen</b> wählen – und es geht genau dort weiter.</p>
+      <h3>Spielstand dauerhaft behalten</h3>
+      <p class="anleitung" id="el-datei-text">Mit einer Speicherdatei landet jeder Fortschritt sofort in einer Datei auf dem Computer. Bei einer neuen Version des Spiels einfach auf dem Startbildschirm <b>Speicherdatei öffnen</b> wählen – und es geht genau dort weiter.</p>
       <div class="sicherung-status" id="el-datei-status"></div>
       <div class="reihe" style="justify-content:flex-start;margin-top:12px">
         <button class="knopf gruen" id="el-datei-neu">Speicherdatei anlegen</button>

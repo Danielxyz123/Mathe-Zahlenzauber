@@ -296,6 +296,11 @@
     document.addEventListener('pointerdown', beimTippen, true);
   })();
 
+  /* Läuft das Spiel als installierte App (vom Home-Bildschirm)? */
+  const istApp = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const istHandy = () => istIOS() || /Android/i.test(navigator.userAgent);
+  G.istApp = istApp; G.istHandy = istHandy; G.istIOS = istIOS;
+
   Object.assign(G, { speicherdatei: { kann: kannDatei, get status() { return D.status; }, get name() { return D.handle ? D.handle.name : null; }, anlegen: dateiAnlegen, oeffnen: dateiOeffnen, erlauben } });
 
   Object.assign(G, { sicherungExportieren: exportieren, sicherungImportieren: importDialog, sicherungPruefen: pruefeDatei, sicherungDaten: exportDaten,

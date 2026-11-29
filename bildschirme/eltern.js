@@ -104,6 +104,15 @@
     const box = $('#el-datei-status'), S = G.speicherdatei;
     if (!box) return;
     const kann = S.kann(), st = S.status;
+    // Handy/Tablet: Als App auf dem Home-Bildschirm bleibt der Spielstand dauerhaft (iPhone räumt sonst nach Tagen ohne Nutzung auf)
+    if (G.istHandy()) {
+      $('#el-datei-text').textContent = 'Der Spielstand wird automatisch auf diesem Gerät gespeichert. Neue Versionen kommen automatisch über die Web-Adresse, der Spielstand bleibt dabei erhalten.';
+      box.innerHTML = G.istApp() ? '<div class="ok">Läuft als App vom Home-Bildschirm: Der Spielstand bleibt dauerhaft, auch bei neuen Versionen.</div>'
+        : '<div class="warn">Tipp: Das Spiel zum Home-Bildschirm hinzufügen, dann bleibt der Spielstand sicher. ' +
+          (G.istIOS() ? 'In Safari unten auf <b>Teilen</b> tippen, dann <b>Zum Home-Bildschirm</b>.' : 'In Chrome oben rechts auf <b>⋮</b> tippen, dann <b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b>.') + '</div>';
+      ['#el-datei-neu', '#el-datei-oeffnen', '#el-datei-erlauben'].forEach(s => { $(s).hidden = true; });
+      return;
+    }
     $('#el-datei-neu').hidden = !kann;
     $('#el-datei-oeffnen').hidden = !kann;
     $('#el-datei-erlauben').hidden = !(kann && st === 'erlaubnis');

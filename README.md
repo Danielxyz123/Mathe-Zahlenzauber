@@ -99,15 +99,35 @@ Hinweise:
   klappt das gut. Die Vorschau in Mail-, WhatsApp- oder Dateien-Apps führt das Spiel
   meist nicht aus, auf dem iPhone ist ein Link auf eine Web-Adresse besser.
 
-### Als App (Android / iPhone)
+### Als App auf iPhone und Android (empfohlen)
 
-Der Ordnerinhalt kann unverändert mit [Capacitor](https://capacitorjs.com/) verpackt
-werden: Alles in den `www/`-Ordner des Capacitor-Projekts kopieren.
+Zahlenzauber ist eine installierbare Web-App (PWA: `manifest.webmanifest`, `sw.js`,
+Symbole in `bilder/`). Über eine feste Web-Adresse, z. B. GitHub Pages, gilt:
+
+- **iPhone/iPad:** Adresse in Safari öffnen → *Teilen* → *Zum Home-Bildschirm*.
+- **Android:** Adresse in Chrome öffnen → *⋮* → *App installieren* (bzw. *Zum Startbildschirm hinzufügen*).
+- Danach startet das Spiel wie eine App, auch **offline** (der Service Worker lädt mit
+  Internet immer die neueste Version, ohne Internet die zuletzt geladene).
+- Der **Spielstand bleibt bei neuen Versionen erhalten**, weil die Adresse gleich bleibt.
+  Als App vom Home-Bildschirm räumt auch das iPhone den Speicher nicht auf (in einem normalen
+  Safari-Tab kann iOS Daten nach einigen Tagen ohne Nutzung löschen).
+- Der Elternbereich zeigt auf dem Handy an, ob das Spiel schon als App läuft.
+
+**Veröffentlichen mit GitHub Pages:** Im Repository unter *Settings → Pages* als Quelle
+„Deploy from a branch“, Branch `main`, Ordner `/ (root)` wählen. Nach jedem Push auf `main`
+ist die neue Version nach ein bis zwei Minuten online. Die leere Datei `.nojekyll` muss
+bleiben, sonst liefert GitHub Dateien wie `tiere/_basis.js` nicht aus.
+Neue App-Symbole: `python tools/symbole.py` (benötigt Pillow).
+
+Alternativ kann der Ordnerinhalt mit [Capacitor](https://capacitorjs.com/) als echte
+App verpackt werden: Alles in den `www/`-Ordner des Capacitor-Projekts kopieren.
 
 ## Ordner
 
 ```
 index.html          Grundgerüst: Bildschirme, Navigation, Reihenfolge der Dateien
+manifest.webmanifest, sw.js   Installierbare App (Home-Bildschirm) und Offline-Modus
+bilder/             App-Symbole (von tools/symbole.py erzeugt)
 css/                Design, eine Datei je Bereich (basis.css = Farben, Schriften, Knöpfe,
                     aufgaben.css = Tabellen und Textfragen in Aufgaben)
 kern/
@@ -142,6 +162,7 @@ events/             Jahreszeiten-Events (herbst.js, winter.js)
 extras/             Zusatzfunktionen (ueberraschungen.js)
 tools/
   einzeldatei.py    Baut das Spiel als eine HTML-Datei nach release/
+  symbole.py        Erzeugt die App-Symbole in bilder/
 release/
   zahlenzauber.html Fertige Einzeldatei zum Verschicken (von tools/einzeldatei.py erzeugt)
 ```

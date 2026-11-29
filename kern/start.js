@@ -44,4 +44,12 @@
   Z.D.profile.forEach(migriere);
   Z.P = Z.D.profile.find(p => p.id === Z.D.aktiv) || null;
   if (Z.P) karte(); else profilWahl();
+
+  /* ---------- Als App: offline spielbar, Spielstand dauerhaft ----------
+     Nur über eine Web-Adresse (nicht als Datei per Doppelklick). Als App auf dem
+     Home-Bildschirm bittet das Spiel den Browser, den Spielstand nie aufzuräumen. */
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('[Zahlenzauber] Offline-Modus nicht verfügbar', e)));
+  }
+  if (G.istApp() && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 })();
