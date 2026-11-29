@@ -42,8 +42,10 @@
   /* ---------- Start ---------- */
   Z.ton = Z.D.ton !== false;
   Z.D.profile.forEach(migriere);
-  Z.P = Z.D.profile.find(p => p.id === Z.D.aktiv) || null;
-  if (Z.P) karte(); else profilWahl();
+  // Mehrere Kinder auf einem Gerät: beim Öffnen immer zuerst „Wer spielt heute?“.
+  // Nur ein Kind: direkt weiter, wo es aufgehört hat.
+  Z.P = Z.D.profile.length === 1 ? Z.D.profile[0] : null;
+  if (Z.P) { Z.D.aktiv = Z.P.id; karte(); } else profilWahl();
 
   /* ---------- Als App: offline spielbar, Spielstand dauerhaft ----------
      Nur über eine Web-Adresse (nicht als Datei per Doppelklick). Als App auf dem
