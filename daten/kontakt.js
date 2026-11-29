@@ -6,6 +6,6 @@
    Achtung: Die Seite ist öffentlich – die Adresse ist für jeden im Quelltext sichtbar.
    ===================================================================== */
 ZZ.kontakt = {
-  feedbackAdresse: '',
+  feedbackAdresse: 'mathe.zahlenzauber@gmx.de',
   betreff: 'Rückmeldung zu Zahlenzauber'
 };
