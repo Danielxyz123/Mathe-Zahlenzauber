@@ -8,7 +8,7 @@
   const stellen = n => String(n).length;
 
   ZZ.modul({
-    id: 'malnehmen-gross', titel: 'Mal und geteilt mit großen Zahlen', klassen: [3, 4], bereich: 'zahlen', thema: 'Multiplikation/Division', typ: 'eingabe', stufen: 3,
+    id: 'malnehmen-gross', skaliert: true, titel: 'Mal und geteilt mit großen Zahlen', klassen: [3, 4], bereich: 'zahlen', thema: 'Multiplikation/Division', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 mit Zehnern und Hundertern (6 · 30, 480 : 6), Stufe 2 halbschriftlich (7 · 23, 96 : 4), Stufe 3 größere Zahlen',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4), mal = Math.random() < 0.55;
@@ -57,7 +57,7 @@
     return s <= max ? zahlen : plusZahlen(k, stufe);
   }
   ZZ.modul({
-    id: 'schriftlich-plus', titel: 'Schriftlich addieren', klassen: [3, 4], bereich: 'zahlen', thema: 'Schriftliche Addition', typ: 'eingabe', stufen: 3,
+    id: 'schriftlich-plus', skaliert: true, titel: 'Schriftlich addieren', klassen: [3, 4], bereich: 'zahlen', thema: 'Schriftliche Addition', typ: 'eingabe', stufen: 3,
     beschreibung: 'Klasse 3 bis 1000, Klasse 4 bis 1 000 000. Stufe 1 ohne Übertrag, Stufe 2 mit Übertrag, Stufe 3 drei Zahlen',
     erzeuge(stufe, ctx) {
       const z = plusZahlen(kl(ctx, 3, 4), stufe), s = z.reduce((a, b) => a + b, 0);
@@ -68,7 +68,7 @@
   });
 
   ZZ.modul({
-    id: 'schriftlich-minus', titel: 'Schriftlich subtrahieren', klassen: [3, 4], bereich: 'zahlen', thema: 'Schriftliche Subtraktion', typ: 'eingabe', stufen: 3,
+    id: 'schriftlich-minus', skaliert: true, titel: 'Schriftlich subtrahieren', klassen: [3, 4], bereich: 'zahlen', thema: 'Schriftliche Subtraktion', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 ohne Übertrag, Stufe 2 mit Übertrag, Stufe 3 mit Nullen in der oberen Zahl (z. B. 1000 − 347)',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4), st = k === 3 ? 3 : h.zufall(4, 6);
@@ -121,7 +121,7 @@
   });
 
   ZZ.modul({
-    id: 'ueberschlag', titel: 'Überschlagen', klassen: [3, 4], bereich: 'zahlen', thema: 'Überschlag', typ: 'auswahl', stufen: 2,
+    id: 'ueberschlag', skaliert: true, titel: 'Überschlagen', klassen: [3, 4], bereich: 'zahlen', thema: 'Überschlag', typ: 'auswahl', stufen: 2,
     beschreibung: 'Ergebnis mit gerundeten Zahlen schätzen. Stufe 1 plus und minus, Stufe 2 auch mal',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4), auf = k === 3 ? 100 : 1000, max = k === 3 ? 999 : 99999;

@@ -38,7 +38,7 @@
   const KOERPER = { wuerfel: 'Würfel', quader: 'Quader', kugel: 'Kugel', zylinder: 'Zylinder', kegel: 'Kegel', pyramide: 'Pyramide' };
   const EKF = { wuerfel: [8, 12, 6], quader: [8, 12, 6], pyramide: [5, 8, 5] };
   ZZ.modul({
-    id: 'koerper', titel: 'Geometrische Körper', klassen: [1, 2, 3, 4], bereich: 'raum', thema: 'Körper', typ: 'auswahl', stufen: 3,
+    id: 'koerper', stufenFuer: { 1: 2 }, titel: 'Geometrische Körper', klassen: [1, 2, 3, 4], bereich: 'raum', thema: 'Körper', typ: 'auswahl', stufen: 3,
     beschreibung: 'Stufe 1 Würfel, Quader, Kugel, Zylinder benennen, Stufe 2 auch Kegel und Pyramide, Stufe 3 Ecken, Kanten und Flächen zählen',
     erzeuge(stufe, ctx) {
       if (stufe === 3) {

@@ -54,7 +54,7 @@
         const ov = (Z.P.modulWahl || {})[m.id];
         const tr = el('tr', '', '<td><input type="checkbox" id="mod-' + m.id + '"' + (ZZ.modulAktiv(Z.P, m) ? ' checked' : '') + ' aria-label="' + esc(m.titel) + ' aktiv"></td>' +
           '<td><b>' + esc(m.titel) + '</b><small>' + esc(m.thema) + (m.beschreibung ? ' · ' + esc(m.beschreibung) : '') + (ov !== undefined ? ' · <em>manuell ' + (ov ? 'an' : 'aus') + '</em>' : '') + '</small></td>' +
-          '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : 1) + ' / ' + m.stufen + '</td>' +
+          '<td>' + m.klassen.join(', ') + '</td><td>' + (m.typ === 'auswahl' ? 'Auswahl' : 'Eingabe') + '</td><td class="zahl">' + (s ? s.stufe : ZZ.startStufe(m, Z.P.klasse)) + ' / ' + ZZ.maxStufe(m, Z.P.klasse) + '</td>' +
           '<td class="zahl">' + (q === null ? '–' : '<span class="quote ' + (q >= 80 ? 'gut' : q >= 60 ? 'mittel' : 'schwach') + '">' + q + ' %</span> <small>(' + n + ')</small>') + '</td>');
         tr.querySelector('input').onchange = e => {
           Z.P.modulWahl = Z.P.modulWahl || {};

@@ -7,7 +7,7 @@
   const tsd = n => ZZ.bild.tsd(n);
 
   ZZ.modul({
-    id: 'zahlenstrahl', titel: 'Zahlenstrahl', klassen: [1, 2, 3, 4], bereich: 'zahlen', thema: 'Zahlenraum', typ: 'eingabe', stufen: 3,
+    id: 'zahlenstrahl', skaliert: true, titel: 'Zahlenstrahl', klassen: [1, 2, 3, 4], bereich: 'zahlen', thema: 'Zahlenraum', typ: 'eingabe', stufen: 3,
     beschreibung: 'Zahlenraum passend zur Klasse. Stufe 1 Pfeil auf beschriftetem Strich, Stufe 2 auf Zwischenstrich, Stufe 3 nur Anfang und Ende beschriftet',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 1, 4);
@@ -28,15 +28,15 @@
   });
 
   ZZ.modul({
-    id: 'zahlenmauer', titel: 'Zahlenmauern', klassen: [1, 2, 3, 4], bereich: 'zahlen', thema: 'Addition/Subtraktion', typ: 'eingabe', stufen: 3,
+    id: 'zahlenmauer', skaliert: true, titel: 'Zahlenmauern', klassen: [1, 2, 3, 4], bereich: 'zahlen', thema: 'Addition/Subtraktion', typ: 'eingabe', stufen: 3,
     beschreibung: 'Zwei Steine ergeben den Stein darüber. Stufe 1 Spitze ausrechnen, Stufe 2 fehlender Stein unten, Stufe 3 vierstöckige Mauer',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 1, 4);
-      const max = { 1: 20, 2: 100, 3: 1000, 4: 100000 }[k];
+      const max = { 1: 20, 2: 100, 3: 1000, 4: 10000 }[k];
       const basis = stufe === 3 ? 4 : 3;
       const teiler = basis === 3 ? 4 : 8;                            // Spitze ≈ 4·Mitte bzw. 8·Mitte
       const grenze = Math.max(2, Math.floor(max / teiler));
-      const rund = k >= 3 ? h.wahl([1, 10]) : 1;
+      const rund = k === 4 ? h.wahl([10, 100]) : k === 3 ? h.wahl([1, 10]) : 1;
       const unten = Array.from({ length: basis }, () => Math.max(1, Math.round(h.zufall(1, grenze) / rund) * rund));
       const reihen = [unten];
       while (reihen[reihen.length - 1].length > 1) { const r = reihen[reihen.length - 1]; reihen.push(r.slice(1).map((v, i) => r[i] + v)); }
@@ -65,7 +65,7 @@
   });
 
   ZZ.modul({
-    id: 'stellenwerte', titel: 'Stellenwerttafel', klassen: [3, 4], bereich: 'zahlen', thema: 'Stellenwert', typ: 'eingabe', stufen: 3,
+    id: 'stellenwerte', skaliert: true, titel: 'Stellenwerttafel', klassen: [3, 4], bereich: 'zahlen', thema: 'Stellenwert', typ: 'eingabe', stufen: 3,
     beschreibung: 'Klasse 3 mit H/Z/E (und T), Klasse 4 bis zur Million. Stufe 1 Plättchen lesen, Stufe 2 zerlegen, Stufe 3 mit Nullen und Bündeln',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4);
@@ -100,7 +100,7 @@
   });
 
   ZZ.modul({
-    id: 'runden', titel: 'Runden', klassen: [3, 4], bereich: 'zahlen', thema: 'Runden', typ: 'eingabe', stufen: 3,
+    id: 'runden', skaliert: true, titel: 'Runden', klassen: [3, 4], bereich: 'zahlen', thema: 'Runden', typ: 'eingabe', stufen: 3,
     beschreibung: 'Klasse 3 auf Zehner und Hunderter, Klasse 4 auch auf Tausender, Zehntausender und Hunderttausender',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4);
@@ -119,7 +119,7 @@
   });
 
   ZZ.modul({
-    id: 'vergleichen-gross', titel: 'Große Zahlen vergleichen', klassen: [3, 4], bereich: 'zahlen', thema: 'Zahlvergleich', typ: 'auswahl', stufen: 3,
+    id: 'vergleichen-gross', skaliert: true, titel: 'Große Zahlen vergleichen', klassen: [3, 4], bereich: 'zahlen', thema: 'Zahlvergleich', typ: 'auswahl', stufen: 3,
     beschreibung: 'Stufe 1 verschieden lange Zahlen, Stufe 2 gleich lange Zahlen, Stufe 3 mit Stellenwert-Angaben',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4), max = k === 3 ? 1000 : 1000000;

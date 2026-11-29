@@ -8,8 +8,15 @@
     erzeuge(stufe, ctx) {
       let werte = [], einheit = '€';
       if (stufe === 1) { const n = h.zufall(2, 5); for (let i = 0; i < n; i++) werte.push(h.wahl([100, 200])); }
-      else if (stufe === 2) { const n = h.zufall(2, 4); for (let i = 0; i < n; i++) werte.push(h.wahl([100, 200, 500, 1000, 2000])); }
-      else { einheit = 'ct'; const n = h.zufall(2, 5); for (let i = 0; i < n; i++) werte.push(h.wahl([1, 2, 5, 10, 20, 50])); while (werte.reduce((a, b) => a + b, 0) > 100) werte.pop(); }
+      else if (stufe === 2) {
+        const k1 = ctx.klasse < 2, n = h.zufall(2, k1 ? 3 : 4);           // Klasse 1: höchstens 20 €
+        for (let i = 0; i < n; i++) werte.push(h.wahl(k1 ? [100, 200, 500, 1000] : [100, 200, 500, 1000, 2000]));
+        while (k1 && werte.length > 2 && werte.reduce((a, b) => a + b, 0) > 2000) werte.pop();
+      } else {
+        einheit = 'ct'; const k1 = ctx.klasse < 2, n = h.zufall(2, 5), grenze = k1 ? 20 : 100;
+        for (let i = 0; i < n; i++) werte.push(h.wahl(k1 ? [1, 2, 5, 10] : [1, 2, 5, 10, 20, 50]));
+        while (werte.length > 2 && werte.reduce((a, b) => a + b, 0) > grenze) werte.pop();
+      }
       werte.sort((a, b) => b - a);
       const summe = werte.reduce((a, b) => a + b, 0);
       const ant = einheit === '€' ? summe / 100 : summe;
@@ -19,10 +26,10 @@
   });
 
   ZZ.modul({
-    id: 'uhr', titel: 'Uhrzeit lesen', klassen: [1, 2], bereich: 'groessen', thema: 'Zeit', typ: 'auswahl', stufen: 3,
-    beschreibung: 'Stufe 1 volle Stunden, Stufe 2 halbe Stunden, Stufe 3 Viertelstunden',
+    id: 'uhr', titel: 'Uhrzeit lesen', klassen: [1, 2], bereich: 'groessen', thema: 'Zeit', typ: 'auswahl', stufen: 4, stufenFuer: { 1: 2 },
+    beschreibung: 'Stufe 1 volle Stunden, Stufe 2 halbe Stunden, Stufe 3 Viertelstunden, Stufe 4 auf 5 Minuten genau (Klasse 2)',
     erzeuge(stufe, ctx) {
-      const minuten = stufe === 1 ? [0] : stufe === 2 ? [0, 30] : [0, 15, 30, 45];
+      const minuten = stufe === 1 ? [0] : stufe === 2 ? [0, 30] : stufe === 3 ? [0, 15, 30, 45] : [5, 10, 20, 25, 35, 40, 50, 55];
       const std = h.zufall(1, 12), min = h.wahl(minuten);
       const txt = (s, m) => s + ':' + (m < 10 ? '0' : '') + m + ' Uhr';
       const richtig = txt(std, min);
@@ -30,6 +37,7 @@
       opt.add(txt(std % 12 + 1, min));
       opt.add(txt(std, (min + 30) % 60));
       if (stufe === 3) opt.add(txt(std, (min + 15) % 60));
+      if (stufe === 4) { opt.add(txt(std, (min + 5) % 60)); opt.add(txt(std, 60 - min)); }
       while (opt.size < 4) opt.add(txt(h.zufall(1, 12), h.wahl(minuten)));
       return { frage: 'Wie spät ist es?', bild: ctx.bild.uhr(std, min), antwort: richtig, optionen: h.mische(Array.from(opt).slice(0, 4)),
         hinweis: 'Der kurze Zeiger zeigt die Stunde, der lange die Minuten.', erklaerung: 'Es ist ' + richtig + '.' };

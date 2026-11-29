@@ -39,7 +39,7 @@
       if (!ms.length) return;
       k += '<div class="kunst-gruppe"><h4>' + ZZ.BEREICHE[b].name + '</h4>' + ms.map(m => {
         const s = (Z.P.stand || {})[m.id], n = s ? s.richtig + s.falsch : 0;
-        const sterne = !n ? 0 : meister(Z.P, m) ? 3 : Math.max(1, Math.round((s.stufe - 1) / Math.max(1, m.stufen - 1) * 2) + (n >= 5 ? 1 : 0));
+        const sterne = !n ? 0 : meister(Z.P, m) ? 3 : Math.max(1, Math.round((s.stufe - 1) / Math.max(1, ZZ.maxStufe(m, Z.P.klasse) - 1) * 2) + (n >= 5 ? 1 : 0));
         return '<div class="kunst"><span class="kname">' + esc(m.titel) + '</span><span class="ksterne">' + [0, 1, 2].map(i => '<i class="' + (i < Math.min(3, sterne) ? 'voll' : '') + '"></i>').join('') + (meister(Z.P, m) ? '<em>Meister</em>' : '') + '</span></div>';
       }).join('') + '</div>';
     });

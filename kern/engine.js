@@ -102,15 +102,76 @@ window.ZZ = (function () {
     return liste;
   }
 
-  /* ---------- Lernstand pro Modul ---------- */
-  function stand(profil, id) {
-    profil.stand = profil.stand || {};
-    if (!profil.stand[id]) profil.stand[id] = { stufe: 1, richtig: 0, falsch: 0, serie: 0, fehlerSerie: 0, zuletzt: 0 };
-    return profil.stand[id];
+  /* ---------- Lernstand und Schwierigkeit ----------
+     Ziel: Das Kind schafft ungefähr 3 von 4 Aufgaben – genug Erfolg, um dranzubleiben,
+     genug Herausforderung, um sich nicht zu langweilen.
+       1. Einstufung   Start nach Klasse (Klasse 3 beginnt bei „Plus und Minus bis 100“ nicht bei Stufe 1).
+                       Bis zum ersten Fehler reichen 2 richtige in Folge für die nächste Stufe.
+       2. Fenster      Auf- und Abstieg nach den letzten 5 Antworten statt starrer Serien:
+                       ein einzelner Ausrutscher wirft niemanden zurück.
+       3. Tempo        Wer schnell und richtig antwortet, steigt früher auf.
+       4. Bremse       Wer gerade abgestiegen ist, braucht eine richtige Antwort mehr für den Wiederaufstieg.
+       5. Frustschutz  Nach 2 Fehlern hintereinander (egal in welchem Modul) kommt eine sichere Aufgabe
+                       aus einem gut beherrschten Modul, eine Stufe leichter.
+       6. Fluss        Trefferquote der letzten 10 Aufgaben unter 65 %: öfter starke Module.
+                       Über 90 %: öfter schwache und neue Module, ab und zu eine knifflige Bonusaufgabe.
+       7. Auffrischen  Nach 3 Wochen Pause eine Stufe tiefer, mit schneller Einstufung zurück nach oben. */
+  const ANPASSUNG = {
+    fenster: 5, aufBei: 4, abBei: 2,      // von den letzten 5: ≥ 4 richtig → hoch, ≤ 2 richtig → runter
+    einstufungSerie: 2,                   // während der Einstufung reichen 2 richtige in Folge
+    schnellSerie: 3,                      // 3 schnelle richtige in Folge → hoch
+    schnellAnteil: 0.6,                   // schnell = unter 60 % der üblichen Zeit des Kindes in diesem Modul
+    fehlerFolge: 2,                       // 2 Fehler in Folge im Modul → runter
+    frustAb: 2,                           // 2 Fehler in Folge insgesamt → nächste Aufgabe sicher
+    flussZiel: [0.65, 0.9], flussFenster: 10,
+    kniffligAb: 5, kniffligChance: 0.35,  // ab 5 richtigen in Folge manchmal eine Aufgabe eine Stufe höher
+    pauseTage: 21
+  };
+
+  /* Höchste Stufe eines Moduls für eine Klasse (stufenFuer: { 1: 2 } = Klasse 1 nur bis Stufe 2) */
+  function maxStufe(m, klasse) {
+    const f = m.stufenFuer && m.stufenFuer[klasse];
+    return Math.max(1, Math.min(m.stufen, f || m.stufen));
+  }
+  /* Startstufe: je Klasse über der ersten Klasse des Moduls eine Stufe höher.
+     Module, die ihren Zahlenraum selbst an die Klasse anpassen (skaliert: true), höchstens eine Stufe höher. */
+  function startStufe(m, klasse) {
+    const min = Math.min.apply(null, m.klassen);
+    if (!klasse || klasse <= min || m.klassen.indexOf(klasse) < 0) return 1;
+    return Math.min(maxStufe(m, klasse), 1 + Math.min(klasse - min, m.skaliert ? 1 : 9));
   }
 
-  /* Adaptive Auswahl: Schwächen und Neues häufiger, nie zweimal dasselbe Modul hintereinander */
-  function waehleModul(profil, bereiche, letzteId) {
+  function stand(profil, id) {
+    profil.stand = profil.stand || {};
+    let s = profil.stand[id];
+    const m = module.find(x => x.id === id);
+    if (!s) s = profil.stand[id] = { stufe: m ? startStufe(m, profil.klasse) : 1, richtig: 0, falsch: 0, serie: 0, fehlerSerie: 0, zuletzt: 0, einstufung: true, verlauf: [] };
+    if (!Array.isArray(s.verlauf)) {      // älterer Spielstand: ergänzen und, falls kaum geübt, richtig einstufen
+      s.verlauf = [];
+      const n = s.richtig + s.falsch;
+      s.einstufung = n < 3;
+      if (m && n < 3) s.stufe = Math.max(s.stufe, startStufe(m, profil.klasse));
+    }
+    if (m && s.stufe > maxStufe(m, profil.klasse)) s.stufe = maxStufe(m, profil.klasse);
+    return s;
+  }
+
+  /* Wie läuft es gerade insgesamt (alle Module)? */
+  function fluss(profil) {
+    if (!profil.fluss || !Array.isArray(profil.fluss.verlauf)) profil.fluss = { verlauf: [], fehler: 0, serie: 0 };
+    return profil.fluss;
+  }
+  const anteil = l => l.length ? l.reduce((a, b) => a + b, 0) / l.length : null;
+  /* Trefferquote eines Moduls: die letzten Antworten zählen mehr als alles davor */
+  function quoteVon(s) {
+    const n = s.richtig + s.falsch, gesamt = n ? s.richtig / n : null, frisch = anteil(s.verlauf || []);
+    if (frisch === null) return gesamt;
+    return gesamt === null ? frisch : frisch * 0.7 + gesamt * 0.3;
+  }
+
+  /* Adaptive Auswahl, nie zweimal dasselbe Modul hintereinander.
+     sicher = true bevorzugt Module, die gut klappen; sonst steuert der Fluss zwischen Üben und Erfolg. */
+  function waehleModul(profil, bereiche, letzteId, sicher) {
     const fokus = aktiveModule(profil, bereiche);
     const alle = aktiveModule(profil, null);
     // 70 % aus dem Gebiet, 30 % gemischt – damit es nie eintönig wird
@@ -118,14 +179,20 @@ window.ZZ = (function () {
     if (liste.length > 1) liste = liste.filter(m => m.id !== letzteId);
     if (!liste.length) liste = alle.length ? alle : module;
     if (!liste.length) return null;
+    const F = fluss(profil), lauf = anteil(F.verlauf);
+    // druck > 0: Schwächen und Neues häufiger; druck < 0: Erfolgserlebnisse häufiger
+    let druck = 1;
+    if (sicher) druck = -2;
+    else if (F.verlauf.length >= 5) druck = lauf < ANPASSUNG.flussZiel[0] ? -1 : lauf > ANPASSUNG.flussZiel[1] ? 2 : 1;
     const gewichte = liste.map(m => {
       const s = stand(profil, m.id);
       const n = s.richtig + s.falsch;
-      const quote = n ? s.richtig / n : 0.5;
-      let w = 1 + (1 - quote) * 2.5;
-      if (n === 0) w += 2;
-      if (s.stufe >= m.stufen && quote > 0.85 && n > 10) w *= 0.5;
-      return w;
+      const q = quoteVon(s), quote = q === null ? 0.6 : q;
+      let w = druck > 0 ? 1 + (1 - quote) * 1.5 * druck : 0.3 + quote * quote * 3 * -druck;
+      if (n === 0) w = sicher ? 0.1 : w + (druck > 0 ? 1.5 : 0.3);
+      if (!sicher && s.stufe >= maxStufe(m, profil.klasse) && quote > 0.85 && n > 10) w *= 0.5;
+      if (s.zuletzt && Date.now() - s.zuletzt > 3 * 864e5) w *= 1.3;     // lange nicht geübt: verteiltes Üben
+      return Math.max(0.05, w);
     });
     const summe = gewichte.reduce((a, b) => a + b, 0);
     let r = Math.random() * summe;
@@ -134,17 +201,28 @@ window.ZZ = (function () {
   }
 
   function neueAufgabe(profil, bereiche, letzteId) {
+    const F = fluss(profil), A = ANPASSUNG;
+    const sicher = F.fehler >= A.frustAb;
     for (let v = 0; v < 6; v++) {
-      const m = waehleModul(profil, bereiche, letzteId);
+      const m = waehleModul(profil, bereiche, letzteId, sicher);
       if (!m) return null;
-      const s = stand(profil, m.id);
+      const s = stand(profil, m.id), max = maxStufe(m, profil.klasse);
+      if (s.zuletzt && Date.now() - s.zuletzt > A.pauseTage * 864e5 && s.stufe > 1 && !s.aufgefrischt) {
+        s.stufe--; s.einstufung = true; s.verlauf = []; s.aufgefrischt = true;
+      }
+      let stufe = Math.min(s.stufe, max), art = null;
+      if (sicher) { art = 'sicher'; if (stufe > 1) stufe--; }
+      else if (stufe < max && !s.einstufung && F.serie >= A.kniffligAb && Math.random() < A.kniffligChance) { stufe++; art = 'knifflig'; }
       try {
-        const a = m.erzeuge(Math.min(s.stufe, m.stufen), { klasse: profil.klasse, h: h, bild: ZZ.bild });
+        const a = m.erzeuge(stufe, { klasse: profil.klasse, h: h, bild: ZZ.bild });
         if (a && a.frage !== undefined && a.antwort !== undefined) {
           a.modul = m;
-          a.stufe = s.stufe;
+          a.stufe = stufe;
+          a.art = art;
+          a.start = Date.now();
           a.typ = a.typ || m.typ;
           if (a.typ === 'auswahl' && !a.optionen) a.typ = 'eingabe';
+          if (art === 'knifflig') a.hinweis = '⭐ Knifflige Bonusaufgabe!' + (a.hinweis ? ' ' + a.hinweis : '');
           return a;
         }
       } catch (e) { console.warn('[Zahlenzauber] Fehler in Modul', m.id, e); }
@@ -160,18 +238,38 @@ window.ZZ = (function () {
 
   /* Ergebnis eintragen, Stufe anpassen. Gibt 'hoch' | 'runter' | null zurück */
   function bewerte(profil, aufgabe, richtig) {
-    const m = aufgabe.modul;
-    const s = stand(profil, m.id);
-    s.zuletzt = Date.now();
-    let wechsel = null;
+    const m = aufgabe.modul, A = ANPASSUNG;
+    const s = stand(profil, m.id), max = maxStufe(m, profil.klasse), F = fluss(profil);
+    s.zuletzt = Date.now(); s.aufgefrischt = false;
+    F.verlauf.push(richtig ? 1 : 0); while (F.verlauf.length > A.flussFenster) F.verlauf.shift();
+    if (richtig) { F.serie++; F.fehler = 0; s.richtig++; } else { F.serie = 0; F.fehler++; s.falsch++; }
+
+    const aufstieg = () => { s.stufe++; s.serie = 0; s.schnell = 0; s.fehlerSerie = 0; s.verlauf = []; if (s.zurueckVon === s.stufe) s.zurueckVon = null; return 'hoch'; };
+    // Sichere Aufgaben zählen nicht für die Stufe. Eine gelöste Bonusaufgabe beweist die nächste Stufe.
+    if (aufgabe.art === 'sicher') return null;
+    if (aufgabe.art === 'knifflig') return richtig && s.stufe < max ? aufstieg() : null;
+
+    // Tempo: gleitender Mittelwert der Antwortzeit bei richtigen Antworten in diesem Modul
+    const dauer = aufgabe.start ? Date.now() - aufgabe.start : 0;
+    const schnell = richtig && s.zeit && dauer > 0 && dauer < s.zeit * A.schnellAnteil;
+    if (richtig && dauer > 0 && dauer < 120000) s.zeit = s.zeit ? s.zeit * 0.75 + dauer * 0.25 : dauer;
+
+    s.verlauf.push(richtig ? 1 : 0); while (s.verlauf.length > A.fenster) s.verlauf.shift();
+    const treffer = s.verlauf.reduce((a, b) => a + b, 0);
     if (richtig) {
-      s.richtig++; s.serie++; s.fehlerSerie = 0;
-      if (s.serie >= 4 && s.stufe < m.stufen) { s.stufe++; s.serie = 0; wechsel = 'hoch'; }
-    } else {
-      s.falsch++; s.fehlerSerie++; s.serie = 0;
-      if (s.fehlerSerie >= 2 && s.stufe > 1) { s.stufe--; s.fehlerSerie = 0; wechsel = 'runter'; }
+      s.serie++; s.fehlerSerie = 0; s.schnell = schnell ? (s.schnell || 0) + 1 : 0;
+      const bremse = s.zurueckVon === s.stufe + 1 ? 1 : 0;
+      const hoch = (s.einstufung && s.serie >= A.einstufungSerie + bremse) ||
+        (s.verlauf.length >= A.fenster && treffer >= A.aufBei + bremse && s.serie >= 2) ||
+        (s.serie >= A.aufBei + bremse) ||
+        (!bremse && s.schnell >= A.schnellSerie);
+      if (hoch && s.stufe < max) return aufstieg();
+      return null;
     }
-    return wechsel;
+    s.fehlerSerie++; s.serie = 0; s.schnell = 0; s.einstufung = false;
+    const runter = s.fehlerSerie >= A.fehlerFolge || (s.verlauf.length >= A.fenster && treffer <= A.abBei);
+    if (runter && s.stufe > 1) { s.zurueckVon = s.stufe; s.stufe--; s.fehlerSerie = 0; s.verlauf = []; return 'runter'; }
+    return null;
   }
 
   /* ---------- Andockpunkte für Erweiterungen (Events, Überraschungen …) ----------
@@ -204,6 +302,6 @@ window.ZZ = (function () {
   function abzeichen(def) { if (def && def.id && typeof def.ok === 'function') extraAbzeichen.push(def); }
 
   return { BEREICHE, TYPEN, modul, module, fehler, h, laden, speichern, KEY, get daten() { return daten; }, get speicherFehler() { return speicherFehler; },
-           modulAktiv, aktiveModule, stand, neueAufgabe, pruefe, bewerte,
+           modulAktiv, aktiveModule, stand, maxStufe, startStufe, ANPASSUNG, neueAufgabe, pruefe, bewerte,
            bei, ausloesen, event, events, item, items, abzeichen, extraAbzeichen };
 })();

@@ -42,13 +42,13 @@
     id: 'vergleichen', titel: 'Größer, kleiner, gleich', klassen: [1, 2], bereich: 'zahlen', thema: 'Zahlvergleich', typ: 'auswahl', stufen: 3,
     erzeuge(stufe, ctx) {
       let a, b, frage, bild = null;
-      const max = stufe === 1 ? 10 : stufe === 2 ? 20 : 100;
+      const k = ctx.klasse >= 2 ? 2 : 1, max = k === 1 ? (stufe === 1 ? 10 : 20) : (stufe === 1 ? 20 : 100);
       a = h.zufall(1, max); b = Math.random() < 0.2 ? a : h.zufall(1, max);
       frage = a + ' ◯ ' + b;
       let wa = a, wb = b;
       if (stufe === 1) bild = '<div class="nebeneinander">' + ctx.bild.punktreihe(a, '#ff5d73') + ctx.bild.punktreihe(b, '#4d8bff') + '</div>';
       if (stufe === 3 && Math.random() < 0.5) {
-        const x = h.zufall(2, 9), y = h.zufall(2, 9); wa = x + y; wb = h.zufall(wa - 2, wa + 2);
+        const x = k === 1 ? h.zufall(2, 9) : h.zufall(12, 59), y = k === 1 ? h.zufall(2, 9) : h.zufall(6, 39); wa = x + y; wb = h.zufall(wa - 2, wa + 2);
         frage = x + ' + ' + y + ' ◯ ' + wb;
       }
       const ant = wa < wb ? '<' : wa > wb ? '>' : '=';
@@ -59,9 +59,9 @@
   ZZ.modul({
     id: 'nachbarzahlen', titel: 'Nachbarzahlen', klassen: [1, 2], bereich: 'zahlen', thema: 'Zahlenraum', typ: 'eingabe', stufen: 3,
     erzeuge(stufe, ctx) {
-      const max = stufe === 1 ? 20 : 100;
+      const max = ctx.klasse >= 2 ? 100 : stufe === 1 ? 10 : 20;
       if (stufe === 3) {
-        const n = h.zufall(11, 99); if (n % 10 === 0) return this.erzeuge(stufe, ctx);
+        const n = h.zufall(11, ctx.klasse >= 2 ? 99 : 19); if (n % 10 === 0) return this.erzeuge(stufe, ctx);
         const unten = Math.random() < 0.5;
         const z = unten ? Math.floor(n / 10) * 10 : Math.ceil(n / 10) * 10;
         return { frage: (unten ? 'Welcher Zehner kommt vor ' : 'Welcher Zehner kommt nach ') + n + '?', antwort: z, erklaerung: 'Die Nachbarzehner von ' + n + ' sind ' + Math.floor(n / 10) * 10 + ' und ' + Math.ceil(n / 10) * 10 + '.' };
@@ -74,7 +74,7 @@
   ZZ.modul({
     id: 'zehner-einer', titel: 'Zehner und Einer', klassen: [1, 2], bereich: 'zahlen', thema: 'Stellenwert', typ: 'eingabe', stufen: 3,
     erzeuge(stufe, ctx) {
-      const z = stufe === 1 ? 1 : h.zufall(1, 9), e = h.zufall(0, 9);
+      const z = stufe === 1 || ctx.klasse < 2 ? 1 : h.zufall(1, 9), e = h.zufall(0, 9);   // Klasse 1: Zahlenraum bis 20
       if (stufe === 3) {
         const n = z * 10 + e, frageZ = Math.random() < 0.5;
         return { frage: 'Wie viele ' + (frageZ ? 'Zehner' : 'Einer') + ' hat die Zahl ' + n + '?', antwort: frageZ ? z : e, erklaerung: n + ' = ' + z + ' Zehner und ' + e + ' Einer' };
@@ -85,8 +85,8 @@
 
   ZZ.modul({
     id: 'verdoppeln', titel: 'Verdoppeln und Halbieren', klassen: [1, 2], bereich: 'zahlen', thema: 'Verdoppeln', typ: 'eingabe', stufen: 2,
-    erzeuge(stufe) {
-      const max = stufe === 1 ? 10 : 50;
+    erzeuge(stufe, ctx) {
+      const max = ctx.klasse >= 2 ? (stufe === 1 ? 10 : 50) : (stufe === 1 ? 5 : 10);
       if (Math.random() < 0.5) { const n = h.zufall(1, max); return { frage: 'Das Doppelte von ' + n + '?', antwort: 2 * n, erklaerung: n + ' + ' + n + ' = ' + 2 * n }; }
       const n = h.zufall(1, max); return { frage: 'Die Hälfte von ' + 2 * n + '?', antwort: n, erklaerung: n + ' + ' + n + ' = ' + 2 * n + ', also ist die Hälfte ' + n };
     }
@@ -117,7 +117,7 @@
     id: 'einmaleins', titel: 'Das Einmaleins', klassen: [2, 3], bereich: 'zahlen', thema: 'Multiplikation', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 Kernaufgaben (·1, ·2, ·5, ·10), Stufe 2 alle Reihen, Stufe 3 Platzhalter',
     erzeuge(stufe) {
-      const reihe = stufe === 1 ? h.wahl([1, 2, 5, 10]) : h.zufall(2, 10), f = h.zufall(1, 10);
+      const reihe = stufe === 1 ? h.wahl([1, 2, 5, 10]) : h.zufall(2, 10), f = h.zufall(stufe === 1 ? 1 : 2, 10);
       if (stufe === 3) return { frage: f + ' · ☐ = ' + f * reihe, antwort: reihe, erklaerung: f + ' · ' + reihe + ' = ' + f * reihe };
       return { frage: f + ' · ' + reihe + ' = ☐', antwort: f * reihe, erklaerung: f + ' mal ' + reihe + ' ist ' + f * reihe };
     }
@@ -126,7 +126,7 @@
   ZZ.modul({
     id: 'geteilt', titel: 'Geteilt durch', klassen: [2, 3], bereich: 'zahlen', thema: 'Division', typ: 'eingabe', stufen: 2,
     erzeuge(stufe) {
-      const d = stufe === 1 ? h.wahl([2, 5, 10]) : h.zufall(2, 10), q = h.zufall(1, 10);
+      const d = stufe === 1 ? h.wahl([2, 5, 10]) : h.zufall(2, 10), q = h.zufall(stufe === 1 ? 1 : 2, 10);
       return { frage: d * q + ' : ' + d + ' = ☐', antwort: q, erklaerung: q + ' · ' + d + ' = ' + d * q + ', also ' + d * q + ' : ' + d + ' = ' + q };
     }
   });

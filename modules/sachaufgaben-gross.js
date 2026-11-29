@@ -38,7 +38,7 @@
   ];
 
   ZZ.modul({
-    id: 'sachaufgaben-profi', titel: 'Sachaufgaben für Profis', klassen: [3, 4], bereich: 'sach', thema: 'Mehrschrittige Textaufgaben', typ: 'eingabe', stufen: 3,
+    id: 'sachaufgaben-profi', stufenFuer: { 3: 2 }, titel: 'Sachaufgaben für Profis', klassen: [3, 4], bereich: 'sach', thema: 'Mehrschrittige Textaufgaben', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 zwei Rechenschritte, Stufe 2 Zeit, Größen und Geld, Stufe 3 große Zahlen. Mit Vorlesen-Knopf.',
     erzeuge(stufe) {
       const g = h.wahl(GESCHICHTEN.filter(x => x.stufe === stufe)).f(h.name());

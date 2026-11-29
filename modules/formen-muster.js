@@ -23,12 +23,13 @@
   ZZ.modul({
     id: 'zahlenfolgen', titel: 'Zahlenfolgen', klassen: [1, 2, 3], bereich: 'muster', thema: 'Zahlenmuster', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 +1/+2, Stufe 2 +5/+10/−2, Stufe 3 wechselnde Sprünge',
-    erzeuge(stufe) {
+    erzeuge(stufe, ctx) {
       let folge = [], regel;
       if (stufe < 3) {
-        const schritt = stufe === 1 ? h.wahl([1, 2]) : h.wahl([5, 10, -2, 3]);
-        let start = schritt < 0 ? h.zufall(12, 20) : h.zufall(0, stufe === 1 ? 10 : 30);
-        if (schritt === 5 || schritt === 10) start = h.zufall(0, 5) * schritt;
+        const gross = ctx.klasse >= 2, grenze = gross ? 100 : 20;            // Klasse 1 bleibt bis 20
+        const schritt = stufe === 1 ? h.wahl([1, 2]) : h.wahl(gross ? [5, 10, -2, 3, -5] : [2, 5, -1, -2, 3]);
+        let start = schritt < 0 ? h.zufall(4 * -schritt, grenze) : h.zufall(0, Math.min(stufe === 1 ? 10 : 30, grenze - 4 * schritt));
+        if (schritt === 5 || schritt === 10) start = h.zufall(0, Math.floor((grenze - 4 * schritt) / schritt)) * schritt;
         for (let i = 0; i < 5; i++) folge.push(start + i * schritt);
         regel = (schritt > 0 ? 'Immer + ' : 'Immer − ') + Math.abs(schritt);
       } else {

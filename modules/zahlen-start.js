@@ -36,7 +36,7 @@
   });
 
   ZZ.modul({
-    id: 'aufgabenfamilie', titel: 'Tausch- und Umkehraufgaben', klassen: [1, 2], bereich: 'zahlen', thema: 'Rechengesetze', typ: 'auswahl', stufen: 3,
+    id: 'aufgabenfamilie', stufenFuer: { 1: 2 }, titel: 'Tausch- und Umkehraufgaben', klassen: [1, 2], bereich: 'zahlen', thema: 'Rechengesetze', typ: 'auswahl', stufen: 3,
     beschreibung: 'Stufe 1 Tauschaufgabe, Stufe 2 Umkehraufgabe (plus/minus), Stufe 3 Mal und Geteilt',
     erzeuge(stufe) {
       if (stufe === 1) {

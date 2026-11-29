@@ -15,6 +15,9 @@ ZZ.modul({
   thema: 'Addition',           // freies Stichwort für die Übersicht
   typ: 'eingabe',              // eingabe (Zahlenfeld) | auswahl (Knöpfe) – pro Aufgabe überschreibbar
   stufen: 3,                   // Anzahl Schwierigkeitsstufen; die App passt sie automatisch an
+  // stufenFuer: { 1: 2 },     // optional: Höchststufe je Klasse (hier Klasse 1 nur bis Stufe 2)
+  // skaliert: true,           // optional: erzeuge() passt den Zahlenraum selbst an ctx.klasse an,
+                               //           dann startet höhere Klassen höchstens eine Stufe höher
   beschreibung: 'Was die Stufen bedeuten',
 
   // Wird für jede Aufgabe aufgerufen. stufe = 1..stufen

@@ -9,7 +9,7 @@
   const euro = ct => Math.floor(ct / 100) + ',' + String(ct % 100).padStart(2, '0') + ' €';
 
   ZZ.modul({
-    id: 'zeitspannen', titel: 'Zeitspannen und Zeit umrechnen', klassen: [2, 3, 4], bereich: 'groessen', thema: 'Zeit', typ: 'eingabe', stufen: 3,
+    id: 'zeitspannen', skaliert: true, titel: 'Zeitspannen und Zeit umrechnen', klassen: [2, 3, 4], bereich: 'groessen', thema: 'Zeit', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 Minuten innerhalb einer Stunde, Stufe 2 über die volle Stunde, Stufe 3 Einheiten umrechnen (h, min, s, Tage)',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 2, 4), schritt = k === 2 ? 5 : 1;
@@ -45,7 +45,7 @@
   });
 
   ZZ.modul({
-    id: 'geld-rechnen', titel: 'Rechnen mit Geld', klassen: [2, 3, 4], bereich: 'groessen', thema: 'Geld', typ: 'eingabe', stufen: 3,
+    id: 'geld-rechnen', skaliert: true, titel: 'Rechnen mit Geld', klassen: [2, 3, 4], bereich: 'groessen', thema: 'Geld', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 Euro und Cent umrechnen, Stufe 2 Rückgeld, Stufe 3 Einkauf mit mehreren Artikeln',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 2, 4);
@@ -69,7 +69,7 @@
   });
 
   ZZ.modul({
-    id: 'gewichte', titel: 'Gewichte: g, kg und t', klassen: [3, 4], bereich: 'groessen', thema: 'Gewichte', typ: 'eingabe', stufen: 3,
+    id: 'gewichte', skaliert: true, titel: 'Gewichte: g, kg und t', klassen: [3, 4], bereich: 'groessen', thema: 'Gewichte', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 kg in g, Stufe 2 gemischte Angaben (2 kg 500 g), Stufe 3 Tonnen und Gewichte zusammenrechnen',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4);
@@ -110,7 +110,7 @@
   });
 
   ZZ.modul({
-    id: 'laengen-umrechnen', titel: 'Längen: mm, cm, m und km', klassen: [3, 4], bereich: 'groessen', thema: 'Längen', typ: 'eingabe', stufen: 3,
+    id: 'laengen-umrechnen', skaliert: true, titel: 'Längen: mm, cm, m und km', klassen: [3, 4], bereich: 'groessen', thema: 'Längen', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 cm in mm und m in cm, Stufe 2 km in m, Stufe 3 gemischte Angaben und Wege zusammenrechnen',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4);
@@ -164,7 +164,7 @@
   const MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const MONATSTAGE = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   ZZ.modul({
-    id: 'kalender', titel: 'Kalender: Tage, Wochen, Monate', klassen: [1, 2, 3], bereich: 'groessen', thema: 'Zeit', typ: 'auswahl', stufen: 3,
+    id: 'kalender', stufenFuer: { 1: 2 }, titel: 'Kalender: Tage, Wochen, Monate', klassen: [1, 2, 3], bereich: 'groessen', thema: 'Zeit', typ: 'auswahl', stufen: 3,
     beschreibung: 'Stufe 1 Wochentage, Stufe 2 Monate, Stufe 3 Tage zählen und Daten berechnen',
     erzeuge(stufe) {
       if (stufe === 1) {

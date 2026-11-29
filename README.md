@@ -14,8 +14,24 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
   (Übersicht unten). Beim Anlegen eines Profils wird die Klasse gewählt; passende
   Module sind dann automatisch aktiv. Viele Module passen den Zahlenraum der Klasse an
   (Klasse 1 bis 20, Klasse 2 bis 100, Klasse 3 bis 1000, Klasse 4 bis 1 000 000).
-- **Adaptive Schwierigkeit:** Nach 4 richtigen Antworten in Folge geht es eine Stufe
-  hoch, nach 2 Fehlern in Folge eine zurück. Schwache Module kommen häufiger dran.
+- **Adaptive Schwierigkeit** (`kern/engine.js`, Werte in `ANPASSUNG`): Ziel ist, dass das
+  Kind etwa 3 von 4 Aufgaben schafft – nicht zu leicht, nicht zu schwer.
+  - *Einstufung:* Jedes Modul startet passend zur Klasse (Klasse 3 beginnt z. B. bei
+    „Plus und Minus bis 100“ auf Stufe 2). Bis zum ersten Fehler reichen 2 richtige in Folge
+    für die nächste Stufe, so findet das Spiel schnell das richtige Niveau.
+  - *Gleitendes Fenster:* Von den letzten 5 Antworten 4 richtig → Stufe hoch, höchstens 2
+    richtig oder 2 Fehler in Folge → Stufe runter. Ein einzelner Ausrutscher wirft niemanden zurück.
+  - *Tempo:* 3 schnelle richtige Antworten in Folge (schneller als sonst üblich) → früher hoch.
+  - *Bremse:* Nach einem Abstieg braucht der Wiederaufstieg eine richtige Antwort mehr (kein Hin und Her).
+  - *Frustschutz:* Nach 2 Fehlern in Folge (egal in welchem Modul) kommt eine sichere
+    Aufgabe aus einem gut beherrschten Modul, eine Stufe leichter.
+  - *Fluss:* Liegt die Trefferquote der letzten 10 Aufgaben unter 65 %, kommen öfter starke
+    Module; über 90 % öfter schwache und neue. Ab 5 richtigen in Folge gibt es manchmal eine
+    knifflige Bonusaufgabe eine Stufe höher – gelöst, steigt das Modul sofort auf.
+  - *Auffrischen:* Nach 3 Wochen Pause beginnt ein Modul eine Stufe tiefer und steigt schnell wieder auf.
+  - Module können pro Klasse eine Höchststufe haben (`stufenFuer: { 1: 2 }`), z. B. kein
+    Mal und Geteilt in Klasse 1. Module, die ihren Zahlenraum selbst an die Klasse anpassen,
+    tragen `skaliert: true` und starten höchstens eine Stufe höher.
 - **4 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg),
   jedes mit eigenen Monstern und einem Boss, der das nächste Gebiet freischaltet
 - **Avatar & Laden:** Haut, Haare, Frisur, Umhang, Hüte, Brillen, Muster – bezahlt

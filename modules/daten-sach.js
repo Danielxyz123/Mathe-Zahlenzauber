@@ -5,7 +5,7 @@
   ZZ.modul({
     id: 'strichliste', titel: 'Strichlisten lesen', klassen: [1, 2], bereich: 'daten', thema: 'Strichliste', typ: 'eingabe', stufen: 2,
     erzeuge(stufe, ctx) {
-      const n = h.zufall(stufe === 1 ? 2 : 6, stufe === 1 ? 9 : 23);
+      const n = h.zufall(stufe === 1 ? 2 : 6, stufe === 1 ? 9 : ctx.klasse < 2 ? 20 : 23);
       return { frage: 'Wie viele Striche sind das?', bild: ctx.bild.strichliste(n), antwort: n, hinweis: 'Ein Bündel sind 5 Striche.', erklaerung: Math.floor(n / 5) + ' Bündel zu 5 und ' + (n % 5) + ' einzelne: ' + n };
     }
   });
@@ -38,15 +38,15 @@
   ];
 
   ZZ.modul({
-    id: 'sachaufgaben', titel: 'Sachaufgaben', klassen: [1, 2, 3], bereich: 'sach', thema: 'Textaufgaben', typ: 'eingabe', stufen: 3,
+    id: 'sachaufgaben', stufenFuer: { 1: 2 }, titel: 'Sachaufgaben', klassen: [1, 2, 3], bereich: 'sach', thema: 'Textaufgaben', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 bis 10, Stufe 2 bis 100, Stufe 3 mal und geteilt. Mit Vorlesen-Knopf.',
-    erzeuge(stufe) {
+    erzeuge(stufe, ctx) {
       const g = h.wahl(GESCHICHTEN.filter(x => x.stufe === stufe));
       const n = h.name();
       let a, b, ant;
       // Mindestens 2, damit die Texte grammatisch passen ("1 fliegen weg", "1 Kinder" vermeiden)
-      if (g.op === '+') { const max = stufe === 1 ? 10 : 100; a = h.zufall(2, max - 2); b = h.zufall(2, max - a); ant = a + b; }
-      else if (g.op === '-') { const max = stufe === 1 ? 10 : 100; a = h.zufall(4, max); b = h.zufall(2, a - 1); ant = a - b; }
+      if (g.op === '+') { const max = stufe === 1 ? 10 : ctx.klasse === 1 ? 20 : 100; a = h.zufall(2, max - 2); b = h.zufall(2, max - a); ant = a + b; }
+      else if (g.op === '-') { const max = stufe === 1 ? 10 : ctx.klasse === 1 ? 20 : 100; a = h.zufall(4, max); b = h.zufall(2, a - 1); ant = a - b; }
       else if (g.op === '*') { a = h.zufall(2, 6); b = g.text(0, 0, 4).indexOf('Beine') >= 0 ? 4 : h.wahl([6, 10]); ant = a * b; }
       else { a = h.zufall(2, 5); b = h.zufall(2, 6); ant = b; }
       const opz = { '+': ' + ', '-': ' − ', '*': ' · ', ':': ' : ' }[g.op];

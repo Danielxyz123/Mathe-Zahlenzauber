@@ -7,7 +7,7 @@
   const tsd = n => ZZ.bild.tsd(n);
 
   ZZ.modul({
-    id: 'folgen-profi', titel: 'Zahlenfolgen für Profis', klassen: [3, 4], bereich: 'muster', thema: 'Zahlenmuster', typ: 'eingabe', stufen: 3,
+    id: 'folgen-profi', skaliert: true, titel: 'Zahlenfolgen für Profis', klassen: [3, 4], bereich: 'muster', thema: 'Zahlenmuster', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 große Sprünge (+25, −50, +250), Stufe 2 Verdoppeln und Halbieren, Stufe 3 Plättchenmuster und wachsende Sprünge',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 3, 4);
@@ -54,7 +54,7 @@
   });
 
   ZZ.modul({
-    id: 'zahlenraetsel', titel: 'Zahlenrätsel', klassen: [2, 3, 4], bereich: 'muster', thema: 'Umkehroperationen', typ: 'eingabe', stufen: 3,
+    id: 'zahlenraetsel', skaliert: true, titel: 'Zahlenrätsel', klassen: [2, 3, 4], bereich: 'muster', thema: 'Umkehroperationen', typ: 'eingabe', stufen: 3,
     beschreibung: 'Ich denke mir eine Zahl … Stufe 1 ein Rechenschritt (plus/minus), Stufe 2 mal/geteilt, Stufe 3 zwei Schritte rückwärts rechnen',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 2, 4), max = k === 2 ? 50 : k === 3 ? 500 : 5000;
@@ -114,7 +114,7 @@
   });
 
   ZZ.modul({
-    id: 'kombinatorik', titel: 'Wie viele Möglichkeiten?', klassen: [2, 3, 4], bereich: 'daten', thema: 'Kombinatorik', typ: 'eingabe', stufen: 3,
+    id: 'kombinatorik', stufenFuer: { 2: 2 }, titel: 'Wie viele Möglichkeiten?', klassen: [2, 3, 4], bereich: 'daten', thema: 'Kombinatorik', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 Kleidung kombinieren, Stufe 2 Zahlen aus Ziffernkarten legen, Stufe 3 Händeschütteln und Reihenfolgen',
     erzeuge(stufe, ctx) {
       const n = h.name();
@@ -141,7 +141,7 @@
   });
 
   ZZ.modul({
-    id: 'tabellen-diagramme', titel: 'Tabellen und Diagramme', klassen: [2, 3, 4], bereich: 'daten', thema: 'Daten lesen', typ: 'eingabe', stufen: 3,
+    id: 'tabellen-diagramme', skaliert: true, titel: 'Tabellen und Diagramme', klassen: [2, 3, 4], bereich: 'daten', thema: 'Daten lesen', typ: 'eingabe', stufen: 3,
     beschreibung: 'Stufe 1 Werte aus einer Tabelle lesen, Stufe 2 Fahrplan (Fahrzeit), Stufe 3 Säulendiagramm mit Skala vergleichen',
     erzeuge(stufe, ctx) {
       const k = kl(ctx, 2, 4);
