@@ -111,9 +111,20 @@
   async function hochladen() {
     const stand = Z.D.gespeichertAm || Date.now();
     const daten = Object.assign({}, Z.D); delete daten.abgleichStand; delete daten.speicherdatei;
+    daten.geraet = geraetId();
     await anfrage('/rest/v1/spielstaende?on_conflict=user_id', { methode: 'POST', zugang: await zugang(),
       kopf: { Prefer: 'resolution=merge-duplicates,return=minimal' }, daten: { user_id: nutzerId(), daten, stand } });
-    Z.D.abgleichStand = stand; Z.D.gespeichertAm = stand; ZZ.speichern();
+    Z.D.abgleichStand = stand;
+    // Während des Hochladens weitergespielt? Dann den neueren Zeitstempel behalten und gleich nachladen
+    if ((Z.D.gespeichertAm || 0) > stand) nochmal = true; else Z.D.gespeichertAm = stand;
+    ZZ.speichern();
+  }
+  /* Kennung dieses Geräts: ein Stand, den dieses Gerät selbst hochgeladen hat, ist nie ein Konflikt */
+  function geraetId() {
+    let id = null;
+    try { id = localStorage.getItem('zahlenzauber.geraet'); if (!id) { id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('zahlenzauber.geraet', id); } }
+    catch (e) { id = id || 'unbekannt'; }
+    return id;
   }
   /* Server-Stand übernehmen: geprüft wie eine Sicherungsdatei, dann neu starten */
   let neuLaden = false;
@@ -145,7 +156,9 @@
     });
   }
 
-  let laeuft = false, nochmal = false;
+  let laeuft = false, nochmal = false, spaeter = false;
+  // Aufgeschobene Rückfrage nach dem Kampf auf der Karte stellen
+  ZZ.bei('karte', () => { if (spaeter && sitzung()) { spaeter = false; setTimeout(() => abgleichen('manuell'), 300); } });
   async function abgleichen(anlass) {
     if (!aktiv() || !sitzung()) { K.status = 'abgemeldet'; return; }
     if (laeuft) { nochmal = true; return; }
@@ -180,6 +193,8 @@
     if (lokalNeu && !serverNeu) return hochladen();
     // beide geändert (oder erste Anmeldung mit Daten auf beiden Seiten)
     if (JSON.stringify(row.daten.profile) === JSON.stringify(Z.D.profile)) { Z.D.abgleichStand = st; Z.D.gespeichertAm = Math.max(st, lokal); ZZ.speichern(); return hochladen(); }
+    if (row.daten && row.daten.geraet === geraetId()) return hochladen();     // eigener älterer Stand
+    if (Z.kampf) { spaeter = true; return; }                                    // nie mitten in einer Aufgabe fragen
     const wahl = await konfliktFragen(row);
     if (wahl === 'server') return uebernehmen(row, false, anlass);
     Z.D.gespeichertAm = Date.now(); return hochladen();
