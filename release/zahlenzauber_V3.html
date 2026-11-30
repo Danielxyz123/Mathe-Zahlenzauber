@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<!-- Zahlenzauber als Einzeldatei, gebaut am 2026-11-29 mit tools/einzeldatei.py -->
+<!-- Zahlenzauber als Einzeldatei, gebaut am 2026-11-30 mit tools/einzeldatei.py -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zahlenzauber</title>
@@ -5576,10 +5576,16 @@ ZZ.server = {
     Z.D.abgleichStand = stand; Z.D.gespeichertAm = stand; ZZ.speichern();
   }
   /* Server-Stand übernehmen: geprüft wie eine Sicherungsdatei, dann neu starten */
-  function uebernehmen(row, still) {
+  let neuLaden = false;
+  function uebernehmen(row, still, anlass) {
     const p = G.sicherungPruefen(JSON.stringify(row.daten));
     if (!p.ok) throw new Error('Spielstand auf dem Server ist beschädigt: ' + p.fehler);
     const d = p.daten; d.gespeichertAm = Number(row.stand); d.abgleichStand = Number(row.stand);
+    // Welches Kind spielt, gilt nur für dieses Gerät: nach der Anmeldung Kind wählen lassen,
+    // sonst das hier aktive Kind behalten (nicht das vom anderen Gerät übernehmen)
+    const hier = Z.D.aktiv;
+    d.aktiv = anlass !== 'anmeldung' && d.profile.some(x => x.id === hier) ? hier : null;
+    neuLaden = true;      // ab jetzt nichts mehr aus dem alten Zustand speichern
     localStorage.setItem(ZZ.KEY, JSON.stringify(d));
     if (!still) G.overlay('<h2>Spielstand geladen</h2><p>Der Spielstand aus dem Elternkonto wird geladen …</p>', 'fest');
     setTimeout(() => location.reload(), still ? 50 : 900);
@@ -5628,14 +5634,14 @@ ZZ.server = {
     const st = Number(row.stand) || 0;
     if (st === lokal && st === basis) return;                                  // alles gleich
     const serverNeu = st > basis, lokalNeu = lokal > basis;
-    if (!hatLokal) return uebernehmen(row, anlass === 'start');                // Gerät leer → Konto übernehmen
+    if (!hatLokal) return uebernehmen(row, anlass === 'start', anlass);                // Gerät leer → Konto übernehmen
     if (!basis && anlass !== 'anmeldung' && st === lokal) { Z.D.abgleichStand = st; ZZ.speichern(); return; }
-    if (serverNeu && !lokalNeu && basis) return uebernehmen(row, anlass === 'start');
+    if (serverNeu && !lokalNeu && basis) return uebernehmen(row, anlass === 'start', anlass);
     if (lokalNeu && !serverNeu) return hochladen();
     // beide geändert (oder erste Anmeldung mit Daten auf beiden Seiten)
     if (JSON.stringify(row.daten.profile) === JSON.stringify(Z.D.profile)) { Z.D.abgleichStand = st; Z.D.gespeichertAm = Math.max(st, lokal); ZZ.speichern(); return hochladen(); }
     const wahl = await konfliktFragen(row);
-    if (wahl === 'server') return uebernehmen(row, false);
+    if (wahl === 'server') return uebernehmen(row, false, anlass);
     Z.D.gespeichertAm = Date.now(); return hochladen();
   }
 
@@ -5663,7 +5669,7 @@ ZZ.server = {
     catch (e) { sitzungSetzen(null); meldung('Anmeldung fehlgeschlagen', deutsch(e)); return true; }
     K.status = 'bereit';
     if (h.type === 'recovery') neuesPasswortDialog();
-    else { G.sprechToast('E-Mail bestätigt – du bist angemeldet.'); await abgleichen('anmeldung'); }
+    else { G.sprechToast('E-Mail bestätigt – du bist angemeldet.'); await abgleichen('anmeldung'); zurKindwahl(); }
     return true;
   }
 
@@ -5720,7 +5726,7 @@ ZZ.server = {
             else { G.schliesseOverlay(); G.sprechToast('Elternkonto angelegt – der Spielstand wird jetzt gespeichert.'); }
           } else { await anmelden(mail, pw); if (document.getElementById('konto-dlg')) G.schliesseOverlay(); G.sprechToast('Angemeldet.'); }
           const f = box.querySelector('#k-fertig'); if (f) f.onclick = G.schliesseOverlay;
-          aktualisiereAnsichten();
+          if (!f && sitzung()) zurKindwahl(); else aktualisiereAnsichten();
         } catch (e) { knopf.disabled = false; fehler(deutsch(e)); }
       };
     };
@@ -5738,6 +5744,12 @@ ZZ.server = {
     return '<div class="ok">' + wer + (K.letzter ? ' · abgeglichen um ' + new Date(K.letzter).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '') + '</div>';
   }
   function zeigeStatus() { const b = document.getElementById('el-konto-status'); if (b) b.innerHTML = statusHtml(); }
+  /* Nach der Anmeldung: Kind auswählen lassen (aktives Kind gilt nur für dieses Gerät) */
+  function zurKindwahl() {
+    if (neuLaden) return;   // Konto-Stand wurde übernommen: Seite lädt neu, dort ist kein Kind aktiv
+    Z.D.aktiv = null; Z.P = null; ZZ.speichern();
+    if (G.profilWahl) G.profilWahl();
+  }
   function aktualisiereAnsichten() {
     if (!document.getElementById('s-eltern').hidden && G.eltern) G.eltern();
     else if (!document.getElementById('s-profile').hidden && G.profilWahl) G.profilWahl();
