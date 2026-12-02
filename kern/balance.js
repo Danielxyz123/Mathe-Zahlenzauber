@@ -20,10 +20,10 @@ ZZ.balance = {
     muenzenBoss: 25,
     bonusOhneFehler: 5,
     muenzenNiederlage: 2,
-    xpProRichtig: 10,
-    xpBoss: 30
+    xpProRichtig: 5,               // 2026-12: halbiert (vorher 10/30) – Ränge kamen zu schnell; Stufenformel bleibt, damit niemand zurückfällt
+    xpBoss: 15
   },
-  karte: { siegeFuerBoss: 4 },
+  karte: { siegeFuerBoss: 6 },     // 2026-12: vorher 4
   tagesauftrag: { ziel: 15, muenzen: 25 },
   tiere: {
     stufenXp: [0, 15, 50, 110, 200, 330, 500],   // Wachstum bis Baby, Jung, Teen, Erwachsen, Super, Magisch

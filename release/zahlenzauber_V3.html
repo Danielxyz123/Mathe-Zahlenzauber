@@ -1280,10 +1280,10 @@ ZZ.balance = {
     muenzenBoss: 25,
     bonusOhneFehler: 5,
     muenzenNiederlage: 2,
-    xpProRichtig: 10,
-    xpBoss: 30
+    xpProRichtig: 5,               // 2026-12: halbiert (vorher 10/30) – Ränge kamen zu schnell; Stufenformel bleibt, damit niemand zurückfällt
+    xpBoss: 15
   },
-  karte: { siegeFuerBoss: 4 },
+  karte: { siegeFuerBoss: 6 },     // 2026-12: vorher 4
   tagesauftrag: { ziel: 15, muenzen: 25 },
   tiere: {
     stufenXp: [0, 15, 50, 110, 200, 330, 500],   // Wachstum bis Baby, Jung, Teen, Erwachsen, Super, Magisch
@@ -6034,7 +6034,7 @@ ZZ.server = {
       const st = gebiet(g.id), frei = freigeschaltet(i);
       const n = ZZ.aktiveModule(Z.P, g.bereiche).filter(m => g.bereiche.indexOf(m.bereich) >= 0).length;
       const b = el('div', 'gebiet g-' + g.id + (frei ? '' : ' zu'));
-      const sterne = Math.min(st.siege, SIEGE_FUER_BOSS);
+      const sterne = st.boss ? SIEGE_FUER_BOSS : Math.min(st.siege, SIEGE_FUER_BOSS);
       b.innerHTML =
         '<div class="gebiet-bild">' + ZZ.kunst.monster(MONSTER[g.monster[0]], 'monster klein') + ZZ.kunst.monster(MONSTER[g.boss], 'monster klein boss' + (st.boss ? ' besiegt' : '')) + '</div>' +
         '<div class="gebiet-text"><h3>' + g.name + '</h3><p>' + g.text + (n ? '' : ' · gemischte Aufgaben') + '</p>' +
@@ -6043,7 +6043,7 @@ ZZ.server = {
       if (frei) {
         const kn = b.querySelector('.gebiet-knoepfe');
         const go = el('button', 'knopf', 'Kämpfen'); go.onclick = () => starteKampf(g, false); kn.appendChild(go);
-        if (st.siege >= SIEGE_FUER_BOSS) { const bo = el('button', 'knopf rot', st.boss ? 'Boss nochmal' : 'Boss!'); bo.onclick = () => starteKampf(g, true); kn.appendChild(bo); }
+        if (st.boss || st.siege >= SIEGE_FUER_BOSS) { const bo = el('button', 'knopf rot', st.boss ? 'Boss nochmal' : 'Boss!'); bo.onclick = () => starteKampf(g, true); kn.appendChild(bo); }
       }
       b.style.backgroundImage = ZZ.kunst.szeneHintergrund(g.id);   // Landschaft als Hintergrund (Safari 15)
       k.appendChild(b);

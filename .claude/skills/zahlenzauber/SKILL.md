@@ -22,6 +22,10 @@ Mathe-Abenteuer für Grundschulkinder: Zauberer-Avatar, Karte mit 4 Gebieten, K�
 - Commits nur mit der GitHub-Noreply-Adresse (`45572823+Danielxyz123@users.noreply.github.com`, ist in der lokalen git-Config gesetzt), nie mit der privaten E-Mail. Commit-Nachrichten auf Deutsch.
 - Release-Dateien heißen versioniert, z. B. `release/zahlenzauber_V3.html`; `release/zahlenzauber_V2.html` ist eine lokale Datei des Nutzers und wird nicht committet.
 
+## Umzug (geplant, Stand 2026-12-02)
+
+Nutzer will weg von GitHub Pages und das Repo auf **privat** stellen. Gewählte Domain: **mathe-zahlenzauber.de** (DENIC: frei am 2026-12-02; muss der Nutzer selbst registrieren). `zahlenzauber.de` ist vergeben (fremde Firma) → Markenrecht beim DPMA prüfen. Vorschlag: deutscher Webhoster (all-inkl/Strato/IONOS/Hetzner, AVV), Deploy per GitHub Actions/SFTP aus privatem Repo, Google Fonts lokal einbinden. Beim Umzug beachten: Spielstand hängt am Ursprung → Kinder vorher mit Elternkonto abgleichen bzw. sichern; Supabase-Redirect-URL ergänzen; github.io durch Hinweisseite „umgezogen“ ersetzen (kleines öffentliches Repo); Links in README, `datenschutz.html`, Skill, Memory anpassen.
+
 ## Elternkonto / Server
 
 Freiwilliges Elternkonto (E-Mail + Passwort) über Supabase; Code `kern/konto.js`, Konfiguration `daten/server.js` (nur URL + publishable key), Datenbank `supabase/einrichtung.sql`.
@@ -73,6 +77,8 @@ Gemeinsamer Zustand: `ZZ.spiel.zustand` (`P` = aktives Profil, `D` = alle Daten,
 Startstufe nach Klasse; Einstufung (2 richtige in Folge bis zum ersten Fehler); Fenster der letzten 5 (≥4 richtig hoch, ≤2 oder 2 Fehler in Folge runter); Tempo-Bonus; Bremse nach Abstieg; Frustschutz (nach 2 Fehlern eine sichere Aufgabe); Fluss über die letzten 10 (Ziel 65–90 %), knifflige Bonusaufgaben; Auffrischen nach 21 Tagen; Abwechslung (letzte 3 Module meiden, keine Aufgabe doppelt in 80, 12 % Wiederholung leichter).
 **Quartale:** `profil.quartal` 1–4 oder leer = automatisch (Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4.). Module erst ab `lehrplan`-Quartal aktiv; bei neuen Themen der eigenen Klasse wächst `maxStufe` mit der Zeit seit Einführung. `ZZ.maxStufe/startStufe(m, profil)` immer mit dem Profil aufrufen.
 **„Zu schwer“:** Knopf in jeder Aufgabe, max. 3 pro Kampf; Lösung zeigen, kein Herz verlieren, Stufe −1, nächste Aufgabe sicher, Eintrag in `profil.feedback` (Elternbereich → Rückmeldungen → mailto).
+
+**Belohnungstempo (2026-12-02 verlangsamt, Nutzer-Wunsch):** Vorher war alles nach ~2–3 Wochen erreicht (4 Gebiete ~190 Aufgaben, Großmeister ~475). Jetzt `xpProRichtig` 5 / `xpBoss` 15 (statt 10/30) und `siegeFuerBoss` 6 (statt 4) → Großmeister ~950, alle Gebiete ~280 Aufgaben. Stufenformel (`level` in `kern/spielstand.js`) bewusst **nicht** geändert, damit bestehende Kinder nicht im Rang zurückfallen; besiegte Bosse bleiben erreichbar und zeigen volle Sterne. Bei künftigen Tempo-Änderungen immer so vorgehen: Zufluss ändern, nicht die Schwellen.
 
 ## Zauberwesen
 
