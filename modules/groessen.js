@@ -53,7 +53,7 @@
       const m = h.zufall(1, 5);
       if (Math.random() < 0.5) return { frage: m + ' m = ☐ cm', antwort: m * 100, einheit: 'cm', erklaerung: '1 m = 100 cm, also ' + m + ' m = ' + m * 100 + ' cm' };
       const cm = h.zufall(1, 9) * 10;
-      return { frage: m + ' m ' + cm + ' cm = ☐ cm', antwort: m * 100 + cm, einheit: 'cm', erklaerung: m * 100 + ' cm + ' + cm + ' cm = ' + (m * 100 + cm) + ' cm' };
+      return { frage: m + ' m + ' + cm + ' cm = ☐ cm', antwort: m * 100 + cm, einheit: 'cm', erklaerung: m * 100 + ' cm + ' + cm + ' cm = ' + (m * 100 + cm) + ' cm' };
     }
   });
 })();

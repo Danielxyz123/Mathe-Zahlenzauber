@@ -32,7 +32,7 @@
           erklaerung: dauer > bisVoll ? 'Bis zur vollen Stunde ' + bisVoll + ' min, dann noch ' + (dauer - bisVoll) + ' min: zusammen ' + dauer + ' min.' : 'Es sind ' + dauer + ' min.' };
       }
       const aufgaben = [
-        () => { const s = h.zufall(1, 3), m = h.zufall(1, 11) * 5; return { frage: s + ' h ' + m + ' min = ☐ min', antwort: s * 60 + m, einheit: 'min', erklaerung: '1 h = 60 min, also ' + s * 60 + ' + ' + m + ' = ' + (s * 60 + m) }; },
+        () => { const s = h.zufall(1, 3), m = h.zufall(1, 11) * 5; return { frage: s + ' h + ' + m + ' min = ☐ min', antwort: s * 60 + m, einheit: 'min', erklaerung: '1 h = 60 min, also ' + s * 60 + ' + ' + m + ' = ' + (s * 60 + m) }; },
         () => { const s = h.zufall(2, 5); return { frage: s + ' h = ☐ min', antwort: s * 60, einheit: 'min', erklaerung: s + ' · 60 = ' + s * 60 }; },
         () => { const w = h.zufall(2, 6); return { frage: w + ' Wochen = ☐ Tage', antwort: w * 7, einheit: 'Tage', erklaerung: '1 Woche hat 7 Tage: ' + w + ' · 7 = ' + w * 7 }; }
       ];
@@ -52,7 +52,7 @@
       const k = kl(ctx, 2, 4);
       if (stufe === 1) {
         const e = h.zufall(1, 9), c = h.zufall(1, 19) * 5;
-        if (Math.random() < 0.5) return { frage: e + ' € ' + c + ' ct = ☐ ct', antwort: e * 100 + c, einheit: 'ct', erklaerung: '1 € = 100 ct, also ' + e * 100 + ' ct + ' + c + ' ct = ' + (e * 100 + c) + ' ct' };
+        if (Math.random() < 0.5) return { frage: e + ' € + ' + c + ' ct = ☐ ct', antwort: e * 100 + c, einheit: 'ct', erklaerung: '1 € = 100 ct, also ' + e * 100 + ' ct + ' + c + ' ct = ' + (e * 100 + c) + ' ct' };
         return { frage: euro(e * 100 + c) + ' = ☐ ct', antwort: e * 100 + c, einheit: 'ct', erklaerung: 'Vor dem Komma stehen die Euro, dahinter die Cent: ' + e + ' € und ' + c + ' ct = ' + (e * 100 + c) + ' ct' };
       }
       if (stufe === 2) {
@@ -77,7 +77,7 @@
       if (stufe === 1) { const kg = h.zufall(1, 9); return { frage: kg + ' kg = ☐ g', antwort: kg * 1000, einheit: 'g', erklaerung: '1 kg = 1000 g, also ' + kg + ' kg = ' + tsd(kg * 1000) + ' g' }; }
       if (stufe === 2) {
         const kg = h.zufall(1, 9), g = h.zufall(1, 19) * 50;
-        if (Math.random() < 0.5) return { frage: kg + ' kg ' + g + ' g = ☐ g', antwort: kg * 1000 + g, einheit: 'g', erklaerung: tsd(kg * 1000) + ' g + ' + g + ' g = ' + tsd(kg * 1000 + g) + ' g' };
+        if (Math.random() < 0.5) return { frage: kg + ' kg + ' + g + ' g = ☐ g', antwort: kg * 1000 + g, einheit: 'g', erklaerung: tsd(kg * 1000) + ' g + ' + g + ' g = ' + tsd(kg * 1000 + g) + ' g' };
         const gesamt = kg * 1000 + g;
         return { frage: tsd(gesamt) + ' g = ' + kg + ' kg ☐ g', antwort: g, einheit: 'g', erklaerung: tsd(gesamt) + ' g = ' + kg + ' kg und ' + g + ' g' };
       }
@@ -102,7 +102,7 @@
         const l = h.zufall(1, 9);
         if (Math.random() < 0.5) return { frage: l + ' l = ☐ ml', antwort: l * 1000, einheit: 'ml', erklaerung: '1 l = 1000 ml' };
         const ml = h.wahl([250, 500, 750]);
-        return { frage: l + ' l ' + ml + ' ml = ☐ ml', antwort: l * 1000 + ml, einheit: 'ml', erklaerung: tsd(l * 1000) + ' ml + ' + ml + ' ml = ' + tsd(l * 1000 + ml) + ' ml' };
+        return { frage: l + ' l + ' + ml + ' ml = ☐ ml', antwort: l * 1000 + ml, einheit: 'ml', erklaerung: tsd(l * 1000) + ' ml + ' + ml + ' ml = ' + tsd(l * 1000 + ml) + ' ml' };
       }
       const glas = h.wahl([100, 125, 200, 250, 500]), liter = h.zufall(1, 3);
       return { frage: '<span class="fragetext">Wie viele Gläser zu je ' + glas + ' ml kannst du mit ' + liter + ' l Saft füllen?</span>', antwort: liter * 1000 / glas,
@@ -118,13 +118,13 @@
       if (stufe === 1) {
         if (Math.random() < 0.5) { const cm = h.zufall(2, 15); return { frage: cm + ' cm = ☐ mm', antwort: cm * 10, einheit: 'mm', erklaerung: '1 cm = 10 mm, also ' + cm + ' cm = ' + cm * 10 + ' mm' }; }
         const cm = h.zufall(3, 9) * 10 + h.zufall(0, 9), mm = h.zufall(1, 9);
-        return { frage: cm + ' cm ' + mm + ' mm = ☐ mm', antwort: cm * 10 + mm, einheit: 'mm', erklaerung: cm * 10 + ' mm + ' + mm + ' mm = ' + (cm * 10 + mm) + ' mm' };
+        return { frage: cm + ' cm + ' + mm + ' mm = ☐ mm', antwort: cm * 10 + mm, einheit: 'mm', erklaerung: cm * 10 + ' mm + ' + mm + ' mm = ' + (cm * 10 + mm) + ' mm' };
       }
       if (stufe === 2) {
         const km = h.zufall(1, 9);
         if (Math.random() < 0.5) return { frage: km + ' km = ☐ m', antwort: km * 1000, einheit: 'm', erklaerung: '1 km = 1000 m' };
         const m = h.zufall(1, 19) * 50;
-        return { frage: km + ' km ' + m + ' m = ☐ m', antwort: km * 1000 + m, einheit: 'm', erklaerung: tsd(km * 1000) + ' m + ' + m + ' m = ' + tsd(km * 1000 + m) + ' m' };
+        return { frage: km + ' km + ' + m + ' m = ☐ m', antwort: km * 1000 + m, einheit: 'm', erklaerung: tsd(km * 1000) + ' m + ' + m + ' m = ' + tsd(km * 1000 + m) + ' m' };
       }
       const a = h.zufall(2, 9) * 100 + (k === 4 ? h.zufall(0, 9) * 10 : 0), b = h.zufall(2, 9) * 100, ziel = 1000 * (k === 4 ? h.zufall(2, 3) : 2);
       if (a + b < ziel) return { frage: '<span class="fragetext">Lina läuft ' + a + ' m zum Bäcker und ' + b + ' m zur Schule. Wie viele Meter fehlen noch bis ' + ziel / 1000 + ' km?</span>', antwort: ziel - a - b, einheit: 'm',

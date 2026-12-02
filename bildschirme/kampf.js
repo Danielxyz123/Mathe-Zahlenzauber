@@ -91,7 +91,7 @@
     box.classList.remove('neu'); void box.offsetWidth; box.classList.add('neu');
     // Vorlesen: eigener Sprechtext der Aufgabe (sprich) oder Hinweis + Frage.
     // Klasse 1 (Leseanfänger) automatisch; im Elternbereich einstellbar (profil.vorlesen: auto | immer | nie).
-    const sprechtext = a.sprich || ((a.hinweis ? a.hinweis + '. ' : '') + a.frage);
+    const sprechtext = a.sprich || ((a.hinweis ? a.hinweis + '. ' : '') + a.frage);  // doppelte Satzzeichen räumt G.sprechbar weg
     $('#vorlesen').onclick = () => vorlesen(sprechtext);
     const auto = Z.P.vorlesen === 'immer' || (Z.P.vorlesen !== 'nie' && Z.P.klasse === 1);
     if (a.vorlesen || a.modul.lesefrei || auto) $('#vorlesen').classList.add('betont');

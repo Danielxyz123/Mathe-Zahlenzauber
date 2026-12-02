@@ -80,7 +80,7 @@
           return { frage: teile.map(tsd).join(' + ') + ' = ☐', antwort: zahl, erklaerung: 'Zusammengesetzt ergibt das ' + tsd(zahl) + '.' };
         }
         const i = h.zufall(0, stellenAnz - 1);
-        return { frage: tsd(zahl), hinweis: 'Welche Ziffer steht bei den ' + namen[stellen[i]] + '?', antwort: ziffern[i],
+        return { frage: tsd(zahl), hinweis: 'Welche Ziffer steht bei den ' + namen[stellen[i]] + 'n?', antwort: ziffern[i],
           erklaerung: 'In ' + tsd(zahl) + ' steht an der Stelle der ' + namen[stellen[i]] + ' die ' + ziffern[i] + '.' };
       }
       // Stufe 3: Zahl aus Angaben mit Lücken oder Nachfolger/Vorgänger über eine Bündelungsgrenze

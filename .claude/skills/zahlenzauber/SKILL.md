@@ -64,6 +64,9 @@ Gemeinsamer Zustand: `ZZ.spiel.zustand` (`P` = aktives Profil, `D` = alle Daten,
 - Zahlenmauern: immer genau ein leerer Stein, mit einem Rechenschritt lösbar.
 - Neues Modul: in `index.html` eintragen, ggf. in `daten/lehrplan.js` ein Startquartal setzen, README-Tabelle ergänzen.
 - **Klasse 1 kann noch nicht sicher lesen:** Aufgaben für Klasse 1 möglichst `lesefrei: true` (Bilder statt Text, kurze Frage) und **immer** mit `sprich` (natürlicher Vorlesetext). Klasse 1 liest automatisch vor (`profil.vorlesen` auto|immer|nie). Bild-Bausteine in `grafik/bild-objekte.js` (menge, bildPlus, grosseZahl, froschStrahl, rechendreieck, rechenkette, stift, teilen; neue Gegenstände in `DINGE`/`NAMEN`). Bei mehreren Bild-Antworten `platzFuer` setzen, damit Gegenstände gleich groß sind (sonst vergleicht das Kind Größe statt Anzahl). Zahlenstrahlen schmal halten (≤ 12 Schritte sichtbar), sonst sind Zahlen auf dem Handy unlesbar.
+- **Vorlesen** (`kern/oberflaeche.js`, `G.sprechbar`): wandelt Zeichen und Abkürzungen vor der Sprachausgabe um (☐ → „wie viel“, ≈ → „ungefähr“, ◯ → Pause, T/H/Z/E/ZT/HT → Tausender …, cm/ml/kg/ct/€/h/min → ausgeschrieben, „4,50 €“ → „4 Euro 50 Cent“, „z. B.“, doppelte Satzzeichen). Sonst buchstabiert die Sprachausgabe „Te, Ha, Ce-Te“ – das hat der Nutzer als „unbekannte Wörter“ gemeldet (2026-12-02). Neue Abkürzungen dort eintragen. Prüfen: alle Module erzeugen, `G.sprechbar(text)` auf übrige Abkürzungen durchsuchen.
+- Wortwahl für Kinder: keine Fachverben wie „addiere/subtrahiere/multipliziere/erhalte“ (→ „rechne plus …, dann kommt … heraus“), keine „Kombinationen“; in Sachaufgaben statt Pronomen den Namen wiederholen (Namen sind gemischt Jungen/Mädchen – „Paul … Sie bekommt“ war ein Fehler). Dativ beachten („bei den Einern“).
+- Zusammengesetzte Größen immer mit Zeichen: „48 cm + 2 mm = ☐ mm“ (nicht „48 cm 2 mm“ – Nutzer fand das unverständlich).
 
 ## Schwierigkeit (engine.js, `ANPASSUNG`)
 

@@ -62,15 +62,15 @@
       let text, erkl;
       if (stufe === 1) {
         const a = h.zufall(2, max / 2);
-        if (Math.random() < 0.5) { text = 'Ich addiere ' + tsd(a) + ' und erhalte ' + tsd(x + a) + '.'; erkl = tsd(x + a) + ' − ' + tsd(a) + ' = ' + tsd(x); }
-        else { text = 'Ich subtrahiere ' + tsd(a) + ' und erhalte ' + tsd(x) + '.'; erkl = tsd(x) + ' + ' + tsd(a) + ' = ' + tsd(x + a); return { frage: '<span class="sachtext">Ich denke mir eine Zahl. ' + text + ' Welche Zahl habe ich mir gedacht?</span>', vorlesen: true, antwort: x + a, erklaerung: 'Rückwärts rechnen: ' + erkl }; }
+        if (Math.random() < 0.5) { text = 'Ich rechne plus ' + tsd(a) + '. Dann kommt ' + tsd(x + a) + ' heraus.'; erkl = tsd(x + a) + ' − ' + tsd(a) + ' = ' + tsd(x); }
+        else { text = 'Ich rechne minus ' + tsd(a) + '. Dann kommt ' + tsd(x) + ' heraus.'; erkl = tsd(x) + ' + ' + tsd(a) + ' = ' + tsd(x + a); return { frage: '<span class="sachtext">Ich denke mir eine Zahl. ' + text + ' Welche Zahl habe ich mir gedacht?</span>', vorlesen: true, antwort: x + a, erklaerung: 'Rückwärts rechnen: ' + erkl }; }
       } else if (stufe === 2) {
         const f = h.zufall(2, 9);
-        if (Math.random() < 0.5) { text = 'Ich multipliziere sie mit ' + f + ' und erhalte ' + tsd(x * f) + '.'; erkl = tsd(x * f) + ' : ' + f + ' = ' + tsd(x); }
-        else { text = 'Ich teile sie durch ' + f + ' und erhalte ' + tsd(x) + '.'; erkl = tsd(x) + ' · ' + f + ' = ' + tsd(x * f); return { frage: '<span class="sachtext">Ich denke mir eine Zahl. ' + text + ' Welche Zahl habe ich mir gedacht?</span>', vorlesen: true, antwort: x * f, erklaerung: 'Rückwärts rechnen: ' + erkl }; }
+        if (Math.random() < 0.5) { text = 'Ich rechne sie mal ' + f + '. Dann kommt ' + tsd(x * f) + ' heraus.'; erkl = tsd(x * f) + ' : ' + f + ' = ' + tsd(x); }
+        else { text = 'Ich teile sie durch ' + f + '. Dann kommt ' + tsd(x) + ' heraus.'; erkl = tsd(x) + ' · ' + f + ' = ' + tsd(x * f); return { frage: '<span class="sachtext">Ich denke mir eine Zahl. ' + text + ' Welche Zahl habe ich mir gedacht?</span>', vorlesen: true, antwort: x * f, erklaerung: 'Rückwärts rechnen: ' + erkl }; }
       } else {
         const f = h.wahl([2, 3, 4, 5, 10]), a = h.zufall(1, 20), e = x * f + a;
-        text = 'Ich ' + (f === 2 ? 'verdopple sie' : 'nehme sie mal ' + f) + ', dann addiere ich ' + a + '. Ich erhalte ' + tsd(e) + '.';
+        text = 'Ich ' + (f === 2 ? 'verdopple sie' : 'rechne sie mal ' + f) + ', dann rechne ich plus ' + a + '. Dann kommt ' + tsd(e) + ' heraus.';
         erkl = tsd(e) + ' − ' + a + ' = ' + tsd(x * f) + ', dann ' + tsd(x * f) + ' : ' + f + ' = ' + tsd(x);
       }
       return { frage: '<span class="sachtext">Ich denke mir eine Zahl. ' + text + ' Welche Zahl habe ich mir gedacht?</span>', vorlesen: true, antwort: x, erklaerung: 'Rückwärts rechnen: ' + erkl };
@@ -89,7 +89,7 @@
         if (fall === 'sicher') { kugeln = [{ farbe: farben[0].farbe, n: h.zufall(3, 8) }]; gefragt = farben[0]; }
         else if (fall === 'möglich') { kugeln = [{ farbe: farben[0].farbe, n: h.zufall(1, 5) }, { farbe: farben[1].farbe, n: h.zufall(1, 5) }]; gefragt = h.wahl([farben[0], farben[1]]); }
         else { kugeln = [{ farbe: farben[0].farbe, n: h.zufall(2, 5) }, { farbe: farben[1].farbe, n: h.zufall(2, 5) }]; gefragt = farben[2]; }
-        return { frage: '<span class="fragetext">Du ziehst ohne hinzusehen eine Kugel. Sie ist ' + gefragt.name + '.</span>', hinweis: 'Ist das sicher, möglich oder unmöglich?', bild: ctx.bild.urne(kugeln),
+        return { frage: '<span class="fragetext">Du ziehst ohne hinzuschauen eine Kugel. Sie ist ' + gefragt.name + '.</span>', hinweis: 'Ist das sicher, möglich oder unmöglich?', bild: ctx.bild.urne(kugeln),
           antwort: fall, optionen: ['sicher', 'möglich', 'unmöglich'],
           erklaerung: fall === 'sicher' ? 'Alle Kugeln sind ' + gefragt.name + ', also ist es sicher.' : fall === 'möglich' ? 'Es gibt ' + gefragt.name + 'e und andere Kugeln, also ist es möglich.' : 'Es gibt keine ' + gefragt.name + 'en Kugeln, also ist es unmöglich.' };
       }
@@ -120,7 +120,7 @@
       const n = h.name();
       if (stufe === 1) {
         const a = h.zufall(2, 4), b = h.zufall(2, 4);
-        return { frage: '<span class="sachtext">' + n + ' hat ' + a + ' T-Shirts und ' + b + ' Hosen. Wie viele verschiedene Kombinationen kann ' + n + ' anziehen?</span>', vorlesen: true, antwort: a * b,
+        return { frage: '<span class="sachtext">' + n + ' hat ' + a + ' T-Shirts und ' + b + ' Hosen. Wie viele verschiedene Arten gibt es, sich anzuziehen?</span>', vorlesen: true, antwort: a * b,
           erklaerung: 'Zu jedem T-Shirt passen ' + b + ' Hosen: ' + a + ' · ' + b + ' = ' + a * b };
       }
       if (stufe === 2) {

@@ -26,7 +26,7 @@
 
   /* Sachaufgaben: Vorlagen mit Platzhaltern. Neue Geschichten einfach unten anhängen. */
   const GESCHICHTEN = [
-    { stufe: 1, op: '+', text: (n, a, b) => n + ' hat ' + a + ' Murmeln. Sie bekommt ' + b + ' dazu. Wie viele Murmeln hat sie jetzt?' },
+    { stufe: 1, op: '+', text: (n, a, b) => n + ' hat ' + a + ' Murmeln. ' + n + ' bekommt ' + b + ' dazu. Wie viele Murmeln hat ' + n + ' jetzt?' },
     { stufe: 1, op: '-', text: (n, a, b) => 'Auf dem Baum sitzen ' + a + ' Vögel. ' + b + ' fliegen weg. Wie viele sitzen noch dort?' },
     { stufe: 1, op: '+', text: (n, a, b) => 'Im Bus sitzen ' + a + ' Kinder. An der Haltestelle steigen ' + b + ' ein. Wie viele Kinder sind jetzt im Bus?' },
     { stufe: 2, op: '-', text: (n, a, b) => n + ' hat ' + a + ' €. Ein Buch kostet ' + b + ' €. Wie viel Geld bleibt übrig?' },
