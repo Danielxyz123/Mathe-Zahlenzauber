@@ -250,8 +250,8 @@ Hilfsfunktionen des Spiels stehen unter `ZZ.ui` bereit (overlay, toast, speicher
 ## Speicher und Sicherung
 
 Spielstände liegen im `localStorage` des Browsers (Schlüssel `zahlenzauber.v1`), alle
-Profile zusammen unter diesem einen Schlüssel. Es werden keine Daten an einen Server
-geschickt. Gespeichert wird laufend, z. B. nach jeder Antwort. Ältere Spielstände werden
+Profile zusammen unter diesem einen Schlüssel. Ohne Elternkonto werden keine Daten an
+einen Server geschickt. Gespeichert wird laufend, z. B. nach jeder Antwort. Ältere Spielstände werden
 beim Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
 
 **Speicherdatei** (`kern/sicherung.js`, Chrome/Edge am Computer, File System Access API):
@@ -264,6 +264,16 @@ beim Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
 - Schutz vor Überschreiben: Jeder Stand trägt einen Zeitstempel (`gespeichertAm`). Vor jedem
   Schreiben wird die Datei gelesen; ist sie neuer (eine andere Version hat weitergespielt),
   wird sie geladen statt überschrieben.
+
+**Elternkonto** (`kern/konto.js`, Supabase, Tabelle `spielstaende`: ein Datensatz pro Familie):
+- Abgleich kurz nach jedem Speichern, beim Start und beim Zurückkehren in die App.
+- Zusammengeführt wird **pro Kind**: Der zuletzt abgeglichene Stand jedes Profils liegt in
+  `localStorage['zahlenzauber.abgleichBasis']`. Nur hier geändert → behalten, nur im Konto
+  geändert → übernehmen, auf beiden Geräten geändert (dasselbe Kind) → mehr Aufgaben gewinnt.
+  Neue Kinder kommen dazu, auf einem Gerät gelöschte verschwinden überall.
+- Hochladen nur, wenn der Server-Stand noch der erwartete ist (`stand=eq.…`); sonst neu abgleichen.
+- Das gerade spielende Kind wird nur auf der Karte oder in der Kinderauswahl ausgetauscht,
+  nie im Kampf oder bei offenem Fenster. Eltern werden nicht gefragt.
 
 **Sichern und Laden** (`kern/sicherung.js`):
 - *Elternbereich → Spielstand sichern* lädt alle Profile als Datei
