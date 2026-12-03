@@ -2,6 +2,8 @@
    ZAHLENZAUBER – Verwaltung (admin.html, nirgends verlinkt)
    Schutz liegt auf dem Server: alle admin_*-Funktionen prüfen public.admins (supabase/plus.sql).
    Zeigt nur Konten und Kennzahlen – keine Kindernamen, keine Spielinhalte.
+   Zweiter Faktor (TOTP, Supabase MFA) ist Pflicht: admin_pruefen verlangt aal2.
+   Erstes Öffnen → QR-Code einrichten, danach bei jeder Anmeldung 6-stelliger Code.
    ===================================================================== */
 (function () {
   'use strict';
@@ -17,6 +19,7 @@
     try {
       const ich = await rpc('mein_plus');
       if (!ich || !ich.admin) { inhalt.innerHTML = '<div class="karte schmal"><h2>Kein Zugriff</h2><p>Dieses Konto ist nicht als Admin eingetragen.</p></div>'; return; }
+      if (KS.stufe() !== 'aal2') return zweiterFaktor();
       const r = await Promise.all([rpc('admin_konten'), rpc('admin_aktivitaet'), rpc('admin_protokoll_lesen')]);
       D.konten = r[0] || []; D.akt = r[1] || []; D.prot = r[2] || [];
       zeichnen();
@@ -113,6 +116,37 @@
       catch (e) { D.meldung = { art: 'fehler', text: deutsch(e) }; }
       laden();
     };
+  }
+
+  /* Zweiter Faktor: einrichten (QR-Code) oder Code abfragen; danach gilt die Sitzung als aal2 */
+  async function zweiterFaktor() {
+    const nutzer = await KS.auth('user');
+    const totp = (nutzer && nutzer.factors || []).filter(f => f.factor_type === 'totp');
+    let faktor = totp.filter(f => f.status === 'verified')[0], neu = null;
+    if (!faktor) {
+      for (const f of totp) await KS.auth('factors/' + encodeURIComponent(f.id), { methode: 'DELETE' }).catch(() => null);   // halb eingerichtete Reste
+      neu = await KS.auth('factors', { methode: 'POST', daten: { factor_type: 'totp', friendly_name: 'Zahlenzauber Admin ' + new Date().toISOString().slice(0, 10) } });
+      faktor = neu;
+    }
+    inhalt.innerHTML = '<div class="karte schmal"><h2>' + (neu ? 'Zweiten Faktor einrichten' : 'Bestätigung') + '</h2>' +
+      (neu ? '<p>Die Verwaltung ist zusätzlich mit einer Authenticator-App geschützt (z. B. Google Authenticator, Aegis, 1Password). QR-Code scannen und den angezeigten Code eingeben.</p>' +
+        '<p style="text-align:center"><img alt="QR-Code" width="200" height="200" src="' + esc(neu.totp && neu.totp.qr_code || '') + '"></p>' +
+        '<p class="leise">Kein Scannen möglich? Schlüssel von Hand eingeben: <code style="word-break:break-all">' + esc(neu.totp && neu.totp.secret || '') + '</code></p>'
+        : '<p>Bitte den 6-stelligen Code aus Ihrer Authenticator-App eingeben.</p>') +
+      '<label>Code<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>' +
+      '<div class="fehler" id="mfa-fehler" hidden></div><button class="knopf" id="mfa-los">Bestätigen</button></div>';
+    const feld = $('#mfa-code'); feld.focus();
+    const los = async () => {
+      const f = $('#mfa-fehler'), b = $('#mfa-los'); f.hidden = true; b.disabled = true;
+      try {
+        const id = encodeURIComponent(faktor.id);
+        const ch = await KS.auth('factors/' + id + '/challenge', { methode: 'POST', daten: {} });
+        KS.sitzungUebernehmen(await KS.auth('factors/' + id + '/verify', { methode: 'POST', daten: { challenge_id: ch.id, code: feld.value.replace(/\s/g, '') } }));
+        laden();
+      } catch (e) { f.textContent = deutsch(e); f.hidden = false; b.disabled = false; feld.select(); }
+    };
+    $('#mfa-los').onclick = los;
+    feld.onkeydown = e => { if (e.key === 'Enter') los(); };
   }
 
   function start() {

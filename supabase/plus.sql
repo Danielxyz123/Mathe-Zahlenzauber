@@ -7,6 +7,11 @@
 --   insert into public.admins (user_id)
 --   select id from auth.users where email = 'DEINE-ADRESSE@example.de'
 --   on conflict do nothing;
+-- Beim ersten Öffnen von admin.html richtet der Admin den zweiten Faktor ein
+-- (Authenticator-App, z. B. Google Authenticator, Aegis, 1Password). Ohne ihn liefern
+-- die admin_*-Funktionen nichts. Supabase: Authentication → MFA → TOTP muss an sein.
+-- Handy verloren? Faktor im SQL Editor löschen, dann neu einrichten:
+--   delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'DEINE-ADRESSE@example.de');
 -- =====================================================================
 
 -- ---------- Admins (nur per SQL Editor pflegen, nie über die Webseite) ----------
@@ -123,6 +128,8 @@ create or replace function public.admin_pruefen() returns void
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not public.ist_admin() then raise exception 'kein Zugriff' using errcode = '42501'; end if;
+  -- zweiter Faktor Pflicht: Anmeldung muss mit Code aus der Authenticator-App bestätigt sein
+  if coalesce(auth.jwt()->>'aal', '') <> 'aal2' then raise exception 'zweiter Faktor fehlt' using errcode = '42501'; end if;
 end;
 $$;
 revoke all on function public.admin_pruefen() from public, anon, authenticated;

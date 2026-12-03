@@ -49,6 +49,13 @@
   }
   /* REST mit Anmeldung */
   async function rest(pfad, opt) { return anfrage('/rest/v1/' + pfad, Object.assign({}, opt || {}, { zugang: await zugang() })); }
+  async function auth(pfad, opt) { return anfrage('/auth/v1/' + pfad, Object.assign({}, opt || {}, { zugang: await zugang() })); }
+  function sitzungUebernehmen(a) { sitzungSetzen(ausAntwort(a)); }
+  /* Sicherheitsstufe der Anmeldung aus dem Token (nur für die Anzeige; geprüft wird auf dem Server) */
+  function stufe() {
+    const s = sitzung();
+    try { return JSON.parse(atob(s.zugang.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal || 'aal1'; } catch (e) { return 'aal1'; }
+  }
   async function rpc(name, args) { return anfrage('/rest/v1/rpc/' + name, { methode: 'POST', zugang: await zugang(), daten: args || {} }); }
 
   function deutsch(e) {
@@ -56,6 +63,7 @@
     if (e && e.offline) return 'Keine Verbindung zum Internet.';
     if (c === 'invalid_credentials' || m.indexOf('invalid login') >= 0) return 'E-Mail oder Passwort stimmt nicht.';
     if (c === 'email_not_confirmed' || m.indexOf('not confirmed') >= 0) return 'Bitte zuerst die E-Mail bestätigen (Link in der Mail), dann anmelden.';
+    if (c === 'mfa_verification_failed' || m.indexOf('invalid totp') >= 0) return 'Der Code stimmt nicht. Bitte den aktuellen Code aus der App eingeben.';
     if (c === '42501' || m.indexOf('kein zugriff') >= 0) return 'Kein Zugriff.';
     if (c === 'PGRST202' || m.indexOf('could not find the function') >= 0) return 'Die Datenbank ist noch nicht eingerichtet (supabase/plus.sql ausführen).';
     return 'Das hat nicht geklappt (' + (e && e.message || 'unbekannter Fehler') + ').';
@@ -83,5 +91,5 @@
     $('#an-pw').onkeydown = e => { if (e.key === 'Enter') los(); };
   }
 
-  window.KS = { S, aktiv: () => !!(S.url && S.schluessel), sitzung, zugang, anmelden, abmelden, rest, rpc, deutsch, esc, $, anmeldeFormular };
+  window.KS = { S, aktiv: () => !!(S.url && S.schluessel), sitzung, zugang, anmelden, abmelden, rest, rpc, auth, sitzungUebernehmen, stufe, deutsch, esc, $, anmeldeFormular };
 })();
