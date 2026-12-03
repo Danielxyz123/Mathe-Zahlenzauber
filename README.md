@@ -55,7 +55,7 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
   tauchen nur nach fehlerfreien Siegen auf (20 %); Sammelbuch im Tier-Bildschirm.
 - **Elternkonto** (freiwillig, `kern/konto.js`, Supabase): Anmeldung mit E-Mail und Passwort,
   der Spielstand aller Kinder wird automatisch zwischen Geräten abgeglichen (siehe unten).
-- **4 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg),
+- **8 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg, Kristallhöhle, Korallenriff, Feuerberg, Sternenturm),
   jedes mit eigenen Monstern und einem Boss, der das nächste Gebiet freischaltet
 - **Avatar & Laden:** Haut, Haare, Frisur, Umhang, Hüte, Brillen, Muster – bezahlt
   mit verdienten Münzen
@@ -93,6 +93,14 @@ python -m http.server 8000
 ```
 
 Dann im Browser <http://localhost:8000> öffnen.
+
+### Automatische Tests
+
+Server wie oben starten und <http://localhost:8000/tests/> öffnen. Die Seite
+prüft Engine, alle Aufgabenmodule (jede Klasse und Stufe), Lernstand, Training,
+Lernzeiten, Konto-Abgleich und das Spiel selbst (mit nachgemachtem Server, ohne
+Internet). Der Spielstand im Browser bleibt erhalten. Neue Testdatei: in
+`tests/lader.js` bei `TESTDATEIEN` eintragen.
 
 `index.html` lässt sich auch direkt per Doppelklick öffnen. Die Schriften
 (Fredoka, Nunito) kommen von Google Fonts; ohne Internet nimmt der Browser
@@ -148,6 +156,7 @@ App verpackt werden: Alles in den `www/`-Ordner des Capacitor-Projekts kopieren.
 
 ```
 index.html          Grundgerüst: Bildschirme, Navigation, Reihenfolge der Dateien
+tests/              Automatische Tests (im Browser: /tests/)
 manifest.webmanifest, sw.js   Installierbare App (Home-Bildschirm) und Offline-Modus
 bilder/             App-Symbole (von tools/symbole.py erzeugt)
 css/                Design, eine Datei je Bereich (basis.css = Farben, Schriften, Knöpfe,

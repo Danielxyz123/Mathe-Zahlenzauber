@@ -165,8 +165,17 @@ ZZ.kunst = (function () {
     wiese:  { himmel: ['#7fd0ff', '#d9f3ff'], licht: '#fff6b0', huegel: ['#9fe07a', '#6cc653', '#43a843'] },
     wald:   { himmel: ['#7cc9b0', '#d6f2e4'], licht: '#e9ffd9', huegel: ['#5fb37a', '#3d9460', '#2a7449'] },
     markt:  { himmel: ['#ffb36b', '#ffe6bf'], licht: '#fff2c4', huegel: ['#f2c177', '#dfa055', '#c47f3a'] },
-    wolken: { himmel: ['#8e7cff', '#d9d4ff'], licht: '#ffffff', huegel: ['#c9cfff', '#a5b0f5', '#8391e6'] }
+    wolken: { himmel: ['#8e7cff', '#d9d4ff'], licht: '#ffffff', huegel: ['#c9cfff', '#a5b0f5', '#8391e6'] },
+    // Welten 5–8 (ohne Wolken: Höhle, Riff, Nacht; Sonne nur wo es passt)
+    hoehle: { himmel: ['#2a2156', '#5b4a9e'], licht: '#bfe9ff', huegel: ['#4a3d82', '#3a2f6b', '#2b2352'], ohneWolken: true, ohneSonne: true },
+    riff:   { himmel: ['#1f8fc9', '#8fe0f2'], licht: '#e9fbff', huegel: ['#3fb3c8', '#f2d59a', '#e3bd72'], ohneWolken: true },
+    vulkan: { himmel: ['#ff7a45', '#ffd28a'], licht: '#fff0b0', huegel: ['#8a4a3a', '#6b3529', '#4f251d'] },
+    sterne: { himmel: ['#17124a', '#4b3a9a'], licht: '#fff8d0', huegel: ['#3a2f7a', '#2c2366', '#211a4f'], ohneWolken: true }
   };
+  function kristall(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 -34 L9 -12 L5 0 L-5 0 L-9 -12Z" fill="' + c + '" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><path d="M0 -34 L3 -12 L0 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/><path d="M-12 0 L-16 -16 L-8 -6Z M12 0 L17 -18 L8 -5Z" fill="' + heller(c, .2) + '"/></g>'; }
+  function koralle(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" stroke="' + c + '" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0 0 V-26 M0 -14 Q-10 -18 -12 -30 M0 -18 Q10 -22 12 -34"/></g>'; }
+  function blase(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>'; }
+  function stern(x, y, r, o) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + r + ')" d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#fff8d0" opacity="' + o + '"/>'; }
   function wolke(x, y, s, o) { return '<g opacity="' + (o || .85) + '" transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="11" fill="#fff"/><circle cx="-10" cy="-6" r="11" fill="#fff"/><circle cx="8" cy="-9" r="14" fill="#fff"/></g>'; }
   function baum(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-3" y="-4" width="6" height="16" rx="2" fill="#7a4a2a"/><path d="M0 -40 L18 -4 L-18 -4Z" fill="' + c + '"/><path d="M0 -52 L14 -24 L-14 -24Z" fill="' + heller(c, .15) + '"/></g>'; }
   function haus(x, y, s, wand, dach) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-16" y="-22" width="32" height="24" rx="2" fill="' + wand + '"/><path d="M-20 -20 L0 -38 L20 -20Z" fill="' + dach + '"/><rect x="-5" y="-12" width="10" height="14" rx="2" fill="#7a4a2a"/><rect x="-13" y="-17" width="6" height="6" rx="1" fill="#ffe9a6"/><rect x="7" y="-17" width="6" height="6" rx="1" fill="#ffe9a6"/></g>'; }
@@ -178,17 +187,27 @@ ZZ.kunst = (function () {
       '<linearGradient id="' + iH + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + z.himmel[0] + '"/><stop offset="1" stop-color="' + z.himmel[1] + '"/></linearGradient>' +
       '<radialGradient id="' + iL + '"><stop offset="0" stop-color="' + z.licht + '"/><stop offset="1" stop-color="' + z.licht + '" stop-opacity="0"/></radialGradient></defs>';
     s += '<rect width="400" height="220" fill="url(#' + iH + ')"/>';
-    s += '<circle cx="320" cy="48" r="70" fill="url(#' + iL + ')"/><circle cx="320" cy="48" r="20" fill="' + z.licht + '" opacity=".9"/>';
-    s += wolke(70, 40, 1, .8) + wolke(220, 26, .7, .6) + wolke(370, 80, .8, .5);
+    if (id === 'sterne') for (let i = 0; i < 26; i++) s += stern((i * 73) % 400, 8 + (i * 37) % 120, .8 + (i % 3) * .4, .5 + (i % 4) * .15);
+    if (id === 'riff') s += '<path d="M60 0 L110 0 L170 220 L120 220Z M220 0 L250 0 L300 220 L270 220Z" fill="#fff" opacity=".12"/>';   // Lichtstrahlen
+    s += '<circle cx="320" cy="48" r="70" fill="url(#' + iL + ')"/>' + (z.ohneSonne ? '' : '<circle cx="320" cy="48" r="20" fill="' + z.licht + '" opacity=".9"/>');
+    if (id === 'sterne') s += '<circle cx="328" cy="42" r="17" fill="#17124a" opacity=".85"/>';   // Mondsichel
+    if (!z.ohneWolken) s += wolke(70, 40, 1, .8) + wolke(220, 26, .7, .6) + wolke(370, 80, .8, .5);
+    if (id === 'hoehle') s += '<path d="M0 0 H400 V18 L380 40 L366 16 L340 52 L320 18 L290 34 L262 14 L240 46 L214 16 L188 30 L160 12 L134 48 L110 16 L84 36 L60 14 L36 42 L18 16 L0 30Z" fill="#1d1640"/>';   // Tropfsteine
+    if (id === 'vulkan') s += '<path d="M150 150 L205 62 Q215 54 228 62 L290 150Z" fill="#6b3529"/><path d="M205 62 Q215 54 228 62 L222 80 Q216 90 212 78Z" fill="#ff6a2a"/><path d="M214 70 Q206 100 196 120 M220 72 Q230 104 244 126" stroke="#ff8a3d" stroke-width="4" fill="none" stroke-linecap="round"/>' + wolke(216, 40, .9, .45) + wolke(236, 22, .7, .35);
     if (id === 'wolken') s += wolke(120, 120, 1.6, .9) + wolke(300, 135, 1.8, .9);
     // hintere Hügel
     s += '<path d="M0 150 Q70 105 150 135 T300 120 T400 130 V220 H0Z" fill="' + z.huegel[0] + '"/>';
     if (id === 'wald') for (let i = 0; i < 9; i++) s += baum(20 + i * 46, 140 - (i % 3) * 6, .8 + (i % 2) * .2, i % 2 ? '#2f8a55' : '#3a9a62');
     if (id === 'markt') s += haus(60, 140, 1, '#ffe2c2', '#d9583b') + haus(130, 132, .8, '#fff1dc', '#5b8cff') + haus(290, 136, .9, '#ffe9c9', '#8e5bea');
     if (id === 'wolken') s += '<g transform="translate(300 118)"><rect x="-26" y="-30" width="52" height="30" fill="#eef0ff"/><rect x="-36" y="-50" width="16" height="50" fill="#f6f7ff"/><rect x="20" y="-50" width="16" height="50" fill="#f6f7ff"/><path d="M-38 -50 L-28 -66 L-18 -50Z M18 -50 L28 -66 L38 -50Z" fill="#8e5bea"/><rect x="-6" y="-16" width="12" height="16" rx="6" fill="#8391e6"/></g>';
+    if (id === 'hoehle') s += kristall(70, 150, 1, '#7fe3ff') + kristall(300, 146, 1.2, '#e0a8ff') + kristall(350, 152, .8, '#7fe3ff');
+    if (id === 'sterne') s += '<g transform="translate(90 150)"><rect x="-14" y="-90" width="28" height="90" fill="#5b4bc4"/><path d="M-20 -90 L0 -122 L20 -90Z" fill="#ffd23f"/><rect x="-5" y="-70" width="10" height="14" rx="5" fill="#fff3a6"/><rect x="-5" y="-38" width="10" height="14" rx="5" fill="#fff3a6"/><path d="M-18 0 V-8 H18 V0Z" fill="#4337a0"/></g>';
     s += '<path d="M0 170 Q100 140 200 162 T400 158 V220 H0Z" fill="' + z.huegel[1] + '"/>';
     s += '<path d="M0 195 Q120 178 240 192 T400 188 V220 H0Z" fill="' + z.huegel[2] + '"/>';
     if (id === 'wiese') ['#ff8fc7', '#ffc93c', '#fff', '#ff6b86', '#b38bff', '#ffc93c', '#fff'].forEach((c, i) => { s += blume(30 + i * 55, 186 + (i % 2) * 8, c); });
+    if (id === 'hoehle') s += kristall(170, 200, .7, '#ff9de0') + kristall(250, 204, .6, '#7fe3ff');
+    if (id === 'riff') { s += koralle(40, 200, 1, '#ff6b86') + koralle(110, 206, .8, '#ffb03c') + koralle(330, 202, 1.1, '#b38bff') + koralle(380, 208, .7, '#ff6b86'); [[90, 120, 4], [100, 96, 3], [260, 110, 5], [270, 80, 3], [360, 60, 4]].forEach(b => { s += blase(b[0], b[1], b[2]); }); }
+    if (id === 'vulkan') s += '<path d="M0 214 Q60 206 120 212 T240 208 T400 212" stroke="#ff8a3d" stroke-width="3" fill="none" opacity=".8"/>';
     if (id === 'wald') s += '<g transform="translate(60 196)"><rect x="-3" y="-8" width="6" height="8" fill="#fff4dc"/><ellipse cx="0" cy="-9" rx="10" ry="6" fill="#ff5c7a"/><circle cx="-3" cy="-11" r="1.6" fill="#fff"/><circle cx="4" cy="-9" r="1.3" fill="#fff"/></g>';
     s += '</svg>';
     return s;

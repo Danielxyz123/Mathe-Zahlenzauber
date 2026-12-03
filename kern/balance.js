@@ -6,8 +6,9 @@
 ZZ.balance = {
   kampf: {
     herzen: 5,                     // Leben des Kindes pro Kampf
-    hpNormal: [6, 7, 8, 9],        // Lebenspunkte normaler Monster je Gebiet (Wiese, Wald, Markt, Wolken)
-    hpBoss: [12, 14, 16, 18],      // Lebenspunkte der Bosse je Gebiet
+    // Lebenspunkte je Gebiet (Wiese, Wald, Markt, Wolken, Höhle, Riff, Feuerberg, Sternenturm) – neues Gebiet = neuer Wert
+    hpNormal: [6, 7, 8, 9, 9, 10, 10, 11],
+    hpBoss: [12, 14, 16, 18, 18, 19, 20, 22],
     hpEvent: 7,                    // Lebenspunkte von Event-Monstern
     zuSchwerProKampf: 3,           // so oft darf ein Kind pro Kampf „Zu schwer“ tippen und überspringen
     superzauberSerie: 5,           // alle X richtigen Antworten in Folge: doppelter Schaden

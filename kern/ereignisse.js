@@ -66,7 +66,7 @@
   /* ---------- Andockpunkte ---------- */
   ZZ.bei('kampfStart', ctx => {
     const ev = ZZ.aktivesEvent();
-    if (!ev || ctx.kampf.boss || !Object.keys(ev.monster).length) return;
+    if (!ev || ctx.kampf.boss || ctx.kampf.mission || !Object.keys(ev.monster).length) return;   // Missionen behalten ihre Länge
     if (Math.random() < ev.monsterChance) {
       const id = ZZ.h.wahl(Object.keys(ev.monster));
       ctx.kampf.artId = id; ctx.kampf.art = ev.monster[id]; ctx.kampf.event = ev.id;

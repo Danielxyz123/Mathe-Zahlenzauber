@@ -402,7 +402,8 @@
     };
   }
 
-  G.konto = { aktiv, sitzung, zugang, anfrage, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
+  G.konto = { aktiv, sitzung, zugang, anfrage, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml,
+    _test: { zusammenfuehren, basisSetzen } };      // nur für tests/spiel.test.js
 
   /* Beim Start: Rückkehr aus E-Mail-Link auswerten, sonst abgleichen */
   window.addEventListener('load', async () => {

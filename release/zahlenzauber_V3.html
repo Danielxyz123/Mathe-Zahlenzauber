@@ -1309,8 +1309,9 @@ window.ZZ = (function () {
 ZZ.balance = {
   kampf: {
     herzen: 5,                     // Leben des Kindes pro Kampf
-    hpNormal: [6, 7, 8, 9],        // Lebenspunkte normaler Monster je Gebiet (Wiese, Wald, Markt, Wolken)
-    hpBoss: [12, 14, 16, 18],      // Lebenspunkte der Bosse je Gebiet
+    // Lebenspunkte je Gebiet (Wiese, Wald, Markt, Wolken, Höhle, Riff, Feuerberg, Sternenturm) – neues Gebiet = neuer Wert
+    hpNormal: [6, 7, 8, 9, 9, 10, 10, 11],
+    hpBoss: [12, 14, 16, 18, 18, 19, 20, 22],
     hpEvent: 7,                    // Lebenspunkte von Event-Monstern
     zuSchwerProKampf: 3,           // so oft darf ein Kind pro Kampf „Zu schwer“ tippen und überspringen
     superzauberSerie: 5,           // alle X richtigen Antworten in Folge: doppelter Schaden
@@ -2085,8 +2086,17 @@ ZZ.kunst = (function () {
     wiese:  { himmel: ['#7fd0ff', '#d9f3ff'], licht: '#fff6b0', huegel: ['#9fe07a', '#6cc653', '#43a843'] },
     wald:   { himmel: ['#7cc9b0', '#d6f2e4'], licht: '#e9ffd9', huegel: ['#5fb37a', '#3d9460', '#2a7449'] },
     markt:  { himmel: ['#ffb36b', '#ffe6bf'], licht: '#fff2c4', huegel: ['#f2c177', '#dfa055', '#c47f3a'] },
-    wolken: { himmel: ['#8e7cff', '#d9d4ff'], licht: '#ffffff', huegel: ['#c9cfff', '#a5b0f5', '#8391e6'] }
+    wolken: { himmel: ['#8e7cff', '#d9d4ff'], licht: '#ffffff', huegel: ['#c9cfff', '#a5b0f5', '#8391e6'] },
+    // Welten 5–8 (ohne Wolken: Höhle, Riff, Nacht; Sonne nur wo es passt)
+    hoehle: { himmel: ['#2a2156', '#5b4a9e'], licht: '#bfe9ff', huegel: ['#4a3d82', '#3a2f6b', '#2b2352'], ohneWolken: true, ohneSonne: true },
+    riff:   { himmel: ['#1f8fc9', '#8fe0f2'], licht: '#e9fbff', huegel: ['#3fb3c8', '#f2d59a', '#e3bd72'], ohneWolken: true },
+    vulkan: { himmel: ['#ff7a45', '#ffd28a'], licht: '#fff0b0', huegel: ['#8a4a3a', '#6b3529', '#4f251d'] },
+    sterne: { himmel: ['#17124a', '#4b3a9a'], licht: '#fff8d0', huegel: ['#3a2f7a', '#2c2366', '#211a4f'], ohneWolken: true }
   };
+  function kristall(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 -34 L9 -12 L5 0 L-5 0 L-9 -12Z" fill="' + c + '" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><path d="M0 -34 L3 -12 L0 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/><path d="M-12 0 L-16 -16 L-8 -6Z M12 0 L17 -18 L8 -5Z" fill="' + heller(c, .2) + '"/></g>'; }
+  function koralle(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" stroke="' + c + '" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0 0 V-26 M0 -14 Q-10 -18 -12 -30 M0 -18 Q10 -22 12 -34"/></g>'; }
+  function blase(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>'; }
+  function stern(x, y, r, o) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + r + ')" d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#fff8d0" opacity="' + o + '"/>'; }
   function wolke(x, y, s, o) { return '<g opacity="' + (o || .85) + '" transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="11" fill="#fff"/><circle cx="-10" cy="-6" r="11" fill="#fff"/><circle cx="8" cy="-9" r="14" fill="#fff"/></g>'; }
   function baum(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-3" y="-4" width="6" height="16" rx="2" fill="#7a4a2a"/><path d="M0 -40 L18 -4 L-18 -4Z" fill="' + c + '"/><path d="M0 -52 L14 -24 L-14 -24Z" fill="' + heller(c, .15) + '"/></g>'; }
   function haus(x, y, s, wand, dach) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-16" y="-22" width="32" height="24" rx="2" fill="' + wand + '"/><path d="M-20 -20 L0 -38 L20 -20Z" fill="' + dach + '"/><rect x="-5" y="-12" width="10" height="14" rx="2" fill="#7a4a2a"/><rect x="-13" y="-17" width="6" height="6" rx="1" fill="#ffe9a6"/><rect x="7" y="-17" width="6" height="6" rx="1" fill="#ffe9a6"/></g>'; }
@@ -2098,17 +2108,27 @@ ZZ.kunst = (function () {
       '<linearGradient id="' + iH + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + z.himmel[0] + '"/><stop offset="1" stop-color="' + z.himmel[1] + '"/></linearGradient>' +
       '<radialGradient id="' + iL + '"><stop offset="0" stop-color="' + z.licht + '"/><stop offset="1" stop-color="' + z.licht + '" stop-opacity="0"/></radialGradient></defs>';
     s += '<rect width="400" height="220" fill="url(#' + iH + ')"/>';
-    s += '<circle cx="320" cy="48" r="70" fill="url(#' + iL + ')"/><circle cx="320" cy="48" r="20" fill="' + z.licht + '" opacity=".9"/>';
-    s += wolke(70, 40, 1, .8) + wolke(220, 26, .7, .6) + wolke(370, 80, .8, .5);
+    if (id === 'sterne') for (let i = 0; i < 26; i++) s += stern((i * 73) % 400, 8 + (i * 37) % 120, .8 + (i % 3) * .4, .5 + (i % 4) * .15);
+    if (id === 'riff') s += '<path d="M60 0 L110 0 L170 220 L120 220Z M220 0 L250 0 L300 220 L270 220Z" fill="#fff" opacity=".12"/>';   // Lichtstrahlen
+    s += '<circle cx="320" cy="48" r="70" fill="url(#' + iL + ')"/>' + (z.ohneSonne ? '' : '<circle cx="320" cy="48" r="20" fill="' + z.licht + '" opacity=".9"/>');
+    if (id === 'sterne') s += '<circle cx="328" cy="42" r="17" fill="#17124a" opacity=".85"/>';   // Mondsichel
+    if (!z.ohneWolken) s += wolke(70, 40, 1, .8) + wolke(220, 26, .7, .6) + wolke(370, 80, .8, .5);
+    if (id === 'hoehle') s += '<path d="M0 0 H400 V18 L380 40 L366 16 L340 52 L320 18 L290 34 L262 14 L240 46 L214 16 L188 30 L160 12 L134 48 L110 16 L84 36 L60 14 L36 42 L18 16 L0 30Z" fill="#1d1640"/>';   // Tropfsteine
+    if (id === 'vulkan') s += '<path d="M150 150 L205 62 Q215 54 228 62 L290 150Z" fill="#6b3529"/><path d="M205 62 Q215 54 228 62 L222 80 Q216 90 212 78Z" fill="#ff6a2a"/><path d="M214 70 Q206 100 196 120 M220 72 Q230 104 244 126" stroke="#ff8a3d" stroke-width="4" fill="none" stroke-linecap="round"/>' + wolke(216, 40, .9, .45) + wolke(236, 22, .7, .35);
     if (id === 'wolken') s += wolke(120, 120, 1.6, .9) + wolke(300, 135, 1.8, .9);
     // hintere Hügel
     s += '<path d="M0 150 Q70 105 150 135 T300 120 T400 130 V220 H0Z" fill="' + z.huegel[0] + '"/>';
     if (id === 'wald') for (let i = 0; i < 9; i++) s += baum(20 + i * 46, 140 - (i % 3) * 6, .8 + (i % 2) * .2, i % 2 ? '#2f8a55' : '#3a9a62');
     if (id === 'markt') s += haus(60, 140, 1, '#ffe2c2', '#d9583b') + haus(130, 132, .8, '#fff1dc', '#5b8cff') + haus(290, 136, .9, '#ffe9c9', '#8e5bea');
     if (id === 'wolken') s += '<g transform="translate(300 118)"><rect x="-26" y="-30" width="52" height="30" fill="#eef0ff"/><rect x="-36" y="-50" width="16" height="50" fill="#f6f7ff"/><rect x="20" y="-50" width="16" height="50" fill="#f6f7ff"/><path d="M-38 -50 L-28 -66 L-18 -50Z M18 -50 L28 -66 L38 -50Z" fill="#8e5bea"/><rect x="-6" y="-16" width="12" height="16" rx="6" fill="#8391e6"/></g>';
+    if (id === 'hoehle') s += kristall(70, 150, 1, '#7fe3ff') + kristall(300, 146, 1.2, '#e0a8ff') + kristall(350, 152, .8, '#7fe3ff');
+    if (id === 'sterne') s += '<g transform="translate(90 150)"><rect x="-14" y="-90" width="28" height="90" fill="#5b4bc4"/><path d="M-20 -90 L0 -122 L20 -90Z" fill="#ffd23f"/><rect x="-5" y="-70" width="10" height="14" rx="5" fill="#fff3a6"/><rect x="-5" y="-38" width="10" height="14" rx="5" fill="#fff3a6"/><path d="M-18 0 V-8 H18 V0Z" fill="#4337a0"/></g>';
     s += '<path d="M0 170 Q100 140 200 162 T400 158 V220 H0Z" fill="' + z.huegel[1] + '"/>';
     s += '<path d="M0 195 Q120 178 240 192 T400 188 V220 H0Z" fill="' + z.huegel[2] + '"/>';
     if (id === 'wiese') ['#ff8fc7', '#ffc93c', '#fff', '#ff6b86', '#b38bff', '#ffc93c', '#fff'].forEach((c, i) => { s += blume(30 + i * 55, 186 + (i % 2) * 8, c); });
+    if (id === 'hoehle') s += kristall(170, 200, .7, '#ff9de0') + kristall(250, 204, .6, '#7fe3ff');
+    if (id === 'riff') { s += koralle(40, 200, 1, '#ff6b86') + koralle(110, 206, .8, '#ffb03c') + koralle(330, 202, 1.1, '#b38bff') + koralle(380, 208, .7, '#ff6b86'); [[90, 120, 4], [100, 96, 3], [260, 110, 5], [270, 80, 3], [360, 60, 4]].forEach(b => { s += blase(b[0], b[1], b[2]); }); }
+    if (id === 'vulkan') s += '<path d="M0 214 Q60 206 120 212 T240 208 T400 212" stroke="#ff8a3d" stroke-width="3" fill="none" opacity=".8"/>';
     if (id === 'wald') s += '<g transform="translate(60 196)"><rect x="-3" y="-8" width="6" height="8" fill="#fff4dc"/><ellipse cx="0" cy="-9" rx="10" ry="6" fill="#ff5c7a"/><circle cx="-3" cy="-11" r="1.6" fill="#fff"/><circle cx="4" cy="-9" r="1.3" fill="#fff"/></g>';
     s += '</svg>';
     return s;
@@ -2705,13 +2725,31 @@ ZZ.welt = ZZ.welt || {};
     waagenwurm: { name: 'Waagenwurm', koerper: 'blob', farbe: '#e0743a', augen: 3, extra: 'antennen', akzent: '#ffd23f', mund: 'zahn', boss: true },
     nebelchen:  { name: 'Nebelchen', koerper: 'blob', farbe: '#cfe0ff', augen: 2, extra: 'keine', mund: 'o' },
     blitzbert:  { name: 'Blitzbert', koerper: 'zacken', farbe: '#fff06a', augen: 2, extra: 'antennen', akzent: '#4d8bff', mund: 'grinsen' },
-    sturmdrache: { name: 'Sturmdrache', koerper: 'tropfen', farbe: '#5b6bd6', augen: 2, extra: 'flammen', akzent: '#7fe3ff', mund: 'zahn', boss: true }
+    sturmdrache: { name: 'Sturmdrache', koerper: 'tropfen', farbe: '#5b6bd6', augen: 2, extra: 'flammen', akzent: '#7fe3ff', mund: 'zahn', boss: true },
+    // Erweiterung Dezember 2026: Welten 5–8
+    glitzerling: { name: 'Glitzerling', koerper: 'rund', farbe: '#8fe3ff', augen: 2, extra: 'antennen', akzent: '#e0a8ff', mund: 'grinsen' },
+    steinbeisser: { name: 'Steinbeißer', koerper: 'zacken', farbe: '#9a8fb5', augen: 3, extra: 'hoerner', mund: 'zahn' },
+    kristallkoloss: { name: 'Kristallkoloss', koerper: 'zacken', farbe: '#4fc3de', augen: 1, extra: 'hoerner', akzent: '#ffffff', mund: 'zahn', boss: true },
+    blubberfisch: { name: 'Blubberfisch', koerper: 'tropfen', farbe: '#ff9a76', augen: 2, extra: 'keine', mund: 'o' },
+    seesternchen: { name: 'Seesternchen', koerper: 'blob', farbe: '#ffcf4d', augen: 3, extra: 'antennen', akzent: '#ff6b86', mund: 'grinsen' },
+    tintenkraken: { name: 'Tintenkraken', koerper: 'blob', farbe: '#8e5bea', augen: 2, extra: 'antennen', akzent: '#ff8fc7', mund: 'zahn', boss: true },
+    funkenfloh:  { name: 'Funkenfloh', koerper: 'rund', farbe: '#ff8a3d', augen: 2, extra: 'flammen', akzent: '#ffd23f', mund: 'grinsen' },
+    lavalurch:   { name: 'Lavalurch', koerper: 'blob', farbe: '#d9583b', augen: 2, extra: 'hoerner', mund: 'o' },
+    magmadrache: { name: 'Magmadrache', koerper: 'tropfen', farbe: '#b8322f', augen: 2, extra: 'flammen', akzent: '#ffb03c', mund: 'zahn', boss: true },
+    mondmotte:   { name: 'Mondmotte', koerper: 'rund', farbe: '#c7c2ff', augen: 2, extra: 'ohren', mund: 'o' },
+    kometix:     { name: 'Kometix', koerper: 'tropfen', farbe: '#4d6bff', augen: 1, extra: 'antennen', akzent: '#fff06a', mund: 'grinsen' },
+    sternenhueter: { name: 'Sternenhüter', koerper: 'zacken', farbe: '#3b2f9a', augen: 3, extra: 'hoerner', akzent: '#ffd23f', mund: 'zahn', boss: true }
   };
   W.GEBIETE = [
     { id: 'wiese', name: 'Zahlenwiese', im: 'in der Zahlenwiese', text: 'Rechnen und Zahlen', bereiche: ['zahlen'], monster: ['puenktchen', 'huepfling'], boss: 'rasenriese' },
     { id: 'wald', name: 'Formenwald', im: 'im Formenwald', text: 'Formen und Muster', bereiche: ['raum', 'muster'], monster: ['eckbert', 'moosmops'], boss: 'kantenkoenig' },
     { id: 'markt', name: 'Marktdorf', im: 'im Marktdorf', text: 'Geld, Uhr und Messen', bereiche: ['groessen', 'daten'], monster: ['muenzmaus', 'ticktack'], boss: 'waagenwurm' },
-    { id: 'wolken', name: 'Wolkenburg', im: 'in der Wolkenburg', text: 'Knifflige Sachaufgaben', bereiche: ['sach', 'zahlen'], monster: ['nebelchen', 'blitzbert'], boss: 'sturmdrache' }
+    { id: 'wolken', name: 'Wolkenburg', im: 'in der Wolkenburg', text: 'Knifflige Sachaufgaben', bereiche: ['sach', 'zahlen'], monster: ['nebelchen', 'blitzbert'], boss: 'sturmdrache' },
+    // Welten 5–8: dieselben Lernbereiche neu gemischt, die Monster halten mehr aus (kern/balance.js)
+    { id: 'hoehle', name: 'Kristallhöhle', im: 'in der Kristallhöhle', text: 'Muster und Zahlenrätsel', bereiche: ['muster', 'zahlen'], monster: ['glitzerling', 'steinbeisser'], boss: 'kristallkoloss' },
+    { id: 'riff', name: 'Korallenriff', im: 'im Korallenriff', text: 'Messen, Zeit und Daten', bereiche: ['groessen', 'daten'], monster: ['blubberfisch', 'seesternchen'], boss: 'tintenkraken' },
+    { id: 'vulkan', name: 'Feuerberg', im: 'am Feuerberg', text: 'Rechnen und Formen', bereiche: ['zahlen', 'raum'], monster: ['funkenfloh', 'lavalurch'], boss: 'magmadrache' },
+    { id: 'sterne', name: 'Sternenturm', im: 'im Sternenturm', text: 'Alles gemischt – das große Finale', bereiche: ['zahlen', 'raum', 'muster', 'groessen', 'daten', 'sach'], monster: ['mondmotte', 'kometix'], boss: 'sternenhueter' }
   ];
 })(ZZ.welt);
 
@@ -2795,7 +2833,8 @@ ZZ.welt = ZZ.welt || {};
     { id: 'm10', name: 'Monsterjäger', text: 'Besiege 10 Monster', z: '10', farbe: '#8e5bea', m: 15, ok: S => S.siege >= 10 },
     { id: 'm50', name: 'Monsterprofi', text: 'Besiege 50 Monster', z: '50', farbe: '#6a3fd0', m: 50, ok: S => S.siege >= 50 },
     { id: 'b1', name: 'Bossbezwinger', text: 'Besiege deinen ersten Boss', z: 'B', farbe: '#ff5c7a', m: 20, ok: S => S.bosse >= 1 },
-    { id: 'b4', name: 'Befreier', text: 'Befreie alle vier Gebiete', z: '4', farbe: '#e93d5f', m: 80, ok: (S, P) => GEBIETE.every(g => (P.gebiete[g.id] || {}).boss) },
+    { id: 'b4', name: 'Befreier', text: 'Befreie die ersten vier Gebiete', z: '4', farbe: '#e93d5f', m: 80, ok: (S, P) => GEBIETE.slice(0, 4).every(g => (P.gebiete[g.id] || {}).boss) },
+    { id: 'b8', name: 'Sternenmeister', text: 'Befreie alle acht Gebiete', z: '8', farbe: '#3b2f9a', m: 150, ok: (S, P) => GEBIETE.every(g => (P.gebiete[g.id] || {}).boss) },
     { id: 't5', name: 'Monsterforscher', text: '5 Monster im Album', z: '5', farbe: '#1fb5b0', m: 20, ok: (S, P) => P.tiere.length >= 5 },
     { id: 't12', name: 'Monsterkenner', text: 'Alle 12 Monster im Album', z: '12', farbe: '#148c88', m: 80, ok: (S, P) => P.tiere.length >= 12 },
     { id: 'e1', name: 'Willkommen, Baby!', text: 'Ein Ei schlüpft oder ein Tierbaby wird geboren', z: '1', farbe: '#ff9a3d', m: 10, ok: (S, P) => Object.values(P.haustiere).some(t => ZZ.tiere.stufe(t.xp) >= 1) },
@@ -2838,25 +2877,25 @@ ZZ.welt = ZZ.welt || {};
   const T = (ohren, schwanz, extras) => ({ ohren, schwanz, extras: extras || [] });
 
   W.WESEN = [
-    { id: 'fuenkchen', element: 'feuer', start: true, gebiete: ['markt'],
+    { id: 'fuenkchen', element: 'feuer', start: true, gebiete: ['markt', 'vulkan'],
       namen: ['Fünkchen', 'Flammfuchs', 'Lodernix'],
       text: 'Ein kleiner Feuerfuchs, dessen Schwanz wie eine Kerze flackert.',
       farben: [{ f: '#ff9a4d', b: '#ffe6c4', a: '#ffd23f' }, { f: '#ff7a33', b: '#ffe0b8', a: '#ffd23f' }, { f: '#e8522a', b: '#ffd9a8', a: '#ffe14a' }],
       teile: [T('spitz', 'flamme'), T('spitz', 'flamme', ['flecken']), T('spitz', 'flamme', ['maehne', 'funken'])] },
 
-    { id: 'glimmer', element: 'feuer', gebiete: ['markt', 'wald'],
+    { id: 'glimmer', element: 'feuer', gebiete: ['markt', 'wald', 'vulkan'],
       namen: ['Glimmer', 'Glutpanzer', 'Vulkanox'],
       text: 'Trägt warme Glutsteine auf dem Rücken und schnurrt wie ein Ofen.',
       farben: [{ f: '#8d6e66', b: '#ffcf9e', a: '#ff7a33' }, { f: '#76574f', b: '#ffc58a', a: '#ff5a1f' }, { f: '#5a3f3a', b: '#ffb870', a: '#ff4a12' }],
       teile: [T('rund', 'stachel'), T('rund', 'stachel', ['panzer']), T('hoerner', 'stachel', ['panzer', 'funken'])] },
 
-    { id: 'troepfli', element: 'wasser', start: true, gebiete: ['wolken'],
+    { id: 'troepfli', element: 'wasser', start: true, gebiete: ['wolken', 'riff'],
       namen: ['Tröpfli', 'Wellmolch', 'Flutdrache'],
       text: 'Ein fröhlicher Wassermolch, der am liebsten in Pfützen springt.',
       farben: [{ f: '#6cc0ff', b: '#e3f6ff', a: '#2f7ee8' }, { f: '#4aa8f5', b: '#dcf2ff', a: '#1f66d1' }, { f: '#2f86e0', b: '#d4eeff', a: '#7fe3ff' }],
       teile: [T('flossen', 'fisch'), T('flossen', 'fisch', ['streifen']), T('hoerner', 'fisch', ['stacheln', 'fluegel'])] },
 
-    { id: 'blubbi', element: 'wasser', gebiete: ['wolken', 'wiese'],
+    { id: 'blubbi', element: 'wasser', gebiete: ['wolken', 'wiese', 'riff'],
       namen: ['Blubbi', 'Perlkrabbe', 'Muschelritter'],
       text: 'Pustet glitzernde Seifenblasen und sammelt Perlen.',
       farben: [{ f: '#ff9fb4', b: '#ffe6ec', a: '#7fd8ff' }, { f: '#ff8099', b: '#ffdbe3', a: '#5cc8ff' }, { f: '#e8607e', b: '#ffd0db', a: '#ffe14a' }],
@@ -2868,13 +2907,13 @@ ZZ.welt = ZZ.welt || {};
       farben: [{ f: '#8fdc6a', b: '#f0ffd9', a: '#ff8fc7' }, { f: '#6cc94f', b: '#e8ffd0', a: '#ff6fb4' }, { f: '#4caf50', b: '#e0fbc8', a: '#ffd23f' }],
       teile: [T('blatt', 'blatt'), T('lang', 'blatt', ['flecken']), T('lang', 'blatt', ['maehne', 'krone'])] },
 
-    { id: 'moosling', element: 'pflanze', gebiete: ['wald'],
+    { id: 'moosling', element: 'pflanze', gebiete: ['wald', 'hoehle'],
       namen: ['Moosling', 'Rankenschnecke', 'Blütenpanzer'],
       text: 'Kriecht gemütlich durch den Wald und lässt Blumen hinter sich wachsen.',
       farben: [{ f: '#cde86a', b: '#fbffe0', a: '#4caf50' }, { f: '#b5dc4a', b: '#f6ffd2', a: '#3a9a40' }, { f: '#9acb3a', b: '#efffc4', a: '#ff8fc7' }],
       teile: [T('fuehler', 'keiner', ['schnecke']), T('fuehler', 'keiner', ['schnecke', 'flecken']), T('fuehler', 'keiner', ['schnecke', 'krone'])] },
 
-    { id: 'bitzel', element: 'blitz', gebiete: ['markt', 'wolken'],
+    { id: 'bitzel', element: 'blitz', gebiete: ['markt', 'wolken', 'sterne'],
       namen: ['Bitzel', 'Blitzwiesel', 'Donnerwiesel'],
       text: 'Ein flinkes Wiesel, dessen Fell vor Energie knistert.',
       farben: [{ f: '#8c9cff', b: '#ebeeff', a: '#ffe14a' }, { f: '#7183ff', b: '#e3e7ff', a: '#ffd23f' }, { f: '#5a68e8', b: '#dde1ff', a: '#ffe14a' }],
@@ -2898,13 +2937,13 @@ ZZ.welt = ZZ.welt || {};
       farben: [{ f: '#ece8ff', b: '#ffffff', a: '#8e7cff' }, { f: '#ddd6ff', b: '#ffffff', a: '#7563f0' }, { f: '#c9bfff', b: '#f7f5ff', a: '#ffd23f' }],
       teile: [T('rund', 'keiner', ['wolke']), T('hoerner', 'keiner', ['wolke']), T('hoerner', 'keiner', ['wolke', 'funken'])] },
 
-    { id: 'kiesel', element: 'stein', gebiete: ['wald', 'wiese'],
+    { id: 'kiesel', element: 'stein', gebiete: ['wald', 'wiese', 'hoehle', 'vulkan'],
       namen: ['Kiesel', 'Felsigel', 'Kristallberg'],
       text: 'Rollt sich bei Gefahr zu einer harten Kugel zusammen.',
       farben: [{ f: '#b3abc4', b: '#ebe7f2', a: '#8a7f99' }, { f: '#9d94b0', b: '#e4dfee', a: '#6e6380' }, { f: '#857b99', b: '#ddd7ea', a: '#7fe3ff' }],
       teile: [T('rund', 'keiner'), T('rund', 'keiner', ['stacheln']), T('rund', 'keiner', ['stacheln', 'kristalle'])] },
 
-    { id: 'sternchen', element: 'stern', selten: true, gebiete: ['wolken'],
+    { id: 'sternchen', element: 'stern', selten: true, gebiete: ['wolken', 'sterne'],
       namen: ['Sternchen', 'Mondkatze', 'Kometenlöwe'],
       text: 'Ganz selten! Fällt in klaren Nächten vom Himmel und leuchtet sanft.',
       farben: [{ f: '#fff0b8', b: '#fffbef', a: '#b38bff' }, { f: '#ffe48a', b: '#fff8e0', a: '#9b6bff' }, { f: '#ffd86a', b: '#fff4d6', a: '#7fe3ff' }],
@@ -3054,7 +3093,7 @@ ZZ.server = {
   /* ---------- Andockpunkte ---------- */
   ZZ.bei('kampfStart', ctx => {
     const ev = ZZ.aktivesEvent();
-    if (!ev || ctx.kampf.boss || !Object.keys(ev.monster).length) return;
+    if (!ev || ctx.kampf.boss || ctx.kampf.mission || !Object.keys(ev.monster).length) return;   // Missionen behalten ihre Länge
     if (Math.random() < ev.monsterChance) {
       const id = ZZ.h.wahl(Object.keys(ev.monster));
       ctx.kampf.artId = id; ctx.kampf.art = ev.monster[id]; ctx.kampf.event = ev.id;
@@ -6145,7 +6184,8 @@ ZZ.server = {
     };
   }
 
-  G.konto = { aktiv, sitzung, zugang, anfrage, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
+  G.konto = { aktiv, sitzung, zugang, anfrage, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml,
+    _test: { zusammenfuehren, basisSetzen } };      // nur für tests/spiel.test.js
 
   /* Beim Start: Rückkehr aus E-Mail-Link auswerten, sonst abgleichen */
   window.addEventListener('load', async () => {

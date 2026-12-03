@@ -5,7 +5,7 @@ description: Arbeitswissen zur Mathe-App „Zahlenzauber“ (Grundschule Klasse 
 
 # Zahlenzauber – Arbeitswissen
 
-Mathe-Abenteuer für Grundschulkinder: Zauberer-Avatar, Karte mit 4 Gebieten, Kämpfe gegen Monster durch Rechenaufgaben. Kein Framework, kein Build, keine Bilddateien (alles SVG im Code). Alle Texte und Bezeichner auf Deutsch.
+Mathe-Abenteuer für Grundschulkinder: Zauberer-Avatar, Karte mit 8 Gebieten, Kämpfe gegen Monster durch Rechenaufgaben. Kein Framework, kein Build, keine Bilddateien (alles SVG im Code). Alle Texte und Bezeichner auf Deutsch.
 
 **Live:** https://danielxyz123.github.io/Mathe-Zahlenzauber/ (Repo `Danielxyz123/Mathe-Zahlenzauber`, öffentlich, GitHub Pages von `main` / root). **Jeder Push auf `main` ist sofort für alle Kinder online.** Arbeitsbranch: `feature/neue-module-klasse-1-4`, `main` wird auf denselben Stand vorgespult.
 
@@ -94,12 +94,15 @@ Startstufe nach Klasse; Einstufung (2 richtige in Folge bis zum ersten Fehler); 
 
 **Belohnungstempo (2026-12-02 verlangsamt, Nutzer-Wunsch):** Vorher war alles nach ~2–3 Wochen erreicht (4 Gebiete ~190 Aufgaben, Großmeister ~475). Jetzt `xpProRichtig` 5 / `xpBoss` 15 (statt 10/30) und `siegeFuerBoss` 6 (statt 4) → Großmeister ~950, alle Gebiete ~280 Aufgaben. Stufenformel (`level` in `kern/spielstand.js`) bewusst **nicht** geändert, damit bestehende Kinder nicht im Rang zurückfallen; besiegte Bosse bleiben erreichbar und zeigen volle Sterne. Bei künftigen Tempo-Änderungen immer so vorgehen: Zufluss ändern, nicht die Schwellen.
 
+**Welten 5–8 (2026-12-03, Nutzer: „Kind hat bald alle durch“):** Kristallhöhle (muster+zahlen), Korallenriff (groessen+daten), Feuerberg (zahlen+raum), Sternenturm (alle Bereiche, Finale). Neues Gebiet anlegen = Eintrag in `daten/gebiete.js` (Monster + Gebiet, IDs nie ändern – Spielstand hängt daran), je ein Wert in `hpNormal`/`hpBoss` (`kern/balance.js`), Landschaft in `SZENEN` + Deko in `szene()` (`grafik/kunst.js`, nur SVG, `ohneWolken`/`ohneSonne`), Zauberwesen über `gebiete` in `daten/wesen.js`. Abzeichen `b4` gilt jetzt für die ersten vier Gebiete (bestehende Kinder behalten es), neu `b8` „Sternenmeister“ für alle acht. Wer die Wolkenburg schon befreit hat, hat die Kristallhöhle sofort offen.
+
 ## Zauberwesen
 
 12 Linien × 3 Formen, Elemente Feuer/Wasser/Pflanze/Blitz/Luft/Stein/Stern. Start: Auswahl aus 3 (`start: true`) nach dem ersten Sieg oder im Tier-Bildschirm. Aktives Wesen kämpft mit, Kraft: richtig +1, Sieg +3, Boss +8. Entwicklung: Form 2 bei 50 Kraft + 1 Boss, Form 3 bei 150 Kraft + 2 Bosse; Animation auf der Karte. Wilde Wesen nur nach **fehlerfreien** Siegen (20 %, `begegnungMaxFehler`, `gebiete`, `selten`) – der Nutzer will, dass Wesen Leistung erfordern. Profilfelder: `wesen`, `wesenAktiv`, `wesenEntwicklung`, `wesenBegegnung`, `wesenSpaeter`. Neues Wesen = Eintrag in `daten/wesen.js` (Teile: ohren, schwanz, extras – siehe Kopfkommentar).
 
 ## Testablauf (vor jedem Online-Stellen)
 
+0. **Automatische Tests** (`tests/`, seit 2026-12-03): `http://localhost:8765/tests/` öffnen, dann per JS `window.TESTERGEBNIS` abfragen (`{ ok, fehler, fehlschlaege }`). Muss 0 Fehler haben. Eigener Mini-Testrahmen (`tests/rahmen.js`, ohne Pakete). `tests/lader.js` lädt die Skripte aus `index.html` (neue Module automatisch) + Testdateien (Liste `TESTDATEIEN`). `spiel.test.js` lädt das ganze Spiel im iframe (srcdoc mit `<base>`), ersetzt `fetch` durch einen Fake (kein echter Server), täuscht Konto/Plus über `localStorage` vor. Der Spielstand des Browsers wird gesichert und danach wiederhergestellt. Konto-Abgleich ist über `G.konto._test` (zusammenfuehren, basisSetzen) testbar. Bei neuen Funktionen: Test dazuschreiben. Zufall beachten (Event-Monster im Winter ändern LP!) → Zufallsabhängiges mehrfach prüfen.
 1. Server: `.claude/launch.json` (Name `zahlenzauber`, `python -m http.server 8765`) → `preview_start`. Nach Änderungen Browser-Cache umgehen: Skripte mit `fetch(src, { cache: 'reload' })` neu laden, dann `location.reload()`.
 2. Im Browser per JS: alle Module × Klassen 1–4 × Quartale 1–4 × Stufen erzeugen; prüfen: keine Exceptions, `ZZ.fehler` leer, Eingabe-Antworten nur Ziffern (bzw. Komma-Zahl bei `komma`), richtige Antwort genau einmal in den Optionen (`ZZ.pruefe(a, o.wert)` – Optionen sind Objekte `{wert, anzeige}`). Stand 2026-12-02: 68 Module, 16 200 Aufgaben ohne Befund.
 3. Simulation: `ZZ.neueAufgabe`/`ZZ.bewerte` mit Kindern unterschiedlichen Könnens → Trefferquote ~70–80 % bei mittleren Kindern.
