@@ -1,6 +1,6 @@
 /* =====================================================================
    ZAHLENZAUBER – Elternportal (eltern.html)
-   - Kinder des Elternkontos ansehen und löschen
+   - Kinder des Elternkontos ansehen, Aussehen ändern und löschen
    - Auswertung pro Kind (aus dem Spielstand im Konto)
    - Plus: Spielzeiten, Tageslimit, Sofort-Sperre/-Freigabe (public.eltern_einstellungen)
    Kinder löschen: Profil aus public.spielstaende entfernen (bedingtes Ändern über „stand“) –
@@ -14,7 +14,7 @@
   const LIMITS = [0, 10, 15, 20, 30, 45, 60, 90, 120];
   const WARNUNGEN = [0, 1, 2, 3, 5, 10];
   const MENUES = [0, 1, 2, 3, 5, 10];
-  const D = { row: null, plus: null, einst: { kinder: {} }, meldung: null, offen: {} };
+  const D = { row: null, plus: null, einst: { kinder: {} }, meldung: null, offen: {}, aussehen: {} };
   const inhalt = $('#inhalt');
 
   const nid = () => sitzung().nutzer.id;
@@ -142,9 +142,20 @@
   function plusWerbung() {
     return '<div class="plusbox"><b>Lernstand &amp; gezieltes Üben (Plus)</b><p class="leise" style="margin-bottom:0">Mit Plus sehen Sie, welche Themen aus dem Lehrplan sicher sitzen und wo es hakt, bekommen konkrete Empfehlungen und können Schwächen im Spiel gezielt trainieren lassen.</p></div>';
   }
+  function bild(p, a) {
+    return ZZ.kunst && ZZ.aussehen ? ZZ.kunst.avatar(Object.assign({}, a || p.avatar || {}), 'avatarbild') : '<div class="kreis">' + esc((p.name || '?').slice(0, 1).toUpperCase()) + '</div>';
+  }
+  /* Aussehen ändern: Editor in der Karte, gespeichert wird nur auf „Speichern“ */
+  function aussehenBereich(p) {
+    if (!D.aussehen[p.id]) return '';
+    return '<div class="aussehen-bereich"><h3>Aussehen von ' + esc(p.name) + '</h3><div class="aussehen-reihe"><div class="aussehen-vorschau"></div><div class="aussehen-editor"></div></div>' +
+      '<div class="reihe"><button class="knopf klein" data-a="aussehenSpeichern">Speichern</button><button class="knopf hell klein" data-a="aussehenZu">Abbrechen</button></div>' +
+      '<p class="leise">Das Spiel übernimmt das neue Aussehen beim nächsten Öffnen. Hüte, Brillen und Muster aus dem Laden bleiben.</p></div>';
+  }
   function kindKarte(p) {
-    return '<div class="karte" id="kind-' + esc(p.id) + '"><div class="kindkopf"><div class="kreis">' + esc((p.name || '?').slice(0, 1).toUpperCase()) + '</div>' +
-      '<h2>' + esc(p.name) + '</h2><span class="leise">Klasse ' + esc(p.klasse) + '</span></div>' +
+    return '<div class="karte" id="kind-' + esc(p.id) + '"><div class="kindkopf">' + bild(p) +
+      '<h2>' + esc(p.name) + '</h2><span class="leise">Klasse ' + esc(p.klasse) + '</span>' +
+      (D.aussehen[p.id] ? '' : '<button class="knopf hell klein" data-a="aussehen">Aussehen ändern</button>') + '</div>' + aussehenBereich(p) +
       (plusAktiv() ? auswertung(p, false) + KS.lernstand.html(p, regel(p.id)) : auswertung(p, true) + plusWerbung()) + plusBereich(p) +
       '<div class="reihe" style="margin-top:14px;justify-content:flex-end"><button class="knopf hell klein" data-a="loeschen">Kind löschen</button></div></div>';
   }
@@ -158,6 +169,9 @@
       b.onclick = async () => {
         const a = b.getAttribute('data-a');
         if (a === 'loeschen') return kindLoeschen(p);
+        if (a === 'aussehen') { D.aussehen[p.id] = JSON.parse(JSON.stringify(p.avatar || {})); return zeichnen(); }
+        if (a === 'aussehenZu') { delete D.aussehen[p.id]; return zeichnen(); }
+        if (a === 'aussehenSpeichern') { b.disabled = true; return aussehenSpeichern(p); }
         if (a === 'auf') { D.offen[p.id] = true; return zeichnen(); }
         if (a === 'zu') { D.offen[p.id] = false; return zeichnen(); }
         if (a === 'sperren') { r.gesperrt = true; r.freiBis = 0; }
@@ -166,7 +180,9 @@
         if (a === 'freiEnde') r.freiBis = 0;
         if (a === 'speichern') {
           const zeiten = {}; let fehler = '';
-          k.querySelectorAll('.z-art').forEach(s => {
+          const ed = k.querySelector('.aussehen-editor');
+    if (ed && ZZ.avatarEditor) ZZ.avatarEditor(ed, D.aussehen[p.id], { vorschau: k.querySelector('.aussehen-vorschau'), roben: (p.besitz && p.besitz.robe) || [] });
+    k.querySelectorAll('.z-art').forEach(s => {
             const t = s.getAttribute('data-tag');
             if (s.value === 'aus') zeiten[t] = 'aus';
             else if (s.value === 'zeit') {
@@ -183,6 +199,8 @@
         await einstellungenSpeichern(p.name);
       };
     });
+    const ed = k.querySelector('.aussehen-editor');
+    if (ed && ZZ.avatarEditor) ZZ.avatarEditor(ed, D.aussehen[p.id], { vorschau: k.querySelector('.aussehen-vorschau'), roben: (p.besitz && p.besitz.robe) || [] });
     k.querySelectorAll('.z-art').forEach(s => {
       s.onchange = () => { k.querySelector('.z-fenster[data-tag="' + s.getAttribute('data-tag') + '"]').hidden = s.value !== 'zeit'; };
     });
@@ -203,27 +221,51 @@
     zeichnen();
   }
 
+  /* Spielstand im Konto ändern: lesen, ändern, nur schreiben, wenn sich der Stand nicht inzwischen geändert hat
+     (ein Gerät spielt gerade) – sonst bis zu dreimal neu versuchen. aendern(daten) gibt false zurück = abbrechen. */
+  async function spielstandAendern(aendern) {
+    for (let versuch = 0; versuch < 3; versuch++) {
+      const r = await rest('spielstaende?select=daten,stand&user_id=eq.' + encodeURIComponent(nid()));
+      const row = r && r[0]; if (!row) return false;
+      const d = row.daten;
+      if (aendern(d) === false) return false;
+      const stand = Math.max(Date.now(), Number(row.stand) + 1); d.gespeichertAm = stand;
+      const ok = await rest('spielstaende?user_id=eq.' + encodeURIComponent(nid()) + '&stand=eq.' + row.stand + '&select=stand',
+        { methode: 'PATCH', kopf: { Prefer: 'return=representation' }, daten: { daten: d, stand } });
+      if (ok && ok.length) return true;
+    }
+    throw new Error('belegt');
+  }
+
+  // Nur das Aussehen übernehmen, Gekauftes aus dem Laden (Hut, Brille, Muster, Zauber) bleibt wie im Spiel
+  const AUSSEHEN = ['typ', 'haut', 'haar', 'frisur', 'augen', 'mund', 'sommersprossen', 'schmuck', 'schmuckFarbe', 'robe'];
+  async function aussehenSpeichern(p) {
+    const neu = D.aussehen[p.id];
+    try {
+      const ok = await spielstandAendern(d => {
+        const x = (d.profile || []).filter(q => q.id === p.id)[0]; if (!x) return false;
+        x.avatar = x.avatar || {};
+        AUSSEHEN.forEach(k => { if (neu[k] !== undefined) x.avatar[k] = neu[k]; });
+        if (x.avatar.robe && (x.besitz && x.besitz.robe || []).indexOf(x.avatar.robe) < 0) delete x.avatar.robe;   // nur eigene Umhänge
+      });
+      delete D.aussehen[p.id];
+      D.meldung = ok ? { art: 'ok', text: 'Neues Aussehen für ' + p.name + ' gespeichert. Das Spiel übernimmt es beim nächsten Öffnen.' } : { art: 'fehler', text: p.name + ' gibt es im Konto nicht mehr.' };
+    } catch (e) {
+      D.meldung = { art: 'fehler', text: e && e.message === 'belegt' ? 'Der Spielstand wird gerade auf einem Gerät gespielt. Bitte gleich noch einmal versuchen.' : deutsch(e) };
+    }
+    laden();
+  }
+
   async function kindLoeschen(p) {
     if (!window.confirm(p.name + ' wirklich löschen?\n\nDer ganze Spielstand dieses Kindes wird aus dem Konto entfernt und verschwindet auf allen Geräten beim nächsten Öffnen des Spiels. Das lässt sich nicht rückgängig machen.')) return;
     try {
-      for (let versuch = 0; versuch < 3; versuch++) {
-        const r = await rest('spielstaende?select=daten,stand&user_id=eq.' + encodeURIComponent(nid()));
-        const row = r && r[0]; if (!row) break;
-        const d = row.daten; d.profile = (d.profile || []).filter(x => x.id !== p.id);
-        if (d.aktiv === p.id) d.aktiv = null;
-        const stand = Math.max(Date.now(), Number(row.stand) + 1); d.gespeichertAm = stand;
-        const ok = await rest('spielstaende?user_id=eq.' + encodeURIComponent(nid()) + '&stand=eq.' + row.stand + '&select=stand',
-          { methode: 'PATCH', kopf: { Prefer: 'return=representation' }, daten: { daten: d, stand } });
-        if (ok && ok.length) {
-          delete D.einst.kinder[p.id];
-          if (D.plus && D.plus.aktiv) await rest('eltern_einstellungen?on_conflict=user_id', { methode: 'POST', kopf: { Prefer: 'resolution=merge-duplicates,return=minimal' }, daten: { user_id: nid(), einstellungen: D.einst } }).catch(() => null);
-          D.meldung = { art: 'ok', text: p.name + ' wurde gelöscht. Auf den Geräten verschwindet das Profil beim nächsten Abgleich.' };
-          return laden();
-        }
-        // Spielstand wurde gerade von einem Gerät geändert: neu lesen und nochmal
+      const ok = await spielstandAendern(d => { d.profile = (d.profile || []).filter(x => x.id !== p.id); if (d.aktiv === p.id) d.aktiv = null; });
+      if (ok) {
+        delete D.einst.kinder[p.id];
+        if (D.plus && D.plus.aktiv) await rest('eltern_einstellungen?on_conflict=user_id', { methode: 'POST', kopf: { Prefer: 'resolution=merge-duplicates,return=minimal' }, daten: { user_id: nid(), einstellungen: D.einst } }).catch(() => null);
+        D.meldung = { art: 'ok', text: p.name + ' wurde gelöscht. Auf den Geräten verschwindet das Profil beim nächsten Abgleich.' };
       }
-      D.meldung = { art: 'fehler', text: 'Der Spielstand wird gerade auf einem Gerät gespielt. Bitte gleich noch einmal versuchen.' };
-    } catch (e) { D.meldung = { art: 'fehler', text: deutsch(e) }; }
+    } catch (e) { D.meldung = { art: 'fehler', text: e && e.message === 'belegt' ? 'Der Spielstand wird gerade auf einem Gerät gespielt. Bitte gleich noch einmal versuchen.' : deutsch(e) }; }
     laden();
   }
 

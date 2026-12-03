@@ -103,10 +103,7 @@
         <label class="feldgruppe"><span>Name</span><input class="feld" id="e-name" maxlength="16" autocomplete="off"></label>
         <div class="feldgruppe klassenwahl"><span>In welche Klasse gehst du?</span><div class="wahlen" id="e-klasse"></div><small class="pflicht">Bitte wähle deine Klasse aus.</small></div>
         <div class="feldgruppe"><span>Welches Quartal im Schuljahr?</span><div class="wahlen" id="e-quartal"></div><small class="anleitung">Automatisch: Das Spiel geht mit dem Kalender mit (Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4. Quartal).</small></div>
-        <div class="feldgruppe"><span>Hautfarbe</span><div class="wahlen" id="e-haut"></div></div>
-        <div class="feldgruppe"><span>Haarfarbe</span><div class="wahlen" id="e-haar"></div></div>
-        <div class="feldgruppe"><span>Frisur</span><div class="wahlen" id="e-frisur"></div></div>
-        <div class="feldgruppe"><span>Umhang</span><div class="wahlen" id="e-robe"></div></div>
+        <div class="feldgruppe aussehen" id="e-aussehen"></div>
         <button class="knopf gold" id="e-fertig">Los geht's!</button>
       </div>
     </div>
@@ -159,6 +156,7 @@
   <section class="screen" id="s-eltern" hidden>
     <div class="titelzeile"><h2>Elternbereich: <span id="el-name"></span></h2></div>
     <div class="blatt">
+      <div class="feldgruppe"><span>Aussehen</span><div class="el-aussehen" id="el-aussehen"></div><small class="anleitung">Ist Ihr Kind mit seinem Zauberer nicht zufrieden? Hier lässt sich das Aussehen jederzeit ändern. Hüte, Brillen und Muster bleiben, wie sie sind.</small></div>
       <div class="feldgruppe"><span>Klasse</span><div class="wahlen" id="el-klasse"></div></div>
       <div class="feldgruppe"><span>Quartal im Schuljahr</span><div class="wahlen" id="el-quartal"></div><small class="anleitung" id="el-quartal-info"></small></div>
       <div class="elternsumme" id="el-summe"></div>
@@ -242,6 +240,8 @@
 <script src="grafik/bild-erweitert.js"></script>
 <script src="grafik/bild-objekte.js"></script>
 <script src="grafik/kunst.js"></script>
+<script src="grafik/avatar.js"></script>
+<script src="grafik/avatar-editor.js"></script>
 <script src="grafik/wesen.js"></script>
 <!-- Tiere: neue Tierart als Datei in tiere/ anlegen und hier eintragen -->
 <script src="tiere/_basis.js"></script>

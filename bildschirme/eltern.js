@@ -27,6 +27,10 @@
   function eltern() {
     zeige('s-eltern');
     $('#el-name').textContent = Z.P.name;
+    // Aussehen ändern (gemeinsamer Editor aus grafik/avatar-editor.js)
+    const ab = $('#el-aussehen');
+    ab.innerHTML = ZZ.kunst.avatar(G.av(Z.P), 'avatar mini') + '<button class="knopf hell" id="el-aussehen-los">Aussehen ändern</button>';
+    $('#el-aussehen-los').onclick = () => aussehenAendern(Z.P, eltern);
     const kl = $('#el-klasse'); kl.innerHTML = '';
     [1, 2, 3, 4].forEach(k => {
       const b = el('button', 'wahl breit' + (Z.P.klasse === k ? ' an' : ''), 'Klasse ' + k);
@@ -118,6 +122,16 @@
   }
 
 
+  /* Aussehen eines Kindes ändern: Kopie bearbeiten, erst bei „Speichern“ übernehmen */
+  function aussehenAendern(p, danach) {
+    const a = JSON.parse(JSON.stringify(p.avatar || {}));
+    const k = overlay('<h2>Aussehen von ' + esc(p.name) + '</h2><div class="ae-ziel"></div>' +
+      '<div class="reihe"><button class="knopf gruen" id="ae-ok">Speichern</button><button class="knopf hell" id="ae-ab">Abbrechen</button></div>', 'fest breit');
+    ZZ.avatarEditor(k.querySelector('.ae-ziel'), a, { extra: { rang: G.rang(p) }, roben: p.besitz.robe });
+    k.querySelector('#ae-ab').onclick = schliesseOverlay;
+    k.querySelector('#ae-ok').onclick = () => { p.avatar = a; speichern(); schliesseOverlay(); if (danach) danach(); };
+  }
+
   /* „Zu schwer“-Rückmeldungen anzeigen und per E-Mail verschicken (ohne Namen des Kindes) */
   const datumKurz = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); };
   function rueckmeldungen() {
@@ -195,5 +209,5 @@
     $('#el-speicherfehler').hidden = !ZZ.speicherFehler;
   }
 
-  Object.assign(G, { eltern, elternTor });
+  Object.assign(G, { aussehenAendern, eltern, elternTor });
 })();

@@ -71,3 +71,10 @@ ul.empfehlungen li.e-lob { color: #1d6b45; }
 label.haken { display: flex; align-items: center; gap: 6px; font-weight: 500; margin: 2px 0; flex: 1 1 240px; }
 label.haken input { width: auto; margin: 0; }
 ul.bereiche li > span:first-child { flex: 0 0 45%; }
+/* Aussehen der Kinder */
+.kindkopf .avatarbild { width: 52px; height: 72px; flex: 0 0 auto; }
+.aussehen-bereich { border: 2px solid #e4dcff; background: #faf8ff; border-radius: 14px; padding: 14px; margin-top: 12px; }
+.aussehen-reihe { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.aussehen-vorschau { flex: 0 0 180px; position: -webkit-sticky; position: sticky; top: 10px; }
+.aussehen-vorschau svg { width: 170px; height: auto; display: block; }
+.aussehen-editor { flex: 1 1 300px; }

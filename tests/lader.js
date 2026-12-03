@@ -5,7 +5,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  const TESTDATEIEN = ['engine.test.js', 'module.test.js', 'lernstand.test.js', 'schema.test.js', 'welten.test.js', 'spiel.test.js'];
+  const TESTDATEIEN = ['engine.test.js', 'module.test.js', 'lernstand.test.js', 'schema.test.js', 'welten.test.js', 'avatar.test.js', 'spiel.test.js'];
   // Ohne Oberfläche nutzbar: Engine, Balance, Grafik (für Aufgabenbilder), Lehrplan, Module, Plus-Rechnungen
   const REIN = /^(kern\/engine|kern\/schema|kern\/balance|daten\/welten\/|grafik\/|daten\/lehrplan|modules\/|kern\/lernprotokoll|kern\/lernstand|kern\/spielzeiten|kern\/training)/;
 

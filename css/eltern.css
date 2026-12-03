@@ -72,3 +72,9 @@ a.knopf { display: inline-block; text-decoration: none; }
 .mission-thema .quest-balken { height: 14px; flex: 1 1 auto; }
 .missionsmarke { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #2a5bb8; color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 999px; font-size: .95rem; z-index: 3; }
 .mission-sieg { color: #2a5bb8; }
+
+/* Aussehen im Elternbereich */
+.el-aussehen { display: flex; align-items: center; gap: 14px; }
+.el-aussehen .avatar.mini { width: 64px; height: auto; }
+.overlay-karte .ae-wahlen { justify-content: center; }
+.overlay-karte .ae-titel { text-align: center; }

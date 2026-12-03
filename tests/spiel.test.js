@@ -102,6 +102,28 @@
       gleich(T.zusammenfuehren([umsortiert], [lokal]).map(x => [x.quelle, x.p.xp]), [['lokal', 55]]);
     });
 
+    test('Konto-Abgleich: Eltern ändern das Aussehen, Kind spielt weiter → beides bleibt', () => {
+      const G = w.ZZ.spiel, T = G.konto._test, P = G.zustand.P;
+      const basis = JSON.parse(JSON.stringify(P)); T.basisSetzen([basis]);
+      const lokal = JSON.parse(JSON.stringify(P)), srv = JSON.parse(JSON.stringify(P));
+      lokal.statistik.aufgaben = 50; lokal.xp = 300;                       // Kind spielt auf dem Gerät
+      srv.avatar = Object.assign({}, srv.avatar, { frisur: 'zoepfe', typ: 'maedchen' });   // Eltern im Portal
+      const e = T.zusammenfuehren([srv], [lokal]);
+      gleich(e.map(x => [x.quelle, x.p.xp, x.p.avatar.frisur]), [['lokal', 300, 'zoepfe']]);
+    });
+    test('Elternbereich: Aussehen ändern und speichern', () => {
+      const G = w.ZZ.spiel, P = G.zustand.P, alt = JSON.stringify(P.avatar);
+      try {
+        G.eltern();
+        w.document.getElementById('el-aussehen-los').click();
+        const k = w.document.querySelector('.overlay-karte');
+        wahr(k && k.querySelector('.ae-gruppe'), 'kein Editor');
+        [].filter.call(k.querySelectorAll('.ae-wahl'), b => b.getAttribute('aria-label') === 'Frisur: Afro')[0].click();
+        gleich(P.avatar.frisur === 'afro', false, 'vor dem Speichern schon geändert');
+        k.querySelector('#ae-ok').click();
+        gleich(P.avatar.frisur, 'afro');
+      } finally { P.avatar = JSON.parse(alt); aufraeumen(); }
+    });
     test('Lernzeit: Pause der Eltern verhindert den Kampf', () => {
       const G = w.ZZ.spiel; plusRegeln({ gesperrt: true });
       try {

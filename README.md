@@ -57,8 +57,10 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
   der Spielstand aller Kinder wird automatisch zwischen Geräten abgeglichen (siehe unten).
 - **8 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg, Kristallhöhle, Korallenriff, Feuerberg, Sternenturm),
   jedes mit eigenen Monstern und einem Boss, der das nächste Gebiet freischaltet
-- **Avatar & Laden:** Haut, Haare, Frisur, Umhang, Hüte, Brillen, Muster – bezahlt
-  mit verdienten Münzen
+- **Avatar:** Mädchen oder Junge, 10 Hauttöne, 12 Frisuren, 13 Haarfarben, Augenfarbe, Mund,
+  Sommersprossen, Haarschmuck (`grafik/avatar.js`, Editor `grafik/avatar-editor.js`). Eltern können das
+  Aussehen im Elternbereich und im Elternportal ändern.
+- **Laden:** Umhänge, Hüte, Brillen, Muster, Zauberfarben – bezahlt mit verdienten Münzen
 - **Tiere:** 8 Tierarten (Dino, Pferd, Spinne, Drache, Katze, Hund, Hai, Eule), die
   aus Eiern schlüpfen, wachsen und als Begleiter mitkämpfen
 - **Zauberbuch:** Rang (vom Zauberlehrling bis zum Großmeister), Wochenübersicht,
@@ -188,7 +190,9 @@ grafik/
                     Rechenkette, Stifte, Teilen
   bild-erweitert.js Weitere Bilder (Zahlenstrahl, Zahlenmauer, Stellentafel, Körper,
                     Würfelgebäude, Kästchengitter, Dose, Messbecher, Tabellen …)
-  kunst.js          Avatar, Monster, Landschaften, Münzen, Medaillen
+  kunst.js          Avatar-Körper, Monster, Landschaften, Münzen, Medaillen
+  avatar.js         Kopf, Gesicht, Frisuren, Haarschmuck des Kindes (ZZ.aussehen)
+  avatar-editor.js  Auswahl-Oberfläche fürs Aussehen (Spiel, Elternbereich, Elternportal)
   wesen.js          Baukasten für die Zauberwesen (Körper, Ohren, Schwanz, Extras)
 daten/              Reine Spieldaten ohne Logik
   welten/           Eine Datei pro Welt (Monster, Lebenspunkte, Landschaft); _basis.js = Anmeldung
@@ -271,7 +275,7 @@ Hilfsfunktionen des Spiels stehen unter `ZZ.ui` bereit (overlay, toast, speicher
 
 ## Plus, Elternportal und Verwaltung
 
-- **Elternportal** `eltern.html`: Anmeldung mit dem Elternkonto; zeigt pro Kind eine Auswertung (letzte 7 Tage, Stärken, Übungsbedarf), Kinder lassen sich löschen. Mit **Plus**: Wochenplan (ganzer Tag / von–bis / spielfrei), Lernzeit pro Tag (Standard 20 Min.), Ankündigung vor dem Ende (Standard 5 Min. vorher), Höchstzeit in Laden/Tieren/Avatar am Stück (Standard 2 Min., danach nur Rechnen), „Jetzt sperren“, „30 Min. / 1 Std. freigeben“. Das Spiel übernimmt Änderungen innerhalb von etwa 2 Minuten, aber nie mitten in einem Kampf.
+- **Elternportal** `eltern.html`: Anmeldung mit dem Elternkonto; zeigt pro Kind eine Auswertung (letzte 7 Tage, Stärken, Übungsbedarf), das Aussehen der Kinder lässt sich ändern, Kinder lassen sich löschen. Mit **Plus**: Wochenplan (ganzer Tag / von–bis / spielfrei), Lernzeit pro Tag (Standard 20 Min.), Ankündigung vor dem Ende (Standard 5 Min. vorher), Höchstzeit in Laden/Tieren/Avatar am Stück (Standard 2 Min., danach nur Rechnen), „Jetzt sperren“, „30 Min. / 1 Std. freigeben“. Das Spiel übernimmt Änderungen innerhalb von etwa 2 Minuten, aber nie mitten in einem Kampf.
 - **Lernstand (Plus)**: Einschätzung zum Lehrplan der Klasse/des Quartals. Gemessen wird die erreichte Schwierigkeitsstufe (nicht die Trefferquote – das Spiel hält sie absichtlich bei etwa 75 %). Abdeckung der fälligen Themen, Bereiche, Entwicklung der letzten 2 Wochen, Empfehlungen, alle Themen im Detail (`kern/lernstand.js`, Schwellen in `GRENZEN`).
 - **Trainingsmission (Plus)**: Eltern klicken bei einer Schwäche „Trainieren lassen“ (oder lassen die Automatik wählen). Das Kind sieht auf der Karte die Trainingsmission: kurzer Kampf nur mit diesen Themen, Extra-Münzen; ist das Ziel erreicht, endet der Auftrag von selbst. Optional: jeden Tag zuerst die Mission, oder 20 % Trainingsaufgaben in normalen Kämpfen (`kern/training.js`, Werte in `KONFIG`).
 - **Verwaltung** `admin.html` (nicht verlinkt): Konten, Aktivität der letzten 30 Tage, Plus freischalten/beenden, Protokoll. Zugriff nur für Konten in der Tabelle `admins`.

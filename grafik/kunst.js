@@ -39,9 +39,9 @@ ZZ.kunst = (function () {
       if (rang >= 5) for (let i = 0; i < 12; i++) { const w = i * 30 * Math.PI / 180; s += '<line class="strahl" x1="' + (60 + 40 * Math.cos(w)) + '" y1="' + (92 + 40 * Math.sin(w)) + '" x2="' + (60 + 58 * Math.cos(w)) + '" y2="' + (92 + 58 * Math.sin(w)) + '" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" opacity=".55"/>'; }
     }
     s += '<ellipse cx="60" cy="156" rx="34" ry="6" fill="#140c3a" opacity=".22"/>';
-    // Haare hinten
-    if (a.frisur === 'lang') s += '<path d="M33 62 Q28 102 42 108 L78 108 Q92 102 87 62Z" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/>';
-    if (a.frisur === 'zoepfe') s += '<circle cx="31" cy="82" r="10" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/><circle cx="89" cy="82" r="10" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/>';
+    // Kopf, Gesicht und Haare: grafik/avatar.js (ZZ.aussehen)
+    const A = ZZ.aussehen, KH = { iK, iH, kHaar, kHaut, heller, dunkler, neueId };
+    if (A) s += A.hinten(a, KH);
     // Umhang
     s += '<path d="M30 152 L41 92 Q60 82 79 92 L90 152 Q60 160 30 152Z" fill="url(#' + iR + ')" stroke="' + kRobe + '" stroke-width="2" stroke-linejoin="round"/>';
     s += muster(a.muster, robe);
@@ -50,23 +50,13 @@ ZZ.kunst = (function () {
     if (rang >= 2) s += '<path d="M41 92 L50 104 L60 95 L70 104 L79 92 Q60 84 41 92Z" fill="' + heller(robe, .25) + '" stroke="' + kRobe + '" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="101" r="1.8" fill="#ffc93c"/><circle cx="70" cy="101" r="1.8" fill="#ffc93c"/>';
     s += '<path d="M60 96 L60 154" stroke="' + kRobe + '" stroke-width="2" opacity=".6"/>';
     s += '<circle cx="60" cy="108" r="4.5" fill="' + zauber + '"/><circle cx="58.6" cy="106.6" r="1.6" fill="#fff" opacity=".8"/>';
-    // Zauberstab mit Leuchten
-    s += '<circle class="stabglanz" cx="107" cy="84" r="15" fill="url(#' + iG + ')" opacity=".9"/>';
-    s += '<line x1="91" y1="129" x2="106" y2="87" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><line x1="92" y1="126" x2="105" y2="89" stroke="#a46a3a" stroke-width="2" stroke-linecap="round"/>';
-    if (rang >= 4) s += '<path class="stabspitze" d="M107 74 L113 84 L107 94 L101 84Z" fill="' + heller(zauber, .5) + '" stroke="' + zauber + '" stroke-width="1.5"/><path d="M107 76 L109.5 84 L107 86Z" fill="#fff" opacity=".8"/>';
+    // Zauberstab mit Leuchten (nicht in den kleinen Kopfbildern des Editors)
+    if (!a.nurKopf) s += '<circle class="stabglanz" cx="107" cy="84" r="15" fill="url(#' + iG + ')" opacity=".9"/>';
+    if (!a.nurKopf) s += '<line x1="91" y1="129" x2="106" y2="87" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><line x1="92" y1="126" x2="105" y2="89" stroke="#a46a3a" stroke-width="2" stroke-linecap="round"/>';
+    if (a.nurKopf) { /* ohne Stab */ } else if (rang >= 4) s += '<path class="stabspitze" d="M107 74 L113 84 L107 94 L101 84Z" fill="' + heller(zauber, .5) + '" stroke="' + zauber + '" stroke-width="1.5"/><path d="M107 76 L109.5 84 L107 86Z" fill="#fff" opacity=".8"/>';
     else s += '<circle class="stabspitze" cx="107" cy="84" r="5" fill="#fff"/>';
-    s += '<ellipse cx="89" cy="129" rx="7" ry="6" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.5"/>';
-    // Kopf
-    s += '<circle cx="60" cy="62" r="27" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.8"/>';
-    // Haare vorne
-    if (a.frisur === 'locken') s += [36, 46, 56, 66, 76, 84].map((x, i) => '<circle cx="' + x + '" cy="' + (44 + (i % 2) * 3) + '" r="9.5" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="1.5"/>').join('');
-    else s += '<path d="M33 60 Q34 33 60 33 Q86 33 87 60 Q77 45 60 49 Q43 45 33 60Z" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="1.8" stroke-linejoin="round"/><path d="M44 40 Q54 35 66 37" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>';
-    // Gesicht: große, glänzende Augen
-    [50, 70].forEach(x => {
-      s += '<ellipse cx="' + x + '" cy="64" rx="4.6" ry="5.4" fill="#2b2350"/><circle cx="' + (x + 1.6) + '" cy="61.8" r="1.8" fill="#fff"/><circle cx="' + (x - 1.4) + '" cy="66.4" r=".9" fill="#fff" opacity=".8"/>';
-    });
-    s += '<ellipse cx="43" cy="73" rx="5" ry="3.4" fill="#ff7d93" opacity=".4"/><ellipse cx="77" cy="73" rx="5" ry="3.4" fill="#ff7d93" opacity=".4"/>';
-    s += '<path d="M53 74 Q60 80.5 67 74" fill="none" stroke="#2b2350" stroke-width="2.2" stroke-linecap="round"/>';
+    if (!a.nurKopf) s += '<ellipse cx="89" cy="129" rx="7" ry="6" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.5"/>';
+    if (A) s += A.vorne(a, KH);
     s += brille(a.brille);
     s += hut(a.hut, robe, zauber);
     if (rang >= 4) {

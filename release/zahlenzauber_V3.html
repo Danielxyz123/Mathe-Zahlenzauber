@@ -669,6 +669,12 @@ a.knopf { display: inline-block; text-decoration: none; }
 .missionsmarke { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #2a5bb8; color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 999px; font-size: .95rem; z-index: 3; }
 .mission-sieg { color: #2a5bb8; }
 
+/* Aussehen im Elternbereich */
+.el-aussehen { display: flex; align-items: center; gap: 14px; }
+.el-aussehen .avatar.mini { width: 64px; height: auto; }
+.overlay-karte .ae-wahlen { justify-content: center; }
+.overlay-karte .ae-titel { text-align: center; }
+
 </style>
 <style>/* css/aufgaben.css */
 /* =====================================================================
@@ -769,10 +775,7 @@ a.knopf { display: inline-block; text-decoration: none; }
         <label class="feldgruppe"><span>Name</span><input class="feld" id="e-name" maxlength="16" autocomplete="off"></label>
         <div class="feldgruppe klassenwahl"><span>In welche Klasse gehst du?</span><div class="wahlen" id="e-klasse"></div><small class="pflicht">Bitte wähle deine Klasse aus.</small></div>
         <div class="feldgruppe"><span>Welches Quartal im Schuljahr?</span><div class="wahlen" id="e-quartal"></div><small class="anleitung">Automatisch: Das Spiel geht mit dem Kalender mit (Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4. Quartal).</small></div>
-        <div class="feldgruppe"><span>Hautfarbe</span><div class="wahlen" id="e-haut"></div></div>
-        <div class="feldgruppe"><span>Haarfarbe</span><div class="wahlen" id="e-haar"></div></div>
-        <div class="feldgruppe"><span>Frisur</span><div class="wahlen" id="e-frisur"></div></div>
-        <div class="feldgruppe"><span>Umhang</span><div class="wahlen" id="e-robe"></div></div>
+        <div class="feldgruppe aussehen" id="e-aussehen"></div>
         <button class="knopf gold" id="e-fertig">Los geht's!</button>
       </div>
     </div>
@@ -825,6 +828,7 @@ a.knopf { display: inline-block; text-decoration: none; }
   <section class="screen" id="s-eltern" hidden>
     <div class="titelzeile"><h2>Elternbereich: <span id="el-name"></span></h2></div>
     <div class="blatt">
+      <div class="feldgruppe"><span>Aussehen</span><div class="el-aussehen" id="el-aussehen"></div><small class="anleitung">Ist Ihr Kind mit seinem Zauberer nicht zufrieden? Hier lässt sich das Aussehen jederzeit ändern. Hüte, Brillen und Muster bleiben, wie sie sind.</small></div>
       <div class="feldgruppe"><span>Klasse</span><div class="wahlen" id="el-klasse"></div></div>
       <div class="feldgruppe"><span>Quartal im Schuljahr</span><div class="wahlen" id="el-quartal"></div><small class="anleitung" id="el-quartal-info"></small></div>
       <div class="elternsumme" id="el-summe"></div>
@@ -2072,9 +2076,9 @@ ZZ.kunst = (function () {
       if (rang >= 5) for (let i = 0; i < 12; i++) { const w = i * 30 * Math.PI / 180; s += '<line class="strahl" x1="' + (60 + 40 * Math.cos(w)) + '" y1="' + (92 + 40 * Math.sin(w)) + '" x2="' + (60 + 58 * Math.cos(w)) + '" y2="' + (92 + 58 * Math.sin(w)) + '" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" opacity=".55"/>'; }
     }
     s += '<ellipse cx="60" cy="156" rx="34" ry="6" fill="#140c3a" opacity=".22"/>';
-    // Haare hinten
-    if (a.frisur === 'lang') s += '<path d="M33 62 Q28 102 42 108 L78 108 Q92 102 87 62Z" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/>';
-    if (a.frisur === 'zoepfe') s += '<circle cx="31" cy="82" r="10" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/><circle cx="89" cy="82" r="10" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/>';
+    // Kopf, Gesicht und Haare: grafik/avatar.js (ZZ.aussehen)
+    const A = ZZ.aussehen, KH = { iK, iH, kHaar, kHaut, heller, dunkler, neueId };
+    if (A) s += A.hinten(a, KH);
     // Umhang
     s += '<path d="M30 152 L41 92 Q60 82 79 92 L90 152 Q60 160 30 152Z" fill="url(#' + iR + ')" stroke="' + kRobe + '" stroke-width="2" stroke-linejoin="round"/>';
     s += muster(a.muster, robe);
@@ -2083,23 +2087,13 @@ ZZ.kunst = (function () {
     if (rang >= 2) s += '<path d="M41 92 L50 104 L60 95 L70 104 L79 92 Q60 84 41 92Z" fill="' + heller(robe, .25) + '" stroke="' + kRobe + '" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="101" r="1.8" fill="#ffc93c"/><circle cx="70" cy="101" r="1.8" fill="#ffc93c"/>';
     s += '<path d="M60 96 L60 154" stroke="' + kRobe + '" stroke-width="2" opacity=".6"/>';
     s += '<circle cx="60" cy="108" r="4.5" fill="' + zauber + '"/><circle cx="58.6" cy="106.6" r="1.6" fill="#fff" opacity=".8"/>';
-    // Zauberstab mit Leuchten
-    s += '<circle class="stabglanz" cx="107" cy="84" r="15" fill="url(#' + iG + ')" opacity=".9"/>';
-    s += '<line x1="91" y1="129" x2="106" y2="87" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><line x1="92" y1="126" x2="105" y2="89" stroke="#a46a3a" stroke-width="2" stroke-linecap="round"/>';
-    if (rang >= 4) s += '<path class="stabspitze" d="M107 74 L113 84 L107 94 L101 84Z" fill="' + heller(zauber, .5) + '" stroke="' + zauber + '" stroke-width="1.5"/><path d="M107 76 L109.5 84 L107 86Z" fill="#fff" opacity=".8"/>';
+    // Zauberstab mit Leuchten (nicht in den kleinen Kopfbildern des Editors)
+    if (!a.nurKopf) s += '<circle class="stabglanz" cx="107" cy="84" r="15" fill="url(#' + iG + ')" opacity=".9"/>';
+    if (!a.nurKopf) s += '<line x1="91" y1="129" x2="106" y2="87" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><line x1="92" y1="126" x2="105" y2="89" stroke="#a46a3a" stroke-width="2" stroke-linecap="round"/>';
+    if (a.nurKopf) { /* ohne Stab */ } else if (rang >= 4) s += '<path class="stabspitze" d="M107 74 L113 84 L107 94 L101 84Z" fill="' + heller(zauber, .5) + '" stroke="' + zauber + '" stroke-width="1.5"/><path d="M107 76 L109.5 84 L107 86Z" fill="#fff" opacity=".8"/>';
     else s += '<circle class="stabspitze" cx="107" cy="84" r="5" fill="#fff"/>';
-    s += '<ellipse cx="89" cy="129" rx="7" ry="6" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.5"/>';
-    // Kopf
-    s += '<circle cx="60" cy="62" r="27" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.8"/>';
-    // Haare vorne
-    if (a.frisur === 'locken') s += [36, 46, 56, 66, 76, 84].map((x, i) => '<circle cx="' + x + '" cy="' + (44 + (i % 2) * 3) + '" r="9.5" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="1.5"/>').join('');
-    else s += '<path d="M33 60 Q34 33 60 33 Q86 33 87 60 Q77 45 60 49 Q43 45 33 60Z" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="1.8" stroke-linejoin="round"/><path d="M44 40 Q54 35 66 37" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>';
-    // Gesicht: große, glänzende Augen
-    [50, 70].forEach(x => {
-      s += '<ellipse cx="' + x + '" cy="64" rx="4.6" ry="5.4" fill="#2b2350"/><circle cx="' + (x + 1.6) + '" cy="61.8" r="1.8" fill="#fff"/><circle cx="' + (x - 1.4) + '" cy="66.4" r=".9" fill="#fff" opacity=".8"/>';
-    });
-    s += '<ellipse cx="43" cy="73" rx="5" ry="3.4" fill="#ff7d93" opacity=".4"/><ellipse cx="77" cy="73" rx="5" ry="3.4" fill="#ff7d93" opacity=".4"/>';
-    s += '<path d="M53 74 Q60 80.5 67 74" fill="none" stroke="#2b2350" stroke-width="2.2" stroke-linecap="round"/>';
+    if (!a.nurKopf) s += '<ellipse cx="89" cy="129" rx="7" ry="6" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.5"/>';
+    if (A) s += A.vorne(a, KH);
     s += brille(a.brille);
     s += hut(a.hut, robe, zauber);
     if (rang >= 4) {
@@ -2251,6 +2245,265 @@ ZZ.kunst = (function () {
   }
 
   return { avatar, monster, szene, szeneAnmelden, szeneHintergrund, muenze, medaille, dunkler, heller, extra };
+})();
+
+</script>
+<script>/* grafik/avatar.js */
+/* =====================================================================
+   ZAHLENZAUBER – Aussehen des Kindes: Kopf, Gesicht, Frisuren, Haarschmuck
+   Der Körper (Umhang, Zauberstab, Hut, Brille, Rang-Leuchten) steht in grafik/kunst.js
+   (ZZ.kunst.avatar). Von dort werden die Ebenen hier aufgerufen:
+     hinten(a, H)  Haare hinter dem Kopf      vorne(a, H)  Ohren, Kopf, Gesicht, Haare vorne, Haarschmuck
+   Neue Frisur = Eintrag in FRISUREN (Name, für wen sie zuerst angeboten wird, hinten/vorne).
+   Neue Auswahl im Editor = Liste hier + Gruppe in grafik/avatar-editor.js.
+
+   Felder im Profil (P.avatar), alle freiwillig, fehlende bekommen einen Standard:
+     typ 'maedchen'|'junge', haut, haar, frisur, augen, mund, sommersprossen (true/false),
+     schmuck, schmuckFarbe  (dazu aus dem Laden: robe, hut, brille, muster, zauber)
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  const HAUT = ['#fde3cf', '#f9dcc4', '#f2c9a0', '#e2b083', '#d9a066', '#b97d4f', '#a8714a', '#7d4f30', '#6e4428', '#4f2f1c'];
+  const HAAR = [['#1f1510', 'Schwarz'], ['#2b1d14', 'Dunkelbraun'], ['#6b3e1f', 'Braun'], ['#a0662f', 'Hellbraun'], ['#c8772e', 'Kupfer'], ['#d94b2b', 'Rot'],
+    ['#f2d16b', 'Blond'], ['#fbe7a8', 'Hellblond'], ['#d9d4e6', 'Silber'], ['#8e5bea', 'Lila'], ['#ff8fc7', 'Rosa'], ['#4d8bff', 'Blau'], ['#2fbf9f', 'Türkis']];
+  const AUGEN = [['#6b3e1f', 'Braun'], ['#3a2516', 'Dunkelbraun'], ['#3a7bd5', 'Blau'], ['#3f9a4f', 'Grün'], ['#7d8798', 'Grau'], ['#c8862e', 'Bernstein'], ['#8e5bea', 'Zauberlila']];
+  const MUND = [['laecheln', 'Lächeln'], ['lachen', 'Lachen'], ['grinsen', 'Grinsen'], ['zahnluecke', 'Zahnlücke'], ['frech', 'Frech']];
+  const SCHMUCK = [['keiner', 'Ohne'], ['schleife', 'Schleife'], ['haarreif', 'Haarreif'], ['spange', 'Sternspange'], ['blume', 'Blume'], ['stirnband', 'Stirnband'], ['kappe', 'Kappe']];
+  const SCHMUCKFARBE = ['#ff5c7a', '#ff8fc7', '#ffc93c', '#4d8bff', '#3fae6a', '#8e5bea', '#ffffff'];
+
+  /* Frisuren: fuer = wem sie im Editor zuerst gezeigt werden (alle sind für alle wählbar) */
+  const FRISUREN = {};
+  const reihenfolge = [];
+  function frisur(id, def) { FRISUREN[id] = def; reihenfolge.push(id); }
+
+  const pfad = (d, H, extra) => '<path d="' + d + '" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="1.8" stroke-linejoin="round"' + (extra || '') + '/>';
+  const glanz = d => '<path d="' + d + '" stroke="#fff" stroke-width="2.4" opacity=".35" fill="none" stroke-linecap="round"/>';
+  const kreis = (x, y, r, H) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="1.5"/>';
+  // Pony mit Mittelscheitel (lang, Zöpfe, Bob …)
+  const MITTELSCHEITEL = 'M32 66 Q30 34 60 32 Q90 34 88 66 Q86 50 76 45 Q66 42 61 38 Q58 43 48 45 Q36 50 32 66Z';
+
+  frisur('kurz', { name: 'Kurz', fuer: 'junge',
+    vorne: H => pfad('M33 60 Q34 33 60 33 Q86 33 87 60 Q77 45 60 49 Q43 45 33 60Z', H) + glanz('M44 40 Q54 35 66 37') });
+  frisur('strubbel', { name: 'Strubbelig', fuer: 'junge',
+    vorne: H => pfad('M34 46 L30 30 L44 38 L46 22 L56 34 L62 18 L68 33 L78 22 L80 38 L91 31 L86 47Z', H) +
+      pfad('M33 61 Q33 36 60 35 Q87 36 87 61 Q83 50 76 51 L72 45 L66 51 L60 44 L54 51 L48 45 L44 52 Q37 52 33 61Z', H) + glanz('M46 41 Q55 37 66 39') });
+  frisur('scheitel', { name: 'Seitenscheitel', fuer: 'junge',
+    vorne: H => pfad('M32 63 Q31 34 60 32 Q89 34 88 63 Q86 50 80 46 Q70 54 46 50 Q37 53 32 63Z', H) + pfad('M46 50 Q58 36 81 45 Q70 40 54 44Z', H) + glanz('M50 41 Q62 35 76 40') });
+  frisur('igel', { name: 'Igelfrisur', fuer: 'junge',
+    vorne: H => pfad('M34 58 Q33 40 42 34 L40 26 L48 31 L50 22 L56 29 L60 19 L64 29 L70 22 L72 31 L80 26 L78 34 Q87 40 86 58 Q78 46 60 46 Q42 46 34 58Z', H) + glanz('M46 36 Q56 31 68 33') });
+  frisur('locken', { name: 'Locken', fuer: 'beide',
+    vorne: H => [36, 46, 56, 66, 76, 84].map((x, i) => kreis(x, 44 + (i % 2) * 3, 9.5, H)).join('') + kreis(31, 55, 7, H) + kreis(89, 55, 7, H) });
+  frisur('afro', { name: 'Afro', fuer: 'beide',
+    hinten: H => '<circle cx="60" cy="52" r="37" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="2"/>' +
+      [[26, 46], [30, 30], [42, 19], [60, 15], [78, 19], [90, 30], [94, 46], [90, 66], [30, 66]].map(([x, y]) => kreis(x, y, 9, H)).join(''),
+    vorne: H => [38, 47, 56, 64, 73, 82].map((x, i) => kreis(x, 41 + (i % 2) * 3, 7, H)).join('') });
+  frisur('bob', { name: 'Bob', fuer: 'maedchen',
+    hinten: H => pfad('M30 58 Q28 90 36 92 L84 92 Q92 90 90 58Z', H),
+    vorne: H => pfad('M32 62 Q31 34 60 32 Q89 34 88 62 Q86 54 82 54 Q60 47 38 54 Q34 54 32 62Z', H) + glanz('M44 39 Q54 34 66 36') });
+  frisur('lang', { name: 'Lang', fuer: 'maedchen',
+    hinten: H => pfad('M32 60 Q26 92 30 112 Q36 118 44 112 L76 112 Q84 118 90 112 Q94 92 88 60Z', H) + '<path d="M40 96 Q44 104 40 112 M80 96 Q76 104 80 112" stroke="' + H.kHaar + '" stroke-width="1.5" fill="none" opacity=".6"/>',
+    vorne: H => pfad(MITTELSCHEITEL, H) + glanz('M42 42 Q50 38 56 39') });
+  frisur('zoepfe', { name: 'Zöpfe', fuer: 'maedchen',
+    hinten: H => [30, 90].map(x => [76, 88, 100, 112].map((y, i) => '<ellipse cx="' + (x + (x < 60 ? -1 : 1) * i * .6) + '" cy="' + y + '" rx="' + (7.5 - i * .6) + '" ry="7" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="1.5"/>').join('') +
+      '<path d="M' + (x - 5) + ' 120 l-2 9 l7 -4 l7 4 l-2 -9Z" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="1.2"/><circle cx="' + x + '" cy="119" r="3.2" fill="' + H.schmuckFarbe + '"/>').join('') +
+      pfad('M32 60 Q30 76 34 80 L86 80 Q90 76 88 60Z', H),
+    vorne: H => pfad(MITTELSCHEITEL, H) + glanz('M42 42 Q50 38 56 39') });
+  frisur('pferdeschwanz', { name: 'Pferdeschwanz', fuer: 'maedchen',
+    hinten: H => pfad('M42 38 Q20 40 20 66 Q20 90 30 104 Q24 84 32 70 Q38 58 46 50Z', H) + '<path d="M32 74 Q26 86 30 100" stroke="' + H.kHaar + '" stroke-width="1.3" fill="none" opacity=".6"/>',
+    vorne: H => pfad('M33 61 Q33 33 60 33 Q87 33 87 61 Q70 43 54 44 Q38 46 33 61Z', H) + '<rect x="34" y="36" width="9" height="6" rx="3" fill="' + H.schmuckFarbe + '" transform="rotate(-30 39 39)"/>' + glanz('M44 40 Q54 35 66 37') });
+  frisur('dutt', { name: 'Dutt', fuer: 'maedchen',
+    vorne: H => kreis(60, 27, 11, H) + '<path d="M52 33 Q60 36 68 33" stroke="' + H.schmuckFarbe + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      pfad('M33 61 Q33 34 60 34 Q87 34 87 61 Q80 47 60 46 Q40 47 33 61Z', H) + glanz('M44 41 Q54 36 66 38') });
+  frisur('zweidutts', { name: 'Zwei Dutts', fuer: 'maedchen',
+    vorne: H => kreis(37, 36, 10, H) + kreis(83, 36, 10, H) + pfad(MITTELSCHEITEL, H) + glanz('M42 42 Q50 38 56 39') });
+
+  /* ---------- Gesicht ---------- */
+  function augen(a, H) {
+    const iris = a.augen || '#6b3e1f', braue = H.dunkler(a.haar || '#6b3e1f', .75);
+    let s = '';
+    [50, 70].forEach((x, i) => {
+      const id = H.neueId('ir');
+      s += '<defs><radialGradient id="' + id + '" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="' + H.heller(iris, .35) + '"/><stop offset="1" stop-color="' + H.dunkler(iris, .7) + '"/></radialGradient></defs>';
+      s += '<ellipse cx="' + x + '" cy="64" rx="5.2" ry="6" fill="#fff" stroke="' + H.kHaut + '" stroke-width=".8"/>';
+      s += '<ellipse cx="' + x + '" cy="64.6" rx="4.1" ry="4.9" fill="url(#' + id + ')"/><circle cx="' + x + '" cy="65" r="2.2" fill="#1d1630"/>';
+      s += '<circle cx="' + (x + 1.6) + '" cy="62.4" r="1.6" fill="#fff"/><circle cx="' + (x - 1.4) + '" cy="66.8" r=".8" fill="#fff" opacity=".8"/>';
+      s += '<path d="M' + (x - 5.4) + ' 62.5 Q' + x + ' 56.8 ' + (x + 5.4) + ' 62.5" fill="none" stroke="#2b2350" stroke-width="1.4" stroke-linecap="round"/>';   // Lidstrich
+      if (H.typ === 'maedchen') {           // Wimpern außen
+        const d = i ? 1 : -1;
+        s += '<path d="M' + (x + d * 4.6) + ' 60.4 l' + (d * 2.4) + ' -2 M' + (x + d * 5.6) + ' 62.2 l' + (d * 2.6) + ' -.8" stroke="#2b2350" stroke-width="1.2" stroke-linecap="round"/>';
+      }
+      s += '<path d="M' + (x - 5) + ' ' + (i ? 54.5 : 55) + ' Q' + x + ' 51.5 ' + (x + 5) + ' ' + (i ? 55 : 54.5) + '" fill="none" stroke="' + braue + '" stroke-width="' + (H.typ === 'maedchen' ? 1.6 : 2.2) + '" stroke-linecap="round"/>';
+    });
+    return s;
+  }
+  function mund(a) {
+    switch (a.mund) {
+      case 'lachen': return '<path d="M52.5 73.5 Q60 74.5 67.5 73.5 Q66 82 60 82 Q54 82 52.5 73.5Z" fill="#7a2a3e"/><path d="M55.5 79.5 Q60 77 64.5 79.5 Q62.5 82 60 82 Q57.5 82 55.5 79.5Z" fill="#ff7d93"/><path d="M53.5 74 Q60 75.5 66.5 74 L66 75.6 Q60 77 54 75.6Z" fill="#fff"/>';
+      case 'grinsen': return '<path d="M50 72.5 Q60 77 70 72.5 Q67 80.5 60 80.5 Q53 80.5 50 72.5Z" fill="#7a2a3e"/><path d="M51.5 73.4 Q60 77.2 68.5 73.4 L67.6 75.6 Q60 78.6 52.4 75.6Z" fill="#fff"/>';
+      case 'zahnluecke': return '<path d="M52 73.5 Q60 75.5 68 73.5 Q66 80.5 60 80.5 Q54 80.5 52 73.5Z" fill="#7a2a3e"/><path d="M53.2 74.2 L58.6 75.2 L58.6 77 L53.8 76Z M61.4 75.2 L66.8 74.2 L66.2 76 L61.4 77Z" fill="#fff"/>';
+      case 'frech': return '<path d="M53 75 Q60 79 67 73" fill="none" stroke="#2b2350" stroke-width="2.2" stroke-linecap="round"/><path d="M61 77.4 Q63.5 82.5 66 77" fill="#ff7d93" stroke="#d9586f" stroke-width="1"/>';
+      default: return '<path d="M53 74 Q60 80.5 67 74" fill="none" stroke="#2b2350" stroke-width="2.2" stroke-linecap="round"/>';
+    }
+  }
+  function sommersprossen() {
+    return [[42, 70], [45, 72.5], [39, 72.8], [44, 68.4], [78, 70], [75, 72.5], [81, 72.8], [76, 68.4]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r=".85" fill="#b5653a" opacity=".55"/>').join('');
+  }
+
+  /* ---------- Haarschmuck ---------- */
+  function schmuck(a, H) {
+    const f = H.schmuckFarbe, k = H.dunkler(f === '#ffffff' ? '#cfc8e6' : f, .7);
+    switch (a.schmuck) {
+      case 'schleife': return '<g transform="translate(80 38) rotate(15)"><path d="M0 0 L-12 -8 Q-15 0 -12 8Z M0 0 L12 -8 Q15 0 12 8Z" fill="' + f + '" stroke="' + k + '" stroke-width="1.4" stroke-linejoin="round"/><circle r="3.4" fill="' + f + '" stroke="' + k + '" stroke-width="1.4"/></g>';
+      case 'haarreif': return '<path d="M33.5 56 Q35 33 60 31.5 Q85 33 86.5 56" fill="none" stroke="' + k + '" stroke-width="5.5" stroke-linecap="round"/><path d="M33.5 56 Q35 33 60 31.5 Q85 33 86.5 56" fill="none" stroke="' + f + '" stroke-width="3.5" stroke-linecap="round"/>';
+      case 'spange': return '<polygon transform="translate(78 47) rotate(12)" points="0,-6 1.8,-1.9 6,-1.9 2.6,1 3.8,5.6 0,3 -3.8,5.6 -2.6,1 -6,-1.9 -1.8,-1.9" fill="' + f + '" stroke="' + k + '" stroke-width="1.2" stroke-linejoin="round"/>';
+      case 'blume': return '<g transform="translate(81 42)">' + [0, 72, 144, 216, 288].map(w => '<ellipse rx="3.6" ry="5.4" cy="-4.6" fill="' + f + '" stroke="' + k + '" stroke-width="1" transform="rotate(' + w + ')"/>').join('') + '<circle r="3" fill="#fff3a6" stroke="#e0b800" stroke-width="1"/></g>';
+      case 'stirnband': return '<path d="M33 52 Q60 40 87 52 L87.6 57 Q60 45 32.4 57Z" fill="' + f + '" stroke="' + k + '" stroke-width="1.3" stroke-linejoin="round"/>';
+      case 'kappe': return '<path d="M32 50 Q32 27 60 27 Q88 27 88 50 Q60 44 32 50Z" fill="' + f + '" stroke="' + k + '" stroke-width="1.6"/><path d="M32 50 Q60 43 88 50 Q96 51 100 55 Q80 51 60 52 Q40 52 32 50Z" fill="' + H.dunkler(f === '#ffffff' ? '#e6e1f2' : f, .82) + '" stroke="' + k + '" stroke-width="1.4"/><circle cx="60" cy="27.5" r="2.4" fill="' + k + '"/>';
+      default: return '';
+    }
+  }
+
+  /* typ für ältere Avatare ohne Angabe: aus der Frisur schließen */
+  function typVon(a) {
+    if (a.typ === 'maedchen' || a.typ === 'junge') return a.typ;
+    const f = FRISUREN[a.frisur];
+    return f && f.fuer === 'maedchen' ? 'maedchen' : 'junge';
+  }
+
+  /* Ebenen für ZZ.kunst.avatar. H kommt von dort (iK = Haar-Verlauf, iH = Haut-Verlauf, kHaar, kHaut, Farbfunktionen). */
+  function vorbereiten(a, H) {
+    H.typ = typVon(a);
+    H.schmuckFarbe = a.schmuckFarbe || '#ff5c7a';
+    return FRISUREN[a.frisur] || FRISUREN.kurz;
+  }
+  function hinten(a, H) {
+    const f = vorbereiten(a, H);
+    // Hals (vor dem Umhang gezeichnet, darum hier)
+    return (f.hinten ? f.hinten(H) : '') + '<rect x="53.5" y="82" width="13" height="13" rx="4" fill="url(#' + H.iH + ')" stroke="' + H.kHaut + '" stroke-width="1.5"/>';
+  }
+  function vorne(a, H) {
+    const f = vorbereiten(a, H);
+    let s = '';
+    s += [33.5, 86.5].map(x => '<ellipse cx="' + x + '" cy="66" rx="4.6" ry="6.4" fill="url(#' + H.iH + ')" stroke="' + H.kHaut + '" stroke-width="1.5"/><path d="M' + x + ' 63 q' + (x < 60 ? 1.6 : -1.6) + ' 3 0 6" stroke="' + H.kHaut + '" stroke-width="1" fill="none"/>').join('');
+    s += '<path d="M33 60 Q33 33 60 34 Q87 33 87 60 Q87 78 76 85 Q68 90 60 90 Q52 90 44 85 Q33 78 33 60Z" fill="url(#' + H.iH + ')" stroke="' + H.kHaut + '" stroke-width="1.8"/>';
+    s += augen(a, H);
+    s += '<path d="M58.6 69.2 Q60 70.8 61.4 69.2" fill="none" stroke="' + H.kHaut + '" stroke-width="1.4" stroke-linecap="round"/>';   // Nase
+    s += '<ellipse cx="43" cy="73" rx="5" ry="3.2" fill="#ff7d93" opacity="' + (H.typ === 'maedchen' ? .5 : .35) + '"/><ellipse cx="77" cy="73" rx="5" ry="3.2" fill="#ff7d93" opacity="' + (H.typ === 'maedchen' ? .5 : .35) + '"/>';
+    if (a.sommersprossen) s += sommersprossen();
+    s += mund(a);
+    s += f.vorne(H);
+    s += schmuck(a, H);
+    return s;
+  }
+
+  // Reihenfolge im Editor: erst typische für dieses Kind, dann für alle, dann die übrigen
+  const frisurenFuer = typ => reihenfolge.filter(id => FRISUREN[id].fuer === typ)
+    .concat(reihenfolge.filter(id => FRISUREN[id].fuer === 'beide'), reihenfolge.filter(id => FRISUREN[id].fuer !== typ && FRISUREN[id].fuer !== 'beide'));
+
+  /* Standard für neue Kinder */
+  const STANDARD = { typ: 'junge', haut: HAUT[2], haar: HAAR[2][0], frisur: 'kurz', augen: AUGEN[0][0], mund: 'laecheln', sommersprossen: false, schmuck: 'keiner', schmuckFarbe: SCHMUCKFARBE[0] };
+
+  window.ZZ = window.ZZ || {};
+  ZZ.aussehen = { HAUT, HAAR, AUGEN, MUND, SCHMUCK, SCHMUCKFARBE, FRISUREN, STANDARD, frisur, frisurenFuer, typVon, hinten, vorne,
+    get frisuren() { return reihenfolge.slice(); } };
+})();
+
+</script>
+<script>/* grafik/avatar-editor.js */
+/* =====================================================================
+   ZAHLENZAUBER – Avatar-Editor (Aussehen des Kindes)
+   Eine Oberfläche für alle Stellen: Kind erstellen/bearbeiten im Spiel, Elternbereich im Spiel,
+   Elternportal (eltern.html). Bringt sein eigenes kleines CSS mit (Klassen ae-…).
+
+   ZZ.avatarEditor(ziel, a, opt)   ziel = Element, a = Avatar-Objekt (wird direkt geändert)
+     opt.roben     Liste erlaubter Umhangfarben (weglassen = keine Umhang-Auswahl)
+     opt.extra     Werte nur für die Vorschau (z. B. { rang, hut, brille })
+     opt.vorschau  Element für die große Vorschau (weglassen = eigene oben im Editor)
+     opt.aenderung(a)  wird nach jeder Änderung aufgerufen
+   Auswahl-Listen kommen aus grafik/avatar.js (ZZ.aussehen).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const CSS = '.ae-gruppe{margin:0 0 14px}.ae-titel{display:block;font-weight:800;margin:0 0 6px;font-size:.95rem}' +
+    '.ae-wahlen{display:flex;flex-wrap:wrap;gap:7px}' +
+    '.ae-wahl{font:inherit;cursor:pointer;border:3px solid transparent;border-radius:14px;background:#f1eefb;padding:0;min-width:42px;min-height:42px;-webkit-tap-highlight-color:transparent}' +
+    '.ae-wahl.an{border-color:#8e5bea;box-shadow:0 0 0 2px #fff inset}' +
+    '.ae-farbe{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}' +
+    '.ae-bild{width:80px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-size:.7rem;font-weight:700;color:#4a4270;padding:2px 2px 3px;overflow:hidden;line-height:1.1;text-align:center}' +
+    '.ae-bild svg{width:60px;height:52px;display:block;flex:0 0 auto}' +
+    '.ae-gross{width:auto;height:auto;padding:6px 14px 6px 6px;flex-direction:row;gap:8px;font-size:.95rem}' +
+    '.ae-gross svg{width:56px;height:56px}' +
+    '.ae-vorschau svg{width:170px;height:auto;display:block;margin:0 auto 10px}';
+  let cssDa = false;
+  function cssEinfuegen() {
+    if (cssDa || !document.head) return; cssDa = true;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  // Nur der Kopf (für die kleinen Auswahlbilder)
+  function kopf(a) {
+    return ZZ.kunst.avatar(Object.assign({}, a, { hut: 'keiner', rang: 0, nurKopf: true }), 'ae-kopf').replace('viewBox="0 0 120 165"', 'viewBox="14 6 92 92"');
+  }
+
+  function avatarEditor(ziel, a, opt) {
+    opt = opt || {};
+    cssEinfuegen();
+    const X = ZZ.aussehen;
+    Object.keys(X.STANDARD).forEach(k => { if (a[k] === undefined) a[k] = k === 'typ' ? X.typVon(a) : X.STANDARD[k]; });
+
+    function zeichnen() {
+      const typ = a.typ;
+      const gruppen = [
+        { titel: 'Ich bin …', key: 'typ', art: 'gross', werte: [['maedchen', 'ein Mädchen'], ['junge', 'ein Junge']],
+          bild: v => kopf(Object.assign({}, a, { typ: v, frisur: X.FRISUREN[a.frisur].fuer === v || X.FRISUREN[a.frisur].fuer === 'beide' ? a.frisur : X.frisurenFuer(v)[0] })) },
+        { titel: 'Hautfarbe', key: 'haut', art: 'farbe', werte: X.HAUT.map(c => [c, 'Hautton']) },
+        { titel: 'Frisur', key: 'frisur', art: 'bild', werte: X.frisurenFuer(typ).map(id => [id, X.FRISUREN[id].name]), bild: v => kopf(Object.assign({}, a, { frisur: v })) },
+        { titel: 'Haarfarbe', key: 'haar', art: 'farbe', werte: X.HAAR },
+        { titel: 'Augenfarbe', key: 'augen', art: 'farbe', werte: X.AUGEN },
+        { titel: 'Mund', key: 'mund', art: 'bild', werte: X.MUND, bild: v => kopf(Object.assign({}, a, { mund: v })) },
+        { titel: 'Sommersprossen', key: 'sommersprossen', art: 'bild', werte: [[false, 'Ohne'], [true, 'Mit']], bild: v => kopf(Object.assign({}, a, { sommersprossen: v })) },
+        { titel: 'Haarschmuck', key: 'schmuck', art: 'bild', werte: X.SCHMUCK, bild: v => kopf(Object.assign({}, a, { schmuck: v })) },
+        { titel: 'Farbe für Schleifen und Bänder', key: 'schmuckFarbe', art: 'farbe', werte: X.SCHMUCKFARBE.map(c => [c, 'Farbe']) }
+      ];
+      if (opt.roben && opt.roben.length) gruppen.push({ titel: 'Umhang', key: 'robe', art: 'farbe', werte: opt.roben.map(c => [c, 'Umhang']) });
+
+      let h = opt.vorschau ? '' : '<div class="ae-vorschau"></div>';
+      gruppen.forEach((g, gi) => {
+        h += '<div class="ae-gruppe"><span class="ae-titel">' + esc(g.titel) + '</span><div class="ae-wahlen">';
+        g.werte.forEach((w, wi) => {
+          const v = Array.isArray(w) ? w[0] : w, name = Array.isArray(w) ? w[1] : String(w), an = a[g.key] === v;
+          const cls = 'ae-wahl' + (g.art === 'farbe' ? ' ae-farbe' : ' ae-bild') + (g.art === 'gross' ? ' ae-gross' : '') + (an ? ' an' : '');
+          h += '<button type="button" class="' + cls + '" data-g="' + gi + '" data-w="' + wi + '" aria-label="' + esc(g.titel + ': ' + name) + '" aria-pressed="' + an + '"' +
+            (g.art === 'farbe' ? ' style="background:' + esc(v) + '"' : '') + '>' + (g.bild ? g.bild(v) : '') + (g.art !== 'farbe' ? '<span>' + esc(name) + '</span>' : '') + '</button>';
+        });
+        h += '</div></div>';
+      });
+      ziel.innerHTML = h;
+      ziel.querySelectorAll('.ae-wahl').forEach(b => {
+        b.onclick = () => {
+          const g = gruppen[+b.getAttribute('data-g')], w = g.werte[+b.getAttribute('data-w')];
+          const v = Array.isArray(w) ? w[0] : w;
+          a[g.key] = v;
+          // Wechsel Mädchen/Junge: passende Frisur vorschlagen, wenn die bisherige typisch für das andere ist
+          if (g.key === 'typ') { const f = X.FRISUREN[a.frisur]; if (!f || (f.fuer !== v && f.fuer !== 'beide')) a.frisur = X.frisurenFuer(v)[0]; }
+          zeichnen();
+          if (opt.aenderung) opt.aenderung(a);
+        };
+      });
+      vorschau();
+    }
+    function vorschau() {
+      const v = opt.vorschau || ziel.querySelector('.ae-vorschau');
+      if (v) v.innerHTML = ZZ.kunst.avatar(Object.assign({ hut: 'zauberhut', robe: '#4d8bff', zauber: '#ffd23f' }, a, opt.extra || {}), 'avatar gross');
+    }
+    zeichnen();
+    return { neuZeichnen: zeichnen };
+  }
+
+  window.ZZ = window.ZZ || {};
+  ZZ.avatarEditor = avatarEditor;
 })();
 
 </script>
@@ -3031,9 +3284,7 @@ ZZ.welt = ZZ.welt || {};
       { id: '#ff8fc7', name: 'Blüten', preis: 25 }, { id: '#b6ff3f', name: 'Blitz', preis: 30 }, { id: '#ffffff', name: 'Sternenlicht', preis: 50, rang: 3 }
     ]
   };
-  W.HAUT = ['#f9dcc4', '#f2c9a0', '#d9a066', '#a8714a', '#6e4428'];
-  W.HAAR = ['#2b1d14', '#6b3e1f', '#c8772e', '#f2d16b', '#d94b2b', '#8e5bea'];
-  W.FRISUR = [['kurz', 'Kurz'], ['lang', 'Lang'], ['zoepfe', 'Zöpfe'], ['locken', 'Locken']];
+  // Haut, Haare, Frisuren usw.: grafik/avatar.js (ZZ.aussehen)
 
   W.STANDARD = { brille: 'keine', muster: 'keins' };
 })(ZZ.welt);
@@ -6250,6 +6501,18 @@ ZZ.server = {
     if (lok.length !== Object.keys(b).length) return true;
     return lok.some(p => b[p.id] !== kanon(p));
   }
+  /* Felder, die Eltern im Portal ändern (eltern.html): Hat nur eine Seite sie seit dem letzten Abgleich
+     geändert, gilt diese Änderung – auch wenn sonst der andere Stand gewinnt (Kind hat weitergespielt). */
+  const ELTERN_FELDER = ['avatar'];
+  function elternFelderUebernehmen(sieger, lokal, server, basisKanon) {
+    let bp = null; try { bp = basisKanon ? JSON.parse(basisKanon) : null; } catch (e) { bp = null; }
+    if (!bp) return;
+    ELTERN_FELDER.forEach(f => {
+      const kb = kanon(bp[f]), kl = kanon(lokal[f]), ks = kanon(server[f]);
+      const neu = kl === kb && ks !== kb ? server[f] : ks === kb && kl !== kb ? lokal[f] : undefined;
+      if (neu !== undefined && kanon(sieger.p[f]) !== kanon(neu)) sieger.p[f] = JSON.parse(JSON.stringify(neu));   // in place: Z.P bleibt dasselbe Objekt
+    });
+  }
   /* Drei-Wege-Zusammenführung pro Profil. Ergebnis: Liste mit Einträgen { p, quelle: 'lokal'|'server' } */
   function zusammenfuehren(server, lokalRoh) {
     const basis = basisLesen();
@@ -6263,7 +6526,11 @@ ZZ.server = {
       if (l && s) {
         if (l.k === s.k || s.k === b) erg.push({ p: l.roh, quelle: 'lokal' });          // gleich oder nur hier geändert
         else if (l.k === b) erg.push({ p: s.p, quelle: 'server' });                     // nur im Konto geändert
-        else erg.push(aufgabenVon(s.p) > aufgabenVon(l.roh) ? { p: s.p, quelle: 'server' } : { p: l.roh, quelle: 'lokal' });
+        else {                                                                           // auf beiden Seiten geändert
+          const sieger = aufgabenVon(s.p) > aufgabenVon(l.roh) ? { p: s.p, quelle: 'server' } : { p: l.roh, quelle: 'lokal' };
+          elternFelderUebernehmen(sieger, l.roh, s.p, b);
+          erg.push(sieger);
+        }
       } else if (l) { if (b === undefined || l.k !== b) erg.push({ p: l.roh, quelle: 'lokal' }); }   // sonst: auf anderem Gerät gelöscht
       else if (b === undefined || s.k !== b) erg.push({ p: s.p, quelle: 'server' });                  // sonst: hier gelöscht
     });
@@ -6332,6 +6599,7 @@ ZZ.server = {
   async function zusammen(row, anlass) {
     const st = Number(row.stand) || 0;
     const server = (row.daten && row.daten.profile) || [];
+    const vorher = kanon(normiert(Z.D.profile || []));          // vor dem Zusammenführen (es ändert Eltern-Felder in place)
     const erg = zusammenfuehren(server, Z.D.profile || []);
     const neu = erg.map(e => e.p);
     // Muss das gerade gespielte Kind ausgetauscht oder entfernt werden? Nur wenn es ruhig ist.
@@ -6339,7 +6607,6 @@ ZZ.server = {
     const aktivWechselt = !!P && (!eintrag || eintrag.quelle === 'server');
     if (aktivWechselt && !ruhig()) { spaeter = true; return; }
     // lokal anwenden (synchron, damit keine Änderung dazwischen verloren geht)
-    const vorher = kanon(normiert(Z.D.profile || []));
     Z.D.profile = neu;
     if (aktivWechselt) { Z.P = eintrag ? eintrag.p : null; Z.D.aktiv = Z.P ? Z.P.id : null; }
     const lokalAnders = kanon(normiert(neu)) !== vorher;
@@ -6506,7 +6773,7 @@ ZZ.server = {
 (function () {
   'use strict';
   const G = ZZ.spiel, Z = G.zustand, B = ZZ.balance;
-  const { SHOP, HAUT, HAAR, FRISUR, STANDARD } = ZZ.welt;
+  const { SHOP } = ZZ.welt;
   const $ = (...a) => G.$(...a);
   const av = (...a) => G.av(...a);
   const el = (...a) => G.el(...a);
@@ -6544,27 +6811,18 @@ ZZ.server = {
   /* ===== Avatar erstellen / bearbeiten ===== */
   function erstellen(profil) {
     zeige('s-erstellen');
-    const a = Object.assign({ haut: HAUT[1], haar: HAAR[1], frisur: 'kurz', robe: '#4d8bff', hut: 'zauberhut', zauber: '#ffd23f' }, profil ? profil.avatar : {});
+    const a = Object.assign({}, ZZ.aussehen.STANDARD, { robe: '#4d8bff', hut: 'zauberhut', zauber: '#ffd23f' }, profil ? profil.avatar : {});
+    if (!(profil && profil.avatar && profil.avatar.typ)) a.typ = ZZ.aussehen.typVon(profil ? profil.avatar || {} : {});   // ältere Avatare: aus der Frisur
     // Neues Profil: keine Klasse vorauswählen, das Kind (oder die Eltern) muss bewusst wählen
     let klasse = profil ? profil.klasse : null;
     $('#e-titel').textContent = profil ? 'Zauberer bearbeiten' : 'Erschaffe deinen Zauberer';
     $('#e-name').value = profil ? profil.name : '';
-    const vorschau = () => { $('#e-vorschau').innerHTML = ZZ.kunst.avatar(Object.assign({}, STANDARD, a, { rang: profil ? rang(profil) : 0 }), 'avatar gross'); };
-    const reihe = (ziel, werte, key, farbe) => {
-      const c = $(ziel); c.innerHTML = '';
-      werte.forEach(w => {
-        const v = Array.isArray(w) ? w[0] : w;
-        const b = el('button', 'wahl' + (farbe ? ' farbe' : '') + (a[key] === v ? ' an' : ''), farbe ? '' : esc(w[1]));
-        if (farbe) b.style.background = v;
-        b.setAttribute('aria-label', Array.isArray(w) ? w[1] : v);
-        b.onclick = () => { a[key] = v; reihe(ziel, werte, key, farbe); vorschau(); };
-        c.appendChild(b);
-      });
-    };
-    reihe('#e-haut', HAUT, 'haut', true);
-    reihe('#e-haar', HAAR, 'haar', true);
-    reihe('#e-frisur', FRISUR, 'frisur', false);
-    reihe('#e-robe', SHOP.robe.filter(r => r.preis === 0 || (profil && profil.besitz.robe.indexOf(r.id) >= 0)).map(r => r.id), 'robe', true);
+    // Aussehen: gemeinsamer Editor (grafik/avatar-editor.js), Umhang nur kostenlose oder schon gekaufte
+    ZZ.avatarEditor($('#e-aussehen'), a, {
+      vorschau: $('#e-vorschau'),
+      extra: { rang: profil ? rang(profil) : 0 },
+      roben: SHOP.robe.filter(r => r.preis === 0 || (profil && profil.besitz.robe.indexOf(r.id) >= 0)).map(r => r.id)
+    });
     const kl = $('#e-klasse'); kl.innerHTML = '';
     [1, 2, 3, 4].forEach(k => {
       const b = el('button', 'wahl breit' + (k === klasse ? ' an' : ''), 'Klasse ' + k);
@@ -6581,7 +6839,6 @@ ZZ.server = {
       qw.appendChild(b);
     }); };
     quartale();
-    vorschau();
     const wackel = e => { e.classList.add('wackeln'); setTimeout(() => e.classList.remove('wackeln'), 500); };
     $('#e-fertig').onclick = () => {
       const name = $('#e-name').value.trim();
@@ -7218,6 +7475,10 @@ ZZ.server = {
   function eltern() {
     zeige('s-eltern');
     $('#el-name').textContent = Z.P.name;
+    // Aussehen ändern (gemeinsamer Editor aus grafik/avatar-editor.js)
+    const ab = $('#el-aussehen');
+    ab.innerHTML = ZZ.kunst.avatar(G.av(Z.P), 'avatar mini') + '<button class="knopf hell" id="el-aussehen-los">Aussehen ändern</button>';
+    $('#el-aussehen-los').onclick = () => aussehenAendern(Z.P, eltern);
     const kl = $('#el-klasse'); kl.innerHTML = '';
     [1, 2, 3, 4].forEach(k => {
       const b = el('button', 'wahl breit' + (Z.P.klasse === k ? ' an' : ''), 'Klasse ' + k);
@@ -7309,6 +7570,16 @@ ZZ.server = {
   }
 
 
+  /* Aussehen eines Kindes ändern: Kopie bearbeiten, erst bei „Speichern“ übernehmen */
+  function aussehenAendern(p, danach) {
+    const a = JSON.parse(JSON.stringify(p.avatar || {}));
+    const k = overlay('<h2>Aussehen von ' + esc(p.name) + '</h2><div class="ae-ziel"></div>' +
+      '<div class="reihe"><button class="knopf gruen" id="ae-ok">Speichern</button><button class="knopf hell" id="ae-ab">Abbrechen</button></div>', 'fest breit');
+    ZZ.avatarEditor(k.querySelector('.ae-ziel'), a, { extra: { rang: G.rang(p) }, roben: p.besitz.robe });
+    k.querySelector('#ae-ab').onclick = schliesseOverlay;
+    k.querySelector('#ae-ok').onclick = () => { p.avatar = a; speichern(); schliesseOverlay(); if (danach) danach(); };
+  }
+
   /* „Zu schwer“-Rückmeldungen anzeigen und per E-Mail verschicken (ohne Namen des Kindes) */
   const datumKurz = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); };
   function rueckmeldungen() {
@@ -7386,7 +7657,7 @@ ZZ.server = {
     $('#el-speicherfehler').hidden = !ZZ.speicherFehler;
   }
 
-  Object.assign(G, { eltern, elternTor });
+  Object.assign(G, { aussehenAendern, eltern, elternTor });
 })();
 
 </script>
