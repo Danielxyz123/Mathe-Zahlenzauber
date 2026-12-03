@@ -5,9 +5,9 @@
    ===================================================================== */
 (function () {
   'use strict';
-  const TESTDATEIEN = ['engine.test.js', 'module.test.js', 'lernstand.test.js', 'spiel.test.js'];
+  const TESTDATEIEN = ['engine.test.js', 'module.test.js', 'lernstand.test.js', 'schema.test.js', 'welten.test.js', 'spiel.test.js'];
   // Ohne Oberfläche nutzbar: Engine, Balance, Grafik (für Aufgabenbilder), Lehrplan, Module, Plus-Rechnungen
-  const REIN = /^(kern\/engine|kern\/balance|grafik\/|daten\/lehrplan|modules\/|kern\/lernprotokoll|kern\/lernstand|kern\/spielzeiten|kern\/training)/;
+  const REIN = /^(kern\/engine|kern\/schema|kern\/balance|daten\/welten\/|grafik\/|daten\/lehrplan|modules\/|kern\/lernprotokoll|kern\/lernstand|kern\/spielzeiten|kern\/training)/;
 
   const laden = src => new Promise((ok, fehler) => {
     const s = document.createElement('script'); s.src = src;

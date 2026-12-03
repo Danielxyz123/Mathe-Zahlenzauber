@@ -30,6 +30,7 @@
   }
   function plusRegeln(kind) { w.ZZ.spiel.zustand.kampf = null; const c = { nutzer: 'u1', plus: true, kinder: {} }; c.kinder[w.ZZ.spiel.zustand.P.id] = kind || {}; localStorage.setItem('zahlenzauber.regeln', JSON.stringify(c)); }
   const gebiete = () => w.ZZ.welt.GEBIETE;
+  const karteVon = g => w.document.querySelector('#gebiete .g-' + g.id);
   const offeneOverlays = () => w.document.querySelectorAll('.overlay, .spielpause').length;
   function aufraeumen() {
     const G = w.ZZ.spiel; localStorage.removeItem('zahlenzauber.regeln');
@@ -55,7 +56,7 @@
       try {
         G.starteKampf(g, false);
         const K = G.zustand.kampf, B = w.ZZ.balance.kampf; wahr(!!K, 'kein Kampf');
-        gleich(K.hpMax, K.event ? B.hpEvent : B.hpNormal[0]);       // Event-Monster haben eigene LP
+        gleich(K.hpMax, K.event ? B.hpEvent : g.hp.normal);       // Event-Monster haben eigene LP
         wahr(!!K.aufgabe, 'keine Aufgabe');
       } finally { aufraeumen(); }
     });
@@ -137,6 +138,27 @@
         const K = G.zustand.kampf;
         for (let i = 0; i < 10; i++) { gleich(K.aufgabe.modul.id, m.id, 'Aufgabe ' + i); G.naechsteAufgabe(); }
       } finally { aufraeumen(); }
+    });
+    test('Meisterprüfung: erst nach dem Boss, stärkerer Boss, Stufe steigt', () => {
+      const G = w.ZZ.spiel, P = G.zustand.P, g = gebiete()[0], st = G.gebiet(g.id);
+      try {
+        st.boss = false; G.karte();
+        falsch(karteVon(g).textContent.indexOf('Meisterprüfung') >= 0, 'Knopf vor dem Boss');
+        st.boss = true; G.karte();
+        const knopf = [].filter.call(karteVon(g).querySelectorAll('button'), b => b.textContent.indexOf('Meisterprüfung 1') >= 0)[0];
+        wahr(knopf, 'kein Meister-Knopf'); knopf.click();
+        const K = G.zustand.kampf; wahr(K && K.boss && K.extra && K.extra.meister === 1, 'kein Meisterkampf');
+        gleich(K.hpMax, w.ZZ.meister.hpFuer(g, 1)); wahr(K.hpMax > g.hp.boss);
+        const vorher = P.muenzen; G.sieg(); G.schliesseOverlay();
+        gleich(st.meister, 1); wahr(P.muenzen - vorher >= w.ZZ.meister.muenzenFuer(1), 'keine Meister-Münzen');
+        G.karte(); wahr(karteVon(g).textContent.indexOf('Meisterprüfung 2') >= 0, 'nächste Stufe fehlt');
+        gleich(w.ZZ.meister.hpFuer(g, 500), w.ZZ.balance.meister.hpMax, 'Obergrenze');
+      } finally { st.boss = false; delete st.meister; aufraeumen(); }
+    });
+    test('neues Kind hat die aktuelle Spielstand-Version', () => gleich(w.ZZ.spiel.zustand.P.version, w.ZZ.schema.VERSION));
+    test('Zauberwesen: alle Fundorte sind echte Welten', () => {
+      const ids = gebiete().map(g => g.id);
+      w.ZZ.welt.WESEN.forEach(x => x.gebiete.forEach(id => wahr(ids.indexOf(id) >= 0, x.id + ': ' + id)));
     });
     test('Pflicht-Mission: normaler Kampf erst nach der Mission', () => {
       const G = w.ZZ.spiel, P = G.zustand.P, m = w.ZZ.aktiveModule(P)[2];

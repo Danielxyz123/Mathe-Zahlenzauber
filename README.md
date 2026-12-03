@@ -191,7 +191,7 @@ grafik/
   kunst.js          Avatar, Monster, Landschaften, Münzen, Medaillen
   wesen.js          Baukasten für die Zauberwesen (Körper, Ohren, Schwanz, Extras)
 daten/              Reine Spieldaten ohne Logik
-  gebiete.js        Gebiete der Karte und ihre Monster
+  welten/           Eine Datei pro Welt (Monster, Lebenspunkte, Landschaft); _basis.js = Anmeldung
   laden.js          Artikel, Preise, Haut-/Haarfarben, Frisuren
   raenge.js         Ränge des Avatars
   abzeichen.js      Abzeichen
@@ -229,7 +229,7 @@ Oberfläche, Bildschirme und `kern/start.js`.
 | das Tempo/die Schwierigkeit anpassen | `kern/balance.js` |
 | ein neues Aufgabenmodul              | `modules/_vorlage.js` kopieren + in `index.html` eintragen |
 | einen Artikel im Laden ergänzen      | `daten/laden.js` (Zeichnung in `grafik/kunst.js` oder per `ZZ.item`) |
-| ein neues Gebiet oder Monster        | `daten/gebiete.js` (+ Landschaft in `grafik/kunst.js`) |
+| eine neue Welt oder Monster          | neue Datei in `daten/welten/` (Vorlage: eine vorhandene Welt) + Zeile in `index.html` |
 | eine neue Tierart                    | `tiere/dino.js` kopieren + in `index.html` eintragen |
 | ein neues Event (Ostern, Halloween)  | `events/herbst.js` kopieren + in `index.html` eintragen |
 | ein neues Abzeichen                  | `daten/abzeichen.js` oder `ZZ.abzeichen({...})` in einer Erweiterung |
@@ -282,7 +282,8 @@ Hilfsfunktionen des Spiels stehen unter `ZZ.ui` bereit (overlay, toast, speicher
 Spielstände liegen im `localStorage` des Browsers (Schlüssel `zahlenzauber.v1`), alle
 Profile zusammen unter diesem einen Schlüssel. Ohne Elternkonto werden keine Daten an
 einen Server geschickt. Gespeichert wird laufend, z. B. nach jeder Antwort. Ältere Spielstände werden
-beim Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
+beim Laden automatisch angepasst: Jedes Profil trägt eine Versionsnummer, `kern/schema.js`
+beschreibt alle Felder und baut alte Stände Schritt für Schritt um (getestet in `tests/schema.test.js`).
 
 **Speicherdatei** (`kern/sicherung.js`, Chrome/Edge am Computer, File System Access API):
 - *Elternbereich → Speicherdatei anlegen* wählt eine Datei; danach wird jeder Spielstand
@@ -318,7 +319,7 @@ beim Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
   Fehlende Felder bekommen Standardwerte, damit das Spiel sicher startet.
 - Dateiaufbau: `{ "app": "zahlenzauber", "format": 1, "exportiert": "…", "daten": { … } }`.
   Ändert sich der Aufbau, `FORMAT` in `kern/sicherung.js` erhöhen und die Umstellung
-  in `migriere` ergänzen.
+  in `kern/schema.js` ergänzen (Profilaufbau: dort `VERSION` erhöhen und einen Schritt anhängen).
 - Der Elternbereich zeigt, wann zuletzt gesichert wurde (Erinnerung nach 30 Tagen), und
   bittet den Browser, die Daten dauerhaft aufzubewahren (`navigator.storage.persist()`).
 - Schlägt das Speichern fehl (Speicher voll, privates Fenster), erscheint ein Hinweis im

@@ -32,11 +32,10 @@
      abbrechen (Andockpunkt 'kampfVorher': Lernzeit vorbei, Pflicht-Mission …). */
   function starteKampf(g, boss, extra) {
     if (ZZ.ausloesen('kampfVorher', { P: Z.P, g, boss, extra: extra || null, abbrechen: false }).abbrechen) return;
-    const gi = GEBIETE.indexOf(g);
     const artId = boss ? g.boss : ZZ.h.wahl(g.monster);
     const K = B.kampf;
-    const hp = boss ? K.hpBoss[gi] : K.hpNormal[gi];
-    Z.kampf = { tierStart: Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null, g, boss, artId, art: MONSTER[artId], hp, hpMax: hp, herzen: K.herzen, herzenMax: K.herzen, wut: false, serie: 0, richtig: 0, falsch: 0, aufgabe: null, letzte: null, sperre: false, eingabe: '', mission: extra && extra.mission || null };
+    const hp = boss ? g.hp.boss : g.hp.normal;
+    Z.kampf = { tierStart: Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null, g, boss, artId, art: MONSTER[artId], hp, hpMax: hp, herzen: K.herzen, herzenMax: K.herzen, wut: false, serie: 0, richtig: 0, falsch: 0, aufgabe: null, letzte: null, sperre: false, eingabe: '', mission: extra && extra.mission || null, extra: extra || null };
     ZZ.ausloesen('kampfStart', { P: Z.P, kampf: Z.kampf, ui: ZZ.ui });
     if (Z.kampf.event) { Z.kampf.hp = Z.kampf.hpMax = K.hpEvent; }
     const art = Z.kampf.art;
@@ -274,7 +273,7 @@
     const tn = Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null;
     const ent = k.tierStart !== null && tn > k.tierStart ? entwicklungHtml(Z.P.begleiter, k.tierStart, tn) : '';
     const o = overlay('<div class="sieg-bild">' + ZZ.kunst.monster(k.art, 'monster gross huepft') + '</div><h2>' + k.art.name + ' ist weggehüpft</h2><p>Das war knapp. Du hast ' + k.richtig + ' Aufgaben richtig gelöst und bekommst ' + B.belohnung.muenzenNiederlage + ' Münzen fürs Üben.</p>' + ent + '<div class="reihe"><button class="knopf" id="nochmal">Nochmal versuchen</button><button class="knopf hell" id="zurkarte">Zur Karte</button></div>', 'fest');
-    o.querySelector('#nochmal').onclick = () => { schliesseOverlay(); starteKampf(k.g, k.boss); };
+    o.querySelector('#nochmal').onclick = () => { schliesseOverlay(); starteKampf(k.g, k.boss, k.extra); };
     o.querySelector('#zurkarte').onclick = () => { schliesseOverlay(); karte(); };
   }
 

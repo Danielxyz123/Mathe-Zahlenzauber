@@ -94,4 +94,9 @@ ZZ.welt = ZZ.welt || {};
       farben: [{ f: '#fff0b8', b: '#fffbef', a: '#b38bff' }, { f: '#ffe48a', b: '#fff8e0', a: '#9b6bff' }, { f: '#ffd86a', b: '#fff4d6', a: '#7fe3ff' }],
       teile: [T('spitz', 'buschig', ['funken']), T('spitz', 'buschig', ['funken', 'flecken']), T('spitz', 'buschig', ['maehne', 'krone', 'funken'])] }
   ];
+  // Welten können eigene Fundorte mitbringen (daten/welten/*.js, wesen: [...])
+  (W.GEBIETE || []).forEach(g => (g.wesen || []).forEach(id => {
+    const w = W.WESEN.filter(x => x.id === id)[0];
+    if (w && w.gebiete.indexOf(g.id) < 0) w.gebiete.push(g.id);
+  }));
 })(ZZ.welt);
