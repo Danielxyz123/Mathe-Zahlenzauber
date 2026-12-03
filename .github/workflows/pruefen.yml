@@ -1,0 +1,22 @@
+# Prüft bei jedem Push und Pull Request: Code-Prüfung (Safari 15) und alle Tests im unsichtbaren Browser.
+name: Prüfen
+on:
+  push:
+  pull_request:
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Werkzeuge installieren
+        run: npm install --no-audit --no-fund
+      - name: Code-Prüfung (ESLint, Safari 15)
+        run: npm run lint
+      - name: Browser installieren
+        run: npx playwright install --with-deps chromium
+      - name: Tests
+        run: npm test

@@ -102,6 +102,19 @@ Lernzeiten, Konto-Abgleich und das Spiel selbst (mit nachgemachtem Server, ohne
 Internet). Der Spielstand im Browser bleibt erhalten. Neue Testdatei: in
 `tests/lader.js` bei `TESTDATEIEN` eintragen.
 
+Bei jedem Push prüft GitHub automatisch (`.github/workflows/pruefen.yml`):
+Code-Prüfung mit ESLint (verbietet, was Safari 15 nicht kann) und alle Tests in
+einem unsichtbaren Chromium. Lokal mit Node genauso:
+
+```bash
+npm install
+npx playwright install chromium
+npm run lint
+npm test
+```
+
+Das Spiel selbst braucht keine Pakete; `package.json` ist nur für diese Werkzeuge.
+
 `index.html` lässt sich auch direkt per Doppelklick öffnen. Die Schriften
 (Fredoka, Nunito) kommen von Google Fonts; ohne Internet nimmt der Browser
 Ersatzschriften, das Spiel funktioniert trotzdem.
