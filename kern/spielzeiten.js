@@ -121,12 +121,9 @@
     try {
       const s = G.konto.sitzung(), z = await G.konto.zugang();
       if (!z) return;
-      const plus = await G.konto.anfrage('/rest/v1/rpc/mein_plus', { methode: 'POST', zugang: z, daten: {} });
-      let kinder = {};
-      if (plus && plus.aktiv) {
-        const r = await G.konto.anfrage('/rest/v1/eltern_einstellungen?select=einstellungen&user_id=eq.' + encodeURIComponent(s.nutzer.id), { zugang: z });
-        kinder = (r && r[0] && r[0].einstellungen && r[0].einstellungen.kinder) || {};
-      }
+      // Der Server prüft Plus und liefert die Einstellungen nur dann mit (supabase/plus.sql: meine_regeln)
+      const plus = await G.konto.anfrage('/rest/v1/rpc/meine_regeln', { methode: 'POST', zugang: z, daten: {} });
+      const kinder = (plus && plus.aktiv && plus.einstellungen && plus.einstellungen.kinder) || {};
       cacheSetzen({ nutzer: s.nutzer.id, plus: !!(plus && plus.aktiv), plusBis: plus && plus.bis || null, kinder, geholt: Date.now() });
       if (ruhigGenug()) pruefenUndZeigen();
     } catch (e) {

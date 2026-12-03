@@ -74,10 +74,32 @@ drop policy if exists "eigene Einstellungen lesen"   on public.eltern_einstellun
 drop policy if exists "eigene Einstellungen anlegen" on public.eltern_einstellungen;
 drop policy if exists "eigene Einstellungen ändern"  on public.eltern_einstellungen;
 drop policy if exists "eigene Einstellungen löschen" on public.eltern_einstellungen;
-create policy "eigene Einstellungen lesen"   on public.eltern_einstellungen for select to authenticated using (auth.uid() = user_id);
+-- Plus wird hier in der Datenbank geprüft, nicht im Browser: ohne gültiges Plus lassen sich
+-- Einstellungen weder lesen noch schreiben (sie bleiben gespeichert und gelten wieder nach Verlängerung).
+create policy "eigene Einstellungen lesen"   on public.eltern_einstellungen for select to authenticated using (auth.uid() = user_id and public.ich_plus());
 create policy "eigene Einstellungen anlegen" on public.eltern_einstellungen for insert to authenticated with check (auth.uid() = user_id and public.ich_plus());
 create policy "eigene Einstellungen ändern"  on public.eltern_einstellungen for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id and public.ich_plus());
 create policy "eigene Einstellungen löschen" on public.eltern_einstellungen for delete to authenticated using (auth.uid() = user_id);
+
+-- Grobe Formprüfung: { kinder: { <id>: {...} } }
+alter table public.eltern_einstellungen drop constraint if exists einstellungen_form;
+alter table public.eltern_einstellungen add constraint einstellungen_form check (
+  jsonb_typeof(einstellungen) = 'object'
+  and (einstellungen->'kinder' is null or jsonb_typeof(einstellungen->'kinder') = 'object'));
+
+-- Eine Abfrage für Spiel und Portal: Plus-Status und (nur bei Plus) die Einstellungen.
+-- Der Server entscheidet; der Browser bekommt ohne Plus gar keine Einstellungen.
+create or replace function public.meine_regeln() returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'aktiv', public.hat_plus(auth.uid()),
+    'bis',   (select bis from public.plus where user_id = auth.uid()),
+    'admin', public.ist_admin(),
+    'einstellungen', case when public.hat_plus(auth.uid())
+                          then (select einstellungen from public.eltern_einstellungen where user_id = auth.uid()) end);
+$$;
+revoke all on function public.meine_regeln() from public, anon;
+grant execute on function public.meine_regeln() to authenticated;
 
 drop trigger if exists einstellungen_geaendert on public.eltern_einstellungen;
 create trigger einstellungen_geaendert before update on public.eltern_einstellungen

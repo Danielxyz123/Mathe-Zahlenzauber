@@ -30,10 +30,9 @@
     try {
       const r = await rest('spielstaende?select=daten,stand&user_id=eq.' + encodeURIComponent(nid()));
       D.row = r && r[0] || null;
-      try { D.plus = await rpc('mein_plus'); } catch (e) { D.plus = { aktiv: false, fehlt: true }; }
-      D.einst = { kinder: {} };
-      const e = await rest('eltern_einstellungen?select=einstellungen&user_id=eq.' + encodeURIComponent(nid())).catch(() => null);
-      if (e && e[0] && e[0].einstellungen) D.einst = e[0].einstellungen;
+      // Plus prüft der Server; Einstellungen kommen nur bei Plus mit (supabase/plus.sql: meine_regeln)
+      try { D.plus = await rpc('meine_regeln'); } catch (e) { D.plus = { aktiv: false, fehlt: true }; }
+      D.einst = (D.plus && D.plus.aktiv && D.plus.einstellungen) || { kinder: {} };
       D.einst.kinder = D.einst.kinder || {};
       zeichnen();
     } catch (e) {
