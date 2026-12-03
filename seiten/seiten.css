@@ -78,3 +78,20 @@ ul.bereiche li > span:first-child { flex: 0 0 45%; }
 .aussehen-vorschau { flex: 0 0 180px; position: -webkit-sticky; position: sticky; top: 10px; }
 .aussehen-vorschau svg { width: 170px; height: auto; display: block; }
 .aussehen-editor { flex: 1 1 300px; }
+/* Übersicht: kleine Karte pro Kind (Elternportal) */
+.uebersicht { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.karte.kurz { flex: 1 1 280px; max-width: 470px; margin: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 12px; transition: box-shadow .15s, transform .15s; }
+.karte.kurz:hover, .karte.kurz:focus { box-shadow: 0 6px 18px rgba(40, 20, 100, .14); transform: translateY(-2px); outline: none; }
+.karte.kurz .kindkopf h2 { margin: 0; font-size: 1.2rem; }
+.kurz-name { flex: 1 1 auto; }
+.kurz-zahlen { display: flex; gap: 8px; }
+.kurz-zahlen > div { flex: 1 1 0; background: var(--flaeche); border-radius: 10px; padding: 7px 9px; }
+.kurz-zahlen b { display: block; font-size: 1.1rem; }
+.kurz-zahlen span { color: var(--leise); font-size: .75rem; }
+.kurz-balken { display: flex; align-items: flex-end; gap: 4px; height: 34px; }
+.kurz-balken i { flex: 1 1 0; background: var(--gruen); border-radius: 3px 3px 1px 1px; }
+.kurz-balken i.leer { background: var(--rand); }
+.kurz-status .marke { margin: 0 4px 4px 0; }
+.kurz-mehr { color: var(--blau); font-weight: 700; align-self: flex-end; }
+.zurueckzeile { margin: 0 0 10px; }
+.zurueckzeile a { font-weight: 700; color: var(--blau); text-decoration: none; }

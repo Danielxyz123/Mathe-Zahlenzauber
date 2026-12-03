@@ -1,5 +1,7 @@
 /* =====================================================================
    ZAHLENZAUBER – Elternportal (eltern.html)
+   - Übersicht: pro Kind eine kleine Karte; ein Klick öffnet alles zu diesem Kind (#kind=<id>,
+     Browser-Zurück führt wieder zur Übersicht)
    - Kinder des Elternkontos ansehen, Aussehen ändern und löschen
    - Auswertung pro Kind (aus dem Spielstand im Konto)
    - Plus: Spielzeiten, Tageslimit, Sofort-Sperre/-Freigabe (public.eltern_einstellungen)
@@ -52,10 +54,22 @@
     if (!profile.length) {
       h += '<div class="karte"><h2>Noch keine Kinder im Konto</h2><p>Kinder werden im Spiel angelegt. Danach im Spiel unter <b>Eltern → Elternkonto</b> anmelden – dann erscheinen sie hier.</p></div>';
     }
-    profile.forEach(p => { h += kindKarte(p); });
+    const gewaehlt = profile.filter(p => p.id === gewaehltesKind())[0];
+    if (gewaehlt) {
+      inhalt.innerHTML = (D.meldung ? '<div class="' + D.meldung.art + '">' + esc(D.meldung.text) + '</div>' : '') +
+        '<p class="zurueckzeile"><a href="#" class="zurueck">← Alle Kinder</a></p>' + kindKarte(gewaehlt);
+      inhalt.querySelector('.zurueck').onclick = e => { e.preventDefault(); kindOeffnen(null); };
+      verdrahten(gewaehlt);
+      return;
+    }
+    if (profile.length) h += '<div class="uebersicht">' + profile.map(kurzKarte).join('') + '</div>';
     h += '<p class="leise">Neue Kinder legen Sie im Spiel an („Neues Kind“). Daten: nur E-Mail-Adresse und Spielstand, keine Werbung, kein Tracking. <a href="datenschutz.html">Datenschutz</a></p>';
     inhalt.innerHTML = h;
-    profile.forEach(p => verdrahten(p));
+    inhalt.querySelectorAll('[data-kind]').forEach(k => {
+      k.onclick = () => kindOeffnen(k.getAttribute('data-kind'));
+      k.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); k.onclick(); } };
+    });
+    if (gewaehltesKind() && history.replaceState) history.replaceState(null, '', location.pathname + location.search);   // Kind gibt es nicht mehr
   }
   function plusMarke() { return D.plus && D.plus.aktiv ? '<span class="marke plus">Plus aktiv</span>' : '<span class="marke">Basis</span>'; }
   function plusText() {
@@ -64,21 +78,27 @@
     return 'Mit Plus legen Sie Spielzeiten und ein Tageslimit fest und können das Spiel jederzeit sperren. Plus ist gerade in der Testphase und wird für Testfamilien freigeschaltet.';
   }
 
-  function auswertung(p, mitListen) {
+  /* Kennzahlen eines Kindes (für Übersicht und Detail) */
+  function kennzahlen(p) {
     const S = p.statistik || {}, tage = S.tage || {};
     const quote = S.aufgaben ? Math.round(100 * (S.richtig || 0) / S.aufgaben) : null;
-    const letzte = Object.keys(tage).filter(k => tage[k] && tage[k].a).sort().pop();
-    let a7 = 0, aktivTage = 0; const saeulen = [];
+    const letzte = Object.keys(tage).filter(k => tage[k] && tage[k].a).sort().pop() || null;
+    let a7 = 0, aktivTage = 0, max = 1; const saeulen = [];
     const namen = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-    let max = 1;
     for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const t = tage[tagKey(d)] || {}; saeulen.push({ n: i === 0 ? 'Heute' : namen[d.getDay()], a: t.a || 0, r: t.r || 0 }); }
-    saeulen.forEach(s => { a7 += s.a; if (s.a) aktivTage++; if (s.a > max) max = s.a; });
+    saeulen.forEach(x => { a7 += x.a; if (x.a) aktivTage++; if (x.a > max) max = x.a; });
+    return { S, quote, letzte, a7, aktivTage, max, saeulen };
+  }
+  const zuletztText = k => k.letzte ? (k.letzte === tagKey(new Date()) ? 'heute' : datum(k.letzte)) : '–';
+
+  function auswertung(p, mitListen) {
+    const K = kennzahlen(p), S = K.S, quote = K.quote, a7 = K.a7, aktivTage = K.aktivTage, max = K.max, saeulen = K.saeulen;
     let h = '<div class="zahlen">' +
       '<div class="zahl"><b>' + a7 + '</b><span>Aufgaben in 7 Tagen</span></div>' +
       '<div class="zahl"><b>' + aktivTage + ' / 7</b><span>Tage gespielt</span></div>' +
       '<div class="zahl"><b>' + (S.aufgaben || 0) + '</b><span>Aufgaben insgesamt</span></div>' +
       '<div class="zahl"><b>' + (quote === null ? '–' : quote + ' %') + '</b><span>richtig insgesamt</span></div>' +
-      '<div class="zahl"><b>' + (letzte ? (letzte === tagKey(new Date()) ? 'heute' : datum(letzte)) : '–') + '</b><span>zuletzt gespielt</span></div></div>';
+      '<div class="zahl"><b>' + zuletztText(K) + '</b><span>zuletzt gespielt</span></div></div>';
     h += '<div class="balken" aria-label="Aufgaben der letzten 7 Tage">' + saeulen.map(s =>
       '<div class="tag"><span class="wert">' + (s.a || '') + '</span><div class="saeule" style="height:' + Math.round(85 * s.a / max) + '%"><i style="height:' + (s.a ? Math.round(100 * s.r / s.a) : 0) + '%"></i></div>' + s.n + '</div>').join('') + '</div>' +
       '<p class="leise" style="margin-top:0">Grün = richtig gelöst.</p>';
@@ -152,6 +172,31 @@
       '<div class="reihe"><button class="knopf klein" data-a="aussehenSpeichern">Speichern</button><button class="knopf hell klein" data-a="aussehenZu">Abbrechen</button></div>' +
       '<p class="leise">Das Spiel übernimmt das neue Aussehen beim nächsten Öffnen. Hüte, Brillen und Muster aus dem Laden bleiben.</p></div>';
   }
+  /* ---------- Übersicht: kleine Karte pro Kind ---------- */
+  function kurzKarte(p) {
+    const K = kennzahlen(p);
+    let status = '';
+    if (plusAktiv()) {
+      const sp = SZ.pruefen(regel(p.id), Date.now(), 0), r = regel(p.id);
+      status += r.freiBis && r.freiBis > Date.now() ? '<span class="marke an">freigegeben</span>' : sp ? '<span class="marke aus">' + esc(sp.titel) + '</span>' : '<span class="marke an">Spielen erlaubt</span>';
+      if (ZZ.lernstand) { try { status += ' <span class="marke">' + esc(ZZ.lernstand.analysieren(p).einschaetzung.titel) + '</span>'; } catch (e) { /* ohne Einschätzung */ } }
+    }
+    return '<div class="karte kurz" role="button" tabindex="0" data-kind="' + esc(p.id) + '" aria-label="' + esc(p.name) + ': alles ansehen">' +
+      '<div class="kindkopf">' + bild(p) + '<div class="kurz-name"><h2>' + esc(p.name) + '</h2><span class="leise">Klasse ' + esc(p.klasse) + '</span></div></div>' +
+      '<div class="kurz-zahlen"><div><b>' + K.a7 + '</b><span>Aufgaben (7 Tage)</span></div><div><b>' + K.aktivTage + '/7</b><span>Tage gespielt</span></div><div><b>' + zuletztText(K) + '</b><span>zuletzt</span></div></div>' +
+      '<div class="kurz-balken" aria-hidden="true">' + K.saeulen.map(x => '<i style="height:' + Math.max(6, Math.round(100 * x.a / K.max)) + '%"' + (x.a ? '' : ' class="leer"') + '></i>').join('') + '</div>' +
+      (status ? '<div class="kurz-status">' + status + '</div>' : '') +
+      '<span class="kurz-mehr">Alles ansehen →</span></div>';
+  }
+  const gewaehltesKind = () => { const m = /^#kind=(.+)$/.exec(location.hash || ''); return m ? decodeURIComponent(m[1]) : null; };
+  function kindOeffnen(id) {
+    D.meldung = null;
+    if (id) location.hash = 'kind=' + encodeURIComponent(id);
+    else if (gewaehltesKind()) { if (history.length > 1 && D.perKlick) history.back(); else location.hash = ''; }
+    D.perKlick = !!id;
+  }
+  window.addEventListener('hashchange', () => { if (D.row) { zeichnen(); window.scrollTo(0, 0); } });
+
   function kindKarte(p) {
     return '<div class="karte" id="kind-' + esc(p.id) + '"><div class="kindkopf">' + bild(p) +
       '<h2>' + esc(p.name) + '</h2><span class="leise">Klasse ' + esc(p.klasse) + '</span>' +
