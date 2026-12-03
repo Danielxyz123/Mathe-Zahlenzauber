@@ -16,22 +16,13 @@
   const heute = () => new Date().toISOString().slice(0, 10);
   function neuesProfil(name, klasse, avatar) {
     return migriere({
-      id: 'p' + Date.now().toString(36), name, klasse, avatar,
+      id: 'p' + Date.now().toString(36), version: ZZ.schema.VERSION, name, klasse, avatar,
       muenzen: 10, xp: 0, besitz: { hut: ['zauberhut', 'muetze', 'keiner'], robe: ['#4d8bff', '#ff5d73'], zauber: ['#ffd23f'] },
       tiere: [], begleiter: null, gebiete: {}, quest: { datum: heute(), geloest: 0, abgeholt: false }, stand: {}, modulWahl: {}
     });
   }
-  /* Ältere Spielstände auf den aktuellen Aufbau bringen */
-  function migriere(p) {
-    p.besitz.brille = p.besitz.brille || ['keine'];
-    p.besitz.muster = p.besitz.muster || ['keins'];
-    p.statistik = Object.assign({ aufgaben: 0, richtig: 0, besteSerie: 0, siege: 0, bosse: 0, perfekt: 0, tage: {} }, p.statistik || {});
-    p.abzeichen = p.abzeichen || [];
-    p.haustiere = p.haustiere || {};
-    if (p.begleiter && !p.haustiere[p.begleiter]) p.begleiter = null;
-    p.futter = p.futter || { datum: '', n: 0 };
-    return p;
-  }
+  /* Ältere Spielstände auf den aktuellen Aufbau bringen (Regeln und Versionen: kern/schema.js) */
+  function migriere(p) { return ZZ.schema.aktualisieren(p); }
   function rang(p) { const l = level(p.xp).l; let r = 0; RAENGE.forEach((x, i) => { if (l >= x.ab) r = i; }); return r; }
   function av(p, extra) { return Object.assign({}, STANDARD, p.avatar, { rang: rang(p) }, extra || {}); }
   function meister(p, mo) { const s = (p.stand || {})[mo.id]; if (!s) return false; const n = s.richtig + s.falsch; return s.stufe >= ZZ.maxStufe(mo, p) && n >= 15 && s.richtig / n >= 0.8; }

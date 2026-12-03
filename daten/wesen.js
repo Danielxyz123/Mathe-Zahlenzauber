@@ -22,25 +22,25 @@ ZZ.welt = ZZ.welt || {};
   const T = (ohren, schwanz, extras) => ({ ohren, schwanz, extras: extras || [] });
 
   W.WESEN = [
-    { id: 'fuenkchen', element: 'feuer', start: true, gebiete: ['markt'],
+    { id: 'fuenkchen', element: 'feuer', start: true, gebiete: ['markt', 'vulkan'],
       namen: ['Fünkchen', 'Flammfuchs', 'Lodernix'],
       text: 'Ein kleiner Feuerfuchs, dessen Schwanz wie eine Kerze flackert.',
       farben: [{ f: '#ff9a4d', b: '#ffe6c4', a: '#ffd23f' }, { f: '#ff7a33', b: '#ffe0b8', a: '#ffd23f' }, { f: '#e8522a', b: '#ffd9a8', a: '#ffe14a' }],
       teile: [T('spitz', 'flamme'), T('spitz', 'flamme', ['flecken']), T('spitz', 'flamme', ['maehne', 'funken'])] },
 
-    { id: 'glimmer', element: 'feuer', gebiete: ['markt', 'wald'],
+    { id: 'glimmer', element: 'feuer', gebiete: ['markt', 'wald', 'vulkan'],
       namen: ['Glimmer', 'Glutpanzer', 'Vulkanox'],
       text: 'Trägt warme Glutsteine auf dem Rücken und schnurrt wie ein Ofen.',
       farben: [{ f: '#8d6e66', b: '#ffcf9e', a: '#ff7a33' }, { f: '#76574f', b: '#ffc58a', a: '#ff5a1f' }, { f: '#5a3f3a', b: '#ffb870', a: '#ff4a12' }],
       teile: [T('rund', 'stachel'), T('rund', 'stachel', ['panzer']), T('hoerner', 'stachel', ['panzer', 'funken'])] },
 
-    { id: 'troepfli', element: 'wasser', start: true, gebiete: ['wolken'],
+    { id: 'troepfli', element: 'wasser', start: true, gebiete: ['wolken', 'riff'],
       namen: ['Tröpfli', 'Wellmolch', 'Flutdrache'],
       text: 'Ein fröhlicher Wassermolch, der am liebsten in Pfützen springt.',
       farben: [{ f: '#6cc0ff', b: '#e3f6ff', a: '#2f7ee8' }, { f: '#4aa8f5', b: '#dcf2ff', a: '#1f66d1' }, { f: '#2f86e0', b: '#d4eeff', a: '#7fe3ff' }],
       teile: [T('flossen', 'fisch'), T('flossen', 'fisch', ['streifen']), T('hoerner', 'fisch', ['stacheln', 'fluegel'])] },
 
-    { id: 'blubbi', element: 'wasser', gebiete: ['wolken', 'wiese'],
+    { id: 'blubbi', element: 'wasser', gebiete: ['wolken', 'wiese', 'riff'],
       namen: ['Blubbi', 'Perlkrabbe', 'Muschelritter'],
       text: 'Pustet glitzernde Seifenblasen und sammelt Perlen.',
       farben: [{ f: '#ff9fb4', b: '#ffe6ec', a: '#7fd8ff' }, { f: '#ff8099', b: '#ffdbe3', a: '#5cc8ff' }, { f: '#e8607e', b: '#ffd0db', a: '#ffe14a' }],
@@ -52,13 +52,13 @@ ZZ.welt = ZZ.welt || {};
       farben: [{ f: '#8fdc6a', b: '#f0ffd9', a: '#ff8fc7' }, { f: '#6cc94f', b: '#e8ffd0', a: '#ff6fb4' }, { f: '#4caf50', b: '#e0fbc8', a: '#ffd23f' }],
       teile: [T('blatt', 'blatt'), T('lang', 'blatt', ['flecken']), T('lang', 'blatt', ['maehne', 'krone'])] },
 
-    { id: 'moosling', element: 'pflanze', gebiete: ['wald'],
+    { id: 'moosling', element: 'pflanze', gebiete: ['wald', 'hoehle'],
       namen: ['Moosling', 'Rankenschnecke', 'Blütenpanzer'],
       text: 'Kriecht gemütlich durch den Wald und lässt Blumen hinter sich wachsen.',
       farben: [{ f: '#cde86a', b: '#fbffe0', a: '#4caf50' }, { f: '#b5dc4a', b: '#f6ffd2', a: '#3a9a40' }, { f: '#9acb3a', b: '#efffc4', a: '#ff8fc7' }],
       teile: [T('fuehler', 'keiner', ['schnecke']), T('fuehler', 'keiner', ['schnecke', 'flecken']), T('fuehler', 'keiner', ['schnecke', 'krone'])] },
 
-    { id: 'bitzel', element: 'blitz', gebiete: ['markt', 'wolken'],
+    { id: 'bitzel', element: 'blitz', gebiete: ['markt', 'wolken', 'sterne'],
       namen: ['Bitzel', 'Blitzwiesel', 'Donnerwiesel'],
       text: 'Ein flinkes Wiesel, dessen Fell vor Energie knistert.',
       farben: [{ f: '#8c9cff', b: '#ebeeff', a: '#ffe14a' }, { f: '#7183ff', b: '#e3e7ff', a: '#ffd23f' }, { f: '#5a68e8', b: '#dde1ff', a: '#ffe14a' }],
@@ -82,16 +82,21 @@ ZZ.welt = ZZ.welt || {};
       farben: [{ f: '#ece8ff', b: '#ffffff', a: '#8e7cff' }, { f: '#ddd6ff', b: '#ffffff', a: '#7563f0' }, { f: '#c9bfff', b: '#f7f5ff', a: '#ffd23f' }],
       teile: [T('rund', 'keiner', ['wolke']), T('hoerner', 'keiner', ['wolke']), T('hoerner', 'keiner', ['wolke', 'funken'])] },
 
-    { id: 'kiesel', element: 'stein', gebiete: ['wald', 'wiese'],
+    { id: 'kiesel', element: 'stein', gebiete: ['wald', 'wiese', 'hoehle', 'vulkan'],
       namen: ['Kiesel', 'Felsigel', 'Kristallberg'],
       text: 'Rollt sich bei Gefahr zu einer harten Kugel zusammen.',
       farben: [{ f: '#b3abc4', b: '#ebe7f2', a: '#8a7f99' }, { f: '#9d94b0', b: '#e4dfee', a: '#6e6380' }, { f: '#857b99', b: '#ddd7ea', a: '#7fe3ff' }],
       teile: [T('rund', 'keiner'), T('rund', 'keiner', ['stacheln']), T('rund', 'keiner', ['stacheln', 'kristalle'])] },
 
-    { id: 'sternchen', element: 'stern', selten: true, gebiete: ['wolken'],
+    { id: 'sternchen', element: 'stern', selten: true, gebiete: ['wolken', 'sterne'],
       namen: ['Sternchen', 'Mondkatze', 'Kometenlöwe'],
       text: 'Ganz selten! Fällt in klaren Nächten vom Himmel und leuchtet sanft.',
       farben: [{ f: '#fff0b8', b: '#fffbef', a: '#b38bff' }, { f: '#ffe48a', b: '#fff8e0', a: '#9b6bff' }, { f: '#ffd86a', b: '#fff4d6', a: '#7fe3ff' }],
       teile: [T('spitz', 'buschig', ['funken']), T('spitz', 'buschig', ['funken', 'flecken']), T('spitz', 'buschig', ['maehne', 'krone', 'funken'])] }
   ];
+  // Welten können eigene Fundorte mitbringen (daten/welten/*.js, wesen: [...])
+  (W.GEBIETE || []).forEach(g => (g.wesen || []).forEach(id => {
+    const w = W.WESEN.filter(x => x.id === id)[0];
+    if (w && w.gebiete.indexOf(g.id) < 0) w.gebiete.push(g.id);
+  }));
 })(ZZ.welt);

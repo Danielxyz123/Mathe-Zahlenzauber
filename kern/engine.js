@@ -192,7 +192,23 @@ window.ZZ = (function () {
 
   /* Adaptive Auswahl, nie zweimal dasselbe Modul hintereinander.
      sicher = true bevorzugt Module, die gut klappen; sonst steuert der Fluss zwischen Üben und Erfolg. */
+  /* Vorrang (Andockpunkt 'modulVorrang'): Erweiterungen wie das Plus-Training (kern/training.js)
+     können Module vorgeben. Sie füllen ctx.ids (Modul-IDs), ctx.anteil (0–1 = Anteil der Aufgaben)
+     und optional ctx.hinweis (Text über der Aufgabe, z. B. „🎯 Training“).
+     Nie bei „sicheren“ Trostaufgaben, nie zweimal dasselbe Modul hintereinander, wenn es Alternativen gibt. */
+  function vorrangModul(profil, bereiche, letzteId) {
+    const v = ausloesen('modulVorrang', { profil, bereiche, ids: null, anteil: 0 });
+    if (!v || !v.ids || !v.ids.length || !(Math.random() < v.anteil)) return null;
+    let liste = module.filter(m => v.ids.indexOf(m.id) >= 0);
+    if (liste.length > 1) liste = liste.filter(m => m.id !== letzteId);
+    if (!liste.length) return null;
+    vorrangHinweis = v.hinweis || '';
+    return liste[Math.floor(Math.random() * liste.length)];
+  }
+  let vorrangHinweis = '';
+
   function waehleModul(profil, bereiche, letzteId, sicher) {
+    if (!sicher) { const t = vorrangModul(profil, bereiche, letzteId); if (t) { t.__vorrang = true; return t; } }
     const fokus = aktiveModule(profil, bereiche);
     const alle = aktiveModule(profil, null);
     // 70 % aus dem Gebiet, 30 % gemischt – damit es nie eintönig wird
@@ -241,6 +257,7 @@ window.ZZ = (function () {
     for (let v = 0; v < 6; v++) {
       const m = waehleModul(profil, bereiche, letzteId, sicher);
       if (!m) return null;
+      const vorrang = !!m.__vorrang; delete m.__vorrang;
       const s = stand(profil, m.id), max = maxStufe(m, profil);
       if (s.zuletzt && Date.now() - s.zuletzt > A.pauseTage * 864e5 && s.stufe > 1 && !s.aufgefrischt) {
         s.stufe--; s.einstufung = true; s.verlauf = []; s.aufgefrischt = true;
@@ -264,9 +281,11 @@ window.ZZ = (function () {
           a.modul = m;
           a.stufe = stufe;
           a.art = art;
+          a.vorrang = vorrang;              // aus dem Training (Andockpunkt 'modulVorrang')
           a.start = Date.now();
           a.typ = a.typ || m.typ;
           if (a.typ === 'auswahl' && !a.optionen) a.typ = 'eingabe';
+          if (vorrang && vorrangHinweis) a.hinweis = vorrangHinweis + (a.hinweis ? ' ' + a.hinweis : '');
           if (art === 'knifflig') a.hinweis = '⭐ Knifflige Bonusaufgabe!' + (a.hinweis ? ' ' + a.hinweis : '');
           return a;
         }
@@ -348,6 +367,9 @@ window.ZZ = (function () {
        sieg        ctx = { P, kampf, bonus, html, ui }  bonus = Extra-Münzen, html = Zeilen fürs Sieg-Fenster
        karte       ctx = { P, banner, gebiete, ui } Karte dekorieren (gebiete = [{ g, el }])
        tiere       ctx = { P, ui }                  Tier-Bildschirm wurde gezeichnet (eigene Abschnitte füllen)
+       kampfVorher ctx = { P, g, boss, extra, abbrechen }  vor dem Kampf; abbrechen = true verhindert ihn
+       antwort     ctx = { P, aufgabe, richtig, wechsel }  nach jeder Antwort (Lernprotokoll, Training)
+       modulVorrang ctx = { profil, bereiche, ids, anteil }  ids/anteil setzen = diese Module bevorzugen (Training)
   */
   const haken = {};
   function bei(name, fn) { (haken[name] = haken[name] || []).push(fn); }

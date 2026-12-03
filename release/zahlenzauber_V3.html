@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<!-- Zahlenzauber als Einzeldatei, gebaut am 2026-12-02 mit tools/einzeldatei.py -->
+<!-- Zahlenzauber als Einzeldatei, gebaut am 2026-12-03 mit tools/einzeldatei.py -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zahlenzauber</title>
@@ -649,6 +649,32 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .konto-wahl small { font-weight: 700; font-size: .8rem; opacity: .85; line-height: 1.3; }
 .lesefrei-marke { font-size: .7rem; font-weight: 800; background: #e6f6ff; color: #1f66d1; border-radius: 999px; padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
 
+/* Plus: Sperrbildschirm, wenn die Spielzeit der Eltern vorbei ist */
+.spielpause { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(20, 10, 60, .75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 25; }
+.spielpause .overlay-karte { background: linear-gradient(180deg, #2b2470, #4a3a9a); color: #fff; }
+.spielpause .overlay-karte h2, .spielpause .overlay-karte p { color: #fff; }
+.spielpause .leise { opacity: .8; font-weight: 600; }
+.pause-mond { font-size: 3.4rem; line-height: 1; margin-bottom: 6px; }
+a.knopf { display: inline-block; text-decoration: none; }
+.toast.spielzeit-hinweis { background: #3b2f7a; font-size: 1.05rem; padding: 14px 22px; border-radius: 20px; z-index: 30; }
+
+/* Plus: Trainingsmission (kern/training.js) */
+.quest.mission { background: linear-gradient(135deg, #fff, #e6f7ff); }
+.quest.mission::before { background: radial-gradient(circle, rgba(91,140,255,.35), transparent 70%); }
+.quest.mission .quest-text span { color: #2a5bb8; }
+.mission-themen { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mission-thema { display: flex; align-items: center; gap: 10px; }
+.mission-thema em { font-style: normal; font-weight: 700; font-size: .9rem; flex: 0 0 45%; }
+.mission-thema .quest-balken { height: 14px; flex: 1 1 auto; }
+.missionsmarke { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #2a5bb8; color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 999px; font-size: .95rem; z-index: 3; }
+.mission-sieg { color: #2a5bb8; }
+
+/* Aussehen im Elternbereich */
+.el-aussehen { display: flex; align-items: center; gap: 14px; }
+.el-aussehen .avatar.mini { width: 64px; height: auto; }
+.overlay-karte .ae-wahlen { justify-content: center; }
+.overlay-karte .ae-titel { text-align: center; }
+
 </style>
 <style>/* css/aufgaben.css */
 /* =====================================================================
@@ -749,10 +775,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
         <label class="feldgruppe"><span>Name</span><input class="feld" id="e-name" maxlength="16" autocomplete="off"></label>
         <div class="feldgruppe klassenwahl"><span>In welche Klasse gehst du?</span><div class="wahlen" id="e-klasse"></div><small class="pflicht">Bitte wähle deine Klasse aus.</small></div>
         <div class="feldgruppe"><span>Welches Quartal im Schuljahr?</span><div class="wahlen" id="e-quartal"></div><small class="anleitung">Automatisch: Das Spiel geht mit dem Kalender mit (Aug–Okt 1., Nov–Jan 2., Feb–Apr 3., Mai–Jul 4. Quartal).</small></div>
-        <div class="feldgruppe"><span>Hautfarbe</span><div class="wahlen" id="e-haut"></div></div>
-        <div class="feldgruppe"><span>Haarfarbe</span><div class="wahlen" id="e-haar"></div></div>
-        <div class="feldgruppe"><span>Frisur</span><div class="wahlen" id="e-frisur"></div></div>
-        <div class="feldgruppe"><span>Umhang</span><div class="wahlen" id="e-robe"></div></div>
+        <div class="feldgruppe aussehen" id="e-aussehen"></div>
         <button class="knopf gold" id="e-fertig">Los geht's!</button>
       </div>
     </div>
@@ -805,6 +828,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
   <section class="screen" id="s-eltern" hidden>
     <div class="titelzeile"><h2>Elternbereich: <span id="el-name"></span></h2></div>
     <div class="blatt">
+      <div class="feldgruppe"><span>Aussehen</span><div class="el-aussehen" id="el-aussehen"></div><small class="anleitung">Ist Ihr Kind mit seinem Zauberer nicht zufrieden? Hier lässt sich das Aussehen jederzeit ändern. Hüte, Brillen und Muster bleiben, wie sie sind.</small></div>
       <div class="feldgruppe"><span>Klasse</span><div class="wahlen" id="el-klasse"></div></div>
       <div class="feldgruppe"><span>Quartal im Schuljahr</span><div class="wahlen" id="el-quartal"></div><small class="anleitung" id="el-quartal-info"></small></div>
       <div class="elternsumme" id="el-summe"></div>
@@ -830,6 +854,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
         <button class="knopf hell" id="el-konto-neu">Konto anlegen</button>
         <button class="knopf" id="el-konto-sync" hidden>Jetzt abgleichen</button>
         <button class="knopf hell" id="el-konto-ab" hidden>Abmelden</button>
+        <a class="knopf" id="el-konto-portal" href="eltern.html" target="_blank" rel="noopener" hidden>Elternportal öffnen</a>
         <button class="knopf rot" id="el-konto-loeschen" hidden>Konto löschen</button>
       </div>
     </div>
@@ -1074,7 +1099,23 @@ window.ZZ = (function () {
 
   /* Adaptive Auswahl, nie zweimal dasselbe Modul hintereinander.
      sicher = true bevorzugt Module, die gut klappen; sonst steuert der Fluss zwischen Üben und Erfolg. */
+  /* Vorrang (Andockpunkt 'modulVorrang'): Erweiterungen wie das Plus-Training (kern/training.js)
+     können Module vorgeben. Sie füllen ctx.ids (Modul-IDs), ctx.anteil (0–1 = Anteil der Aufgaben)
+     und optional ctx.hinweis (Text über der Aufgabe, z. B. „🎯 Training“).
+     Nie bei „sicheren“ Trostaufgaben, nie zweimal dasselbe Modul hintereinander, wenn es Alternativen gibt. */
+  function vorrangModul(profil, bereiche, letzteId) {
+    const v = ausloesen('modulVorrang', { profil, bereiche, ids: null, anteil: 0 });
+    if (!v || !v.ids || !v.ids.length || !(Math.random() < v.anteil)) return null;
+    let liste = module.filter(m => v.ids.indexOf(m.id) >= 0);
+    if (liste.length > 1) liste = liste.filter(m => m.id !== letzteId);
+    if (!liste.length) return null;
+    vorrangHinweis = v.hinweis || '';
+    return liste[Math.floor(Math.random() * liste.length)];
+  }
+  let vorrangHinweis = '';
+
   function waehleModul(profil, bereiche, letzteId, sicher) {
+    if (!sicher) { const t = vorrangModul(profil, bereiche, letzteId); if (t) { t.__vorrang = true; return t; } }
     const fokus = aktiveModule(profil, bereiche);
     const alle = aktiveModule(profil, null);
     // 70 % aus dem Gebiet, 30 % gemischt – damit es nie eintönig wird
@@ -1123,6 +1164,7 @@ window.ZZ = (function () {
     for (let v = 0; v < 6; v++) {
       const m = waehleModul(profil, bereiche, letzteId, sicher);
       if (!m) return null;
+      const vorrang = !!m.__vorrang; delete m.__vorrang;
       const s = stand(profil, m.id), max = maxStufe(m, profil);
       if (s.zuletzt && Date.now() - s.zuletzt > A.pauseTage * 864e5 && s.stufe > 1 && !s.aufgefrischt) {
         s.stufe--; s.einstufung = true; s.verlauf = []; s.aufgefrischt = true;
@@ -1146,9 +1188,11 @@ window.ZZ = (function () {
           a.modul = m;
           a.stufe = stufe;
           a.art = art;
+          a.vorrang = vorrang;              // aus dem Training (Andockpunkt 'modulVorrang')
           a.start = Date.now();
           a.typ = a.typ || m.typ;
           if (a.typ === 'auswahl' && !a.optionen) a.typ = 'eingabe';
+          if (vorrang && vorrangHinweis) a.hinweis = vorrangHinweis + (a.hinweis ? ' ' + a.hinweis : '');
           if (art === 'knifflig') a.hinweis = '⭐ Knifflige Bonusaufgabe!' + (a.hinweis ? ' ' + a.hinweis : '');
           return a;
         }
@@ -1230,6 +1274,9 @@ window.ZZ = (function () {
        sieg        ctx = { P, kampf, bonus, html, ui }  bonus = Extra-Münzen, html = Zeilen fürs Sieg-Fenster
        karte       ctx = { P, banner, gebiete, ui } Karte dekorieren (gebiete = [{ g, el }])
        tiere       ctx = { P, ui }                  Tier-Bildschirm wurde gezeichnet (eigene Abschnitte füllen)
+       kampfVorher ctx = { P, g, boss, extra, abbrechen }  vor dem Kampf; abbrechen = true verhindert ihn
+       antwort     ctx = { P, aufgabe, richtig, wechsel }  nach jeder Antwort (Lernprotokoll, Training)
+       modulVorrang ctx = { profil, bereiche, ids, anteil }  ids/anteil setzen = diese Module bevorzugen (Training)
   */
   const haken = {};
   function bei(name, fn) { (haken[name] = haken[name] || []).push(fn); }
@@ -1257,6 +1304,115 @@ window.ZZ = (function () {
 })();
 
 </script>
+<script>/* kern/schema.js */
+/* =====================================================================
+   ZAHLENZAUBER – Spielstand-Schema: Aufbau, Version und Umbau alter Stände
+   Jedes Kinderprofil trägt eine Versionsnummer (p.version). Beim Laden, beim Import einer
+   Sicherung und beim Konto-Abgleich bringt ZZ.schema.aktualisieren(p) alte Stände Schritt
+   für Schritt auf den aktuellen Aufbau.
+
+   Ändert sich der Aufbau eines Profils:
+     1. VERSION um eins erhöhen,
+     2. in SCHRITTE einen Schritt { zu: neueVersion, text, fn(p) } anhängen (nie alte Schritte ändern),
+     3. FELDER anpassen (neue Felder mit Standardwert),
+     4. in tests/schema.test.js einen alten Stand als Beispiel ergänzen.
+   Erweiterungen (extras/, events/) melden eigene Felder mit ZZ.schema.feld(name, def) an.
+
+   Grundsätze: Unbekannte Felder bleiben erhalten (neuere App-Version, Erweiterungen).
+   Ein Stand aus einer NEUEREN Version wird nicht zurückgebaut, nur fehlende Felder ergänzt.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const VERSION = 2;
+
+  const istObjekt = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const TYP = {
+    text: v => typeof v === 'string',
+    zahl: v => typeof v === 'number' && isFinite(v) && v >= 0,
+    objekt: istObjekt,
+    liste: Array.isArray,
+    textOderLeer: v => v === null || typeof v === 'string'
+  };
+
+  /* Felder eines Kinderprofils. standard() = Wert, wenn das Feld fehlt oder kaputt ist.
+     ergaenzen: Objekt mit Standardschlüsseln auffüllen (vorhandene Werte bleiben). */
+  const FELDER = {
+    id:         { typ: 'text', pflicht: true, text: 'Kennung, nie ändern (Konto-Abgleich, Lernstand)' },
+    name:       { typ: 'text', pflicht: true, text: 'Vorname, höchstens 16 Zeichen' },
+    klasse:     { typ: 'zahl', standard: () => 1, text: 'Klasse 1–4' },
+    avatar:     { typ: 'objekt', standard: () => ({}), text: 'Aussehen (grafik/kunst.js)' },
+    muenzen:    { typ: 'zahl', standard: () => 0 },
+    xp:         { typ: 'zahl', standard: () => 0, text: 'Erfahrung, Stufe/Rang daraus berechnet' },
+    besitz:     { typ: 'objekt', ergaenzen: true, standard: () => ({ hut: ['zauberhut', 'muetze', 'keiner'], robe: ['#4d8bff', '#ff5d73'], zauber: ['#ffd23f'], brille: ['keine'], muster: ['keins'] }), text: 'gekaufte Sachen je Kategorie' },
+    tiere:      { typ: 'liste', standard: () => [], text: 'Monster-Album: Kennungen besiegter Monster' },
+    begleiter:  { typ: 'textOderLeer', standard: () => null, text: 'Art des Haustiers im Kampf' },
+    haustiere:  { typ: 'objekt', standard: () => ({}), text: '{ art: { xp } }' },
+    gebiete:    { typ: 'objekt', standard: () => ({}), text: '{ weltId: { siege, boss, meister } }' },
+    quest:      { typ: 'objekt', standard: () => ({ datum: '', geloest: 0, abgeholt: false }), text: 'Tagesauftrag' },
+    stand:      { typ: 'objekt', standard: () => ({}), text: 'Lernstand je Modul (kern/engine.js)' },
+    modulWahl:  { typ: 'objekt', standard: () => ({}), text: 'Eltern: Module an/aus' },
+    statistik:  { typ: 'objekt', ergaenzen: true, standard: () => ({ aufgaben: 0, richtig: 0, besteSerie: 0, siege: 0, bosse: 0, perfekt: 0, tage: {} }) },
+    abzeichen:  { typ: 'liste', standard: () => [] },
+    futter:     { typ: 'objekt', standard: () => ({ datum: '', n: 0 }) }
+  };
+
+  /* Umbauten, in Reihenfolge. Version 1 = alles vor Einführung des Schemas (Dezember 2026). */
+  const SCHRITTE = [
+    { zu: 2, text: 'Schema eingeführt: Brillen/Muster, Statistik, Haustiere, Futter ergänzt; Begleiter ohne Tier entfernt',
+      fn: p => {
+        if (p.begleiter && !(istObjekt(p.haustiere) && p.haustiere[p.begleiter])) p.begleiter = null;
+      } }
+  ];
+
+  function feld(name, def) {
+    if (FELDER[name]) throw new Error('Spielstand-Feld „' + name + '“ gibt es schon');
+    FELDER[name] = def;
+  }
+
+  function standardWert(def) { return def.standard ? def.standard() : undefined; }
+
+  /* Fehlende oder kaputte Felder auf den Standard setzen. Gibt die Liste der Reparaturen zurück. */
+  function ergaenzen(p) {
+    const rep = [];
+    Object.keys(FELDER).forEach(k => {
+      const def = FELDER[k];
+      if (def.pflicht) return;
+      const ok = TYP[def.typ](p[k]);
+      if (!ok) { if (p[k] !== undefined) rep.push(k); p[k] = standardWert(def); return; }
+      if (def.ergaenzen) {
+        const std = standardWert(def);
+        Object.keys(std).forEach(x => { if (p[k][x] === undefined || (Array.isArray(std[x]) && !Array.isArray(p[k][x]))) p[k][x] = std[x]; });
+      }
+    });
+    return rep;
+  }
+
+  /* Profil auf den aktuellen Stand bringen (verändert p und gibt es zurück) */
+  function aktualisieren(p) {
+    if (!istObjekt(p)) return p;
+    const v = Number(p.version) >= 1 ? Number(p.version) : 1;
+    if (v < VERSION) SCHRITTE.forEach(s => { if (s.zu > v && s.zu <= VERSION) s.fn(p); });
+    ergaenzen(p);
+    if (p.begleiter && !p.haustiere[p.begleiter]) p.begleiter = null;
+    p.version = Math.max(v, VERSION);                    // neuere Stände behalten ihre Nummer
+    return p;
+  }
+
+  /* Probleme auflisten, ohne etwas zu ändern (für Tests und Fehlersuche). [] = in Ordnung */
+  function pruefen(p) {
+    if (!istObjekt(p)) return ['kein Objekt'];
+    const f = [];
+    Object.keys(FELDER).forEach(k => { if (!TYP[FELDER[k].typ](p[k])) f.push(k + ' ist kein ' + FELDER[k].typ); });
+    if (typeof p.name === 'string' && !p.name.trim()) f.push('name ist leer');
+    if (!(p.version >= 1)) f.push('version fehlt');
+    return f;
+  }
+
+  window.ZZ = window.ZZ || {};
+  ZZ.schema = { VERSION, FELDER, SCHRITTE, TYP, feld, aktualisieren, ergaenzen, pruefen };
+})();
+
+</script>
 <script>/* kern/balance.js */
 /* =====================================================================
    ZAHLENZAUBER – Spielbalance
@@ -1266,8 +1422,7 @@ window.ZZ = (function () {
 ZZ.balance = {
   kampf: {
     herzen: 5,                     // Leben des Kindes pro Kampf
-    hpNormal: [6, 7, 8, 9],        // Lebenspunkte normaler Monster je Gebiet (Wiese, Wald, Markt, Wolken)
-    hpBoss: [12, 14, 16, 18],      // Lebenspunkte der Bosse je Gebiet
+    // Lebenspunkte normaler Monster und Bosse stehen bei jeder Welt (daten/welten/*.js, hp)
     hpEvent: 7,                    // Lebenspunkte von Event-Monstern
     zuSchwerProKampf: 3,           // so oft darf ein Kind pro Kampf „Zu schwer“ tippen und überspringen
     superzauberSerie: 5,           // alle X richtigen Antworten in Folge: doppelter Schaden
@@ -1283,7 +1438,12 @@ ZZ.balance = {
     xpProRichtig: 5,               // 2026-12: halbiert (vorher 10/30) – Ränge kamen zu schnell; Stufenformel bleibt, damit niemand zurückfällt
     xpBoss: 15
   },
-  karte: { siegeFuerBoss: 6 },     // 2026-12: vorher 4
+  karte: { siegeFuerBoss: 6 },
+  meister: {                       // Meisterprüfungen in befreiten Welten (extras/meisterpruefung.js)
+    hpPlus: 2,                     // so viel mehr Lebenspunkte als der Boss, je Meisterstufe
+    hpMax: 40,                     // nie mehr als das (bleibt in einem Kampf schaffbar)
+    muenzen: 20, muenzenProStufe: 5, muenzenMax: 60
+  },     // 2026-12: vorher 4
   tagesauftrag: { ziel: 15, muenzen: 25 },
   tiere: {
     stufenXp: [0, 15, 50, 110, 200, 330, 500],   // Wachstum bis Baby, Jung, Teen, Erwachsen, Super, Magisch
@@ -1916,9 +2076,9 @@ ZZ.kunst = (function () {
       if (rang >= 5) for (let i = 0; i < 12; i++) { const w = i * 30 * Math.PI / 180; s += '<line class="strahl" x1="' + (60 + 40 * Math.cos(w)) + '" y1="' + (92 + 40 * Math.sin(w)) + '" x2="' + (60 + 58 * Math.cos(w)) + '" y2="' + (92 + 58 * Math.sin(w)) + '" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" opacity=".55"/>'; }
     }
     s += '<ellipse cx="60" cy="156" rx="34" ry="6" fill="#140c3a" opacity=".22"/>';
-    // Haare hinten
-    if (a.frisur === 'lang') s += '<path d="M33 62 Q28 102 42 108 L78 108 Q92 102 87 62Z" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/>';
-    if (a.frisur === 'zoepfe') s += '<circle cx="31" cy="82" r="10" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/><circle cx="89" cy="82" r="10" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/>';
+    // Kopf, Gesicht und Haare: grafik/avatar.js (ZZ.aussehen)
+    const A = ZZ.aussehen, KH = { iK, iH, kHaar, kHaut, heller, dunkler, neueId };
+    if (A) s += A.hinten(a, KH);
     // Umhang
     s += '<path d="M30 152 L41 92 Q60 82 79 92 L90 152 Q60 160 30 152Z" fill="url(#' + iR + ')" stroke="' + kRobe + '" stroke-width="2" stroke-linejoin="round"/>';
     s += muster(a.muster, robe);
@@ -1927,23 +2087,13 @@ ZZ.kunst = (function () {
     if (rang >= 2) s += '<path d="M41 92 L50 104 L60 95 L70 104 L79 92 Q60 84 41 92Z" fill="' + heller(robe, .25) + '" stroke="' + kRobe + '" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="101" r="1.8" fill="#ffc93c"/><circle cx="70" cy="101" r="1.8" fill="#ffc93c"/>';
     s += '<path d="M60 96 L60 154" stroke="' + kRobe + '" stroke-width="2" opacity=".6"/>';
     s += '<circle cx="60" cy="108" r="4.5" fill="' + zauber + '"/><circle cx="58.6" cy="106.6" r="1.6" fill="#fff" opacity=".8"/>';
-    // Zauberstab mit Leuchten
-    s += '<circle class="stabglanz" cx="107" cy="84" r="15" fill="url(#' + iG + ')" opacity=".9"/>';
-    s += '<line x1="91" y1="129" x2="106" y2="87" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><line x1="92" y1="126" x2="105" y2="89" stroke="#a46a3a" stroke-width="2" stroke-linecap="round"/>';
-    if (rang >= 4) s += '<path class="stabspitze" d="M107 74 L113 84 L107 94 L101 84Z" fill="' + heller(zauber, .5) + '" stroke="' + zauber + '" stroke-width="1.5"/><path d="M107 76 L109.5 84 L107 86Z" fill="#fff" opacity=".8"/>';
+    // Zauberstab mit Leuchten (nicht in den kleinen Kopfbildern des Editors)
+    if (!a.nurKopf) s += '<circle class="stabglanz" cx="107" cy="84" r="15" fill="url(#' + iG + ')" opacity=".9"/>';
+    if (!a.nurKopf) s += '<line x1="91" y1="129" x2="106" y2="87" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><line x1="92" y1="126" x2="105" y2="89" stroke="#a46a3a" stroke-width="2" stroke-linecap="round"/>';
+    if (a.nurKopf) { /* ohne Stab */ } else if (rang >= 4) s += '<path class="stabspitze" d="M107 74 L113 84 L107 94 L101 84Z" fill="' + heller(zauber, .5) + '" stroke="' + zauber + '" stroke-width="1.5"/><path d="M107 76 L109.5 84 L107 86Z" fill="#fff" opacity=".8"/>';
     else s += '<circle class="stabspitze" cx="107" cy="84" r="5" fill="#fff"/>';
-    s += '<ellipse cx="89" cy="129" rx="7" ry="6" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.5"/>';
-    // Kopf
-    s += '<circle cx="60" cy="62" r="27" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.8"/>';
-    // Haare vorne
-    if (a.frisur === 'locken') s += [36, 46, 56, 66, 76, 84].map((x, i) => '<circle cx="' + x + '" cy="' + (44 + (i % 2) * 3) + '" r="9.5" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="1.5"/>').join('');
-    else s += '<path d="M33 60 Q34 33 60 33 Q86 33 87 60 Q77 45 60 49 Q43 45 33 60Z" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="1.8" stroke-linejoin="round"/><path d="M44 40 Q54 35 66 37" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>';
-    // Gesicht: große, glänzende Augen
-    [50, 70].forEach(x => {
-      s += '<ellipse cx="' + x + '" cy="64" rx="4.6" ry="5.4" fill="#2b2350"/><circle cx="' + (x + 1.6) + '" cy="61.8" r="1.8" fill="#fff"/><circle cx="' + (x - 1.4) + '" cy="66.4" r=".9" fill="#fff" opacity=".8"/>';
-    });
-    s += '<ellipse cx="43" cy="73" rx="5" ry="3.4" fill="#ff7d93" opacity=".4"/><ellipse cx="77" cy="73" rx="5" ry="3.4" fill="#ff7d93" opacity=".4"/>';
-    s += '<path d="M53 74 Q60 80.5 67 74" fill="none" stroke="#2b2350" stroke-width="2.2" stroke-linecap="round"/>';
+    if (!a.nurKopf) s += '<ellipse cx="89" cy="129" rx="7" ry="6" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.5"/>';
+    if (A) s += A.vorne(a, KH);
     s += brille(a.brille);
     s += hut(a.hut, robe, zauber);
     if (rang >= 4) {
@@ -2038,35 +2188,39 @@ ZZ.kunst = (function () {
   }
 
   /* ---------- Landschaften für Gebiete und Arena ---------- */
-  const SZENEN = {
-    wiese:  { himmel: ['#7fd0ff', '#d9f3ff'], licht: '#fff6b0', huegel: ['#9fe07a', '#6cc653', '#43a843'] },
-    wald:   { himmel: ['#7cc9b0', '#d6f2e4'], licht: '#e9ffd9', huegel: ['#5fb37a', '#3d9460', '#2a7449'] },
-    markt:  { himmel: ['#ffb36b', '#ffe6bf'], licht: '#fff2c4', huegel: ['#f2c177', '#dfa055', '#c47f3a'] },
-    wolken: { himmel: ['#8e7cff', '#d9d4ff'], licht: '#ffffff', huegel: ['#c9cfff', '#a5b0f5', '#8391e6'] }
-  };
+  /* Landschaften melden die Welten selbst an (daten/welten/*.js → ZZ.kunst.szeneAnmelden).
+     Deko-Ebenen sind Funktionen H => SVG-Text; H enthält die Zeichenhelfer unten. */
+  const SZENEN = {};
+  function szeneAnmelden(id, def) { SZENEN[id] = def; }
+  function kristall(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 -34 L9 -12 L5 0 L-5 0 L-9 -12Z" fill="' + c + '" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><path d="M0 -34 L3 -12 L0 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/><path d="M-12 0 L-16 -16 L-8 -6Z M12 0 L17 -18 L8 -5Z" fill="' + heller(c, .2) + '"/></g>'; }
+  function koralle(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" stroke="' + c + '" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0 0 V-26 M0 -14 Q-10 -18 -12 -30 M0 -18 Q10 -22 12 -34"/></g>'; }
+  function blase(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>'; }
+  function stern(x, y, r, o) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + r + ')" d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#fff8d0" opacity="' + o + '"/>'; }
   function wolke(x, y, s, o) { return '<g opacity="' + (o || .85) + '" transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="11" fill="#fff"/><circle cx="-10" cy="-6" r="11" fill="#fff"/><circle cx="8" cy="-9" r="14" fill="#fff"/></g>'; }
   function baum(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-3" y="-4" width="6" height="16" rx="2" fill="#7a4a2a"/><path d="M0 -40 L18 -4 L-18 -4Z" fill="' + c + '"/><path d="M0 -52 L14 -24 L-14 -24Z" fill="' + heller(c, .15) + '"/></g>'; }
   function haus(x, y, s, wand, dach) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-16" y="-22" width="32" height="24" rx="2" fill="' + wand + '"/><path d="M-20 -20 L0 -38 L20 -20Z" fill="' + dach + '"/><rect x="-5" y="-12" width="10" height="14" rx="2" fill="#7a4a2a"/><rect x="-13" y="-17" width="6" height="6" rx="1" fill="#ffe9a6"/><rect x="7" y="-17" width="6" height="6" rx="1" fill="#ffe9a6"/></g>'; }
   function blume(x, y, c) { return '<g transform="translate(' + x + ' ' + y + ')"><line x1="0" y1="0" x2="0" y2="-9" stroke="#3f9a3f" stroke-width="1.5"/><circle cx="0" cy="-11" r="3.4" fill="' + c + '"/><circle cx="0" cy="-11" r="1.3" fill="#fff6c2"/></g>'; }
 
+  const H = { kristall, koralle, blase, stern, wolke, baum, haus, blume, heller, dunkler };
+  const ebene = (z, n) => typeof z[n] === 'function' ? z[n](H) : '';
+  const STANDARDSZENE = { himmel: ['#7fd0ff', '#d9f3ff'], licht: '#fff6b0', huegel: ['#9fe07a', '#6cc653', '#43a843'] };
+
   function szene(id) {
-    const z = SZENEN[id] || SZENEN.wiese, iH = neueId('sh'), iL = neueId('sl');
+    const z = SZENEN[id] || SZENEN.wiese || STANDARDSZENE, iH = neueId('sh'), iL = neueId('sl');
     let s = '<svg class="szene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>' +
       '<linearGradient id="' + iH + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + z.himmel[0] + '"/><stop offset="1" stop-color="' + z.himmel[1] + '"/></linearGradient>' +
       '<radialGradient id="' + iL + '"><stop offset="0" stop-color="' + z.licht + '"/><stop offset="1" stop-color="' + z.licht + '" stop-opacity="0"/></radialGradient></defs>';
     s += '<rect width="400" height="220" fill="url(#' + iH + ')"/>';
-    s += '<circle cx="320" cy="48" r="70" fill="url(#' + iL + ')"/><circle cx="320" cy="48" r="20" fill="' + z.licht + '" opacity=".9"/>';
-    s += wolke(70, 40, 1, .8) + wolke(220, 26, .7, .6) + wolke(370, 80, .8, .5);
-    if (id === 'wolken') s += wolke(120, 120, 1.6, .9) + wolke(300, 135, 1.8, .9);
-    // hintere Hügel
-    s += '<path d="M0 150 Q70 105 150 135 T300 120 T400 130 V220 H0Z" fill="' + z.huegel[0] + '"/>';
-    if (id === 'wald') for (let i = 0; i < 9; i++) s += baum(20 + i * 46, 140 - (i % 3) * 6, .8 + (i % 2) * .2, i % 2 ? '#2f8a55' : '#3a9a62');
-    if (id === 'markt') s += haus(60, 140, 1, '#ffe2c2', '#d9583b') + haus(130, 132, .8, '#fff1dc', '#5b8cff') + haus(290, 136, .9, '#ffe9c9', '#8e5bea');
-    if (id === 'wolken') s += '<g transform="translate(300 118)"><rect x="-26" y="-30" width="52" height="30" fill="#eef0ff"/><rect x="-36" y="-50" width="16" height="50" fill="#f6f7ff"/><rect x="20" y="-50" width="16" height="50" fill="#f6f7ff"/><path d="M-38 -50 L-28 -66 L-18 -50Z M18 -50 L28 -66 L38 -50Z" fill="#8e5bea"/><rect x="-6" y="-16" width="12" height="16" rx="6" fill="#8391e6"/></g>';
+    s += ebene(z, 'amHimmel');
+    s += '<circle cx="320" cy="48" r="70" fill="url(#' + iL + ')"/>' + (z.ohneSonne ? '' : '<circle cx="320" cy="48" r="20" fill="' + z.licht + '" opacity=".9"/>');
+    s += ebene(z, 'nachSonne');
+    if (!z.ohneWolken) s += wolke(70, 40, 1, .8) + wolke(220, 26, .7, .6) + wolke(370, 80, .8, .5);
+    s += ebene(z, 'oben');
+    s += '<path d="M0 150 Q70 105 150 135 T300 120 T400 130 V220 H0Z" fill="' + z.huegel[0] + '"/>';   // hintere Hügel
+    s += ebene(z, 'hinten');
     s += '<path d="M0 170 Q100 140 200 162 T400 158 V220 H0Z" fill="' + z.huegel[1] + '"/>';
     s += '<path d="M0 195 Q120 178 240 192 T400 188 V220 H0Z" fill="' + z.huegel[2] + '"/>';
-    if (id === 'wiese') ['#ff8fc7', '#ffc93c', '#fff', '#ff6b86', '#b38bff', '#ffc93c', '#fff'].forEach((c, i) => { s += blume(30 + i * 55, 186 + (i % 2) * 8, c); });
-    if (id === 'wald') s += '<g transform="translate(60 196)"><rect x="-3" y="-8" width="6" height="8" fill="#fff4dc"/><ellipse cx="0" cy="-9" rx="10" ry="6" fill="#ff5c7a"/><circle cx="-3" cy="-11" r="1.6" fill="#fff"/><circle cx="4" cy="-9" r="1.3" fill="#fff"/></g>';
+    s += ebene(z, 'vorne');
     s += '</svg>';
     return s;
   }
@@ -2090,7 +2244,266 @@ ZZ.kunst = (function () {
     return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(szene(id)) + '")';
   }
 
-  return { avatar, monster, szene, szeneHintergrund, muenze, medaille, dunkler, heller, extra };
+  return { avatar, monster, szene, szeneAnmelden, szeneHintergrund, muenze, medaille, dunkler, heller, extra };
+})();
+
+</script>
+<script>/* grafik/avatar.js */
+/* =====================================================================
+   ZAHLENZAUBER – Aussehen des Kindes: Kopf, Gesicht, Frisuren, Haarschmuck
+   Der Körper (Umhang, Zauberstab, Hut, Brille, Rang-Leuchten) steht in grafik/kunst.js
+   (ZZ.kunst.avatar). Von dort werden die Ebenen hier aufgerufen:
+     hinten(a, H)  Haare hinter dem Kopf      vorne(a, H)  Ohren, Kopf, Gesicht, Haare vorne, Haarschmuck
+   Neue Frisur = Eintrag in FRISUREN (Name, für wen sie zuerst angeboten wird, hinten/vorne).
+   Neue Auswahl im Editor = Liste hier + Gruppe in grafik/avatar-editor.js.
+
+   Felder im Profil (P.avatar), alle freiwillig, fehlende bekommen einen Standard:
+     typ 'maedchen'|'junge', haut, haar, frisur, augen, mund, sommersprossen (true/false),
+     schmuck, schmuckFarbe  (dazu aus dem Laden: robe, hut, brille, muster, zauber)
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  const HAUT = ['#fde3cf', '#f9dcc4', '#f2c9a0', '#e2b083', '#d9a066', '#b97d4f', '#a8714a', '#7d4f30', '#6e4428', '#4f2f1c'];
+  const HAAR = [['#1f1510', 'Schwarz'], ['#2b1d14', 'Dunkelbraun'], ['#6b3e1f', 'Braun'], ['#a0662f', 'Hellbraun'], ['#c8772e', 'Kupfer'], ['#d94b2b', 'Rot'],
+    ['#f2d16b', 'Blond'], ['#fbe7a8', 'Hellblond'], ['#d9d4e6', 'Silber'], ['#8e5bea', 'Lila'], ['#ff8fc7', 'Rosa'], ['#4d8bff', 'Blau'], ['#2fbf9f', 'Türkis']];
+  const AUGEN = [['#6b3e1f', 'Braun'], ['#3a2516', 'Dunkelbraun'], ['#3a7bd5', 'Blau'], ['#3f9a4f', 'Grün'], ['#7d8798', 'Grau'], ['#c8862e', 'Bernstein'], ['#8e5bea', 'Zauberlila']];
+  const MUND = [['laecheln', 'Lächeln'], ['lachen', 'Lachen'], ['grinsen', 'Grinsen'], ['zahnluecke', 'Zahnlücke'], ['frech', 'Frech']];
+  const SCHMUCK = [['keiner', 'Ohne'], ['schleife', 'Schleife'], ['haarreif', 'Haarreif'], ['spange', 'Sternspange'], ['blume', 'Blume'], ['stirnband', 'Stirnband'], ['kappe', 'Kappe']];
+  const SCHMUCKFARBE = ['#ff5c7a', '#ff8fc7', '#ffc93c', '#4d8bff', '#3fae6a', '#8e5bea', '#ffffff'];
+
+  /* Frisuren: fuer = wem sie im Editor zuerst gezeigt werden (alle sind für alle wählbar) */
+  const FRISUREN = {};
+  const reihenfolge = [];
+  function frisur(id, def) { FRISUREN[id] = def; reihenfolge.push(id); }
+
+  const pfad = (d, H, extra) => '<path d="' + d + '" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="1.8" stroke-linejoin="round"' + (extra || '') + '/>';
+  const glanz = d => '<path d="' + d + '" stroke="#fff" stroke-width="2.4" opacity=".35" fill="none" stroke-linecap="round"/>';
+  const kreis = (x, y, r, H) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="1.5"/>';
+  // Pony mit Mittelscheitel (lang, Zöpfe, Bob …)
+  const MITTELSCHEITEL = 'M32 66 Q30 34 60 32 Q90 34 88 66 Q86 50 76 45 Q66 42 61 38 Q58 43 48 45 Q36 50 32 66Z';
+
+  frisur('kurz', { name: 'Kurz', fuer: 'junge',
+    vorne: H => pfad('M33 60 Q34 33 60 33 Q86 33 87 60 Q77 45 60 49 Q43 45 33 60Z', H) + glanz('M44 40 Q54 35 66 37') });
+  frisur('strubbel', { name: 'Strubbelig', fuer: 'junge',
+    vorne: H => pfad('M34 46 L30 30 L44 38 L46 22 L56 34 L62 18 L68 33 L78 22 L80 38 L91 31 L86 47Z', H) +
+      pfad('M33 61 Q33 36 60 35 Q87 36 87 61 Q83 50 76 51 L72 45 L66 51 L60 44 L54 51 L48 45 L44 52 Q37 52 33 61Z', H) + glanz('M46 41 Q55 37 66 39') });
+  frisur('scheitel', { name: 'Seitenscheitel', fuer: 'junge',
+    vorne: H => pfad('M32 63 Q31 34 60 32 Q89 34 88 63 Q86 50 80 46 Q70 54 46 50 Q37 53 32 63Z', H) + pfad('M46 50 Q58 36 81 45 Q70 40 54 44Z', H) + glanz('M50 41 Q62 35 76 40') });
+  frisur('igel', { name: 'Igelfrisur', fuer: 'junge',
+    vorne: H => pfad('M34 58 Q33 40 42 34 L40 26 L48 31 L50 22 L56 29 L60 19 L64 29 L70 22 L72 31 L80 26 L78 34 Q87 40 86 58 Q78 46 60 46 Q42 46 34 58Z', H) + glanz('M46 36 Q56 31 68 33') });
+  frisur('locken', { name: 'Locken', fuer: 'beide',
+    vorne: H => [36, 46, 56, 66, 76, 84].map((x, i) => kreis(x, 44 + (i % 2) * 3, 9.5, H)).join('') + kreis(31, 55, 7, H) + kreis(89, 55, 7, H) });
+  frisur('afro', { name: 'Afro', fuer: 'beide',
+    hinten: H => '<circle cx="60" cy="52" r="37" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="2"/>' +
+      [[26, 46], [30, 30], [42, 19], [60, 15], [78, 19], [90, 30], [94, 46], [90, 66], [30, 66]].map(([x, y]) => kreis(x, y, 9, H)).join(''),
+    vorne: H => [38, 47, 56, 64, 73, 82].map((x, i) => kreis(x, 41 + (i % 2) * 3, 7, H)).join('') });
+  frisur('bob', { name: 'Bob', fuer: 'maedchen',
+    hinten: H => pfad('M30 58 Q28 90 36 92 L84 92 Q92 90 90 58Z', H),
+    vorne: H => pfad('M32 62 Q31 34 60 32 Q89 34 88 62 Q86 54 82 54 Q60 47 38 54 Q34 54 32 62Z', H) + glanz('M44 39 Q54 34 66 36') });
+  frisur('lang', { name: 'Lang', fuer: 'maedchen',
+    hinten: H => pfad('M32 60 Q26 92 30 112 Q36 118 44 112 L76 112 Q84 118 90 112 Q94 92 88 60Z', H) + '<path d="M40 96 Q44 104 40 112 M80 96 Q76 104 80 112" stroke="' + H.kHaar + '" stroke-width="1.5" fill="none" opacity=".6"/>',
+    vorne: H => pfad(MITTELSCHEITEL, H) + glanz('M42 42 Q50 38 56 39') });
+  frisur('zoepfe', { name: 'Zöpfe', fuer: 'maedchen',
+    hinten: H => [30, 90].map(x => [76, 88, 100, 112].map((y, i) => '<ellipse cx="' + (x + (x < 60 ? -1 : 1) * i * .6) + '" cy="' + y + '" rx="' + (7.5 - i * .6) + '" ry="7" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="1.5"/>').join('') +
+      '<path d="M' + (x - 5) + ' 120 l-2 9 l7 -4 l7 4 l-2 -9Z" fill="url(#' + H.iK + ')" stroke="' + H.kHaar + '" stroke-width="1.2"/><circle cx="' + x + '" cy="119" r="3.2" fill="' + H.schmuckFarbe + '"/>').join('') +
+      pfad('M32 60 Q30 76 34 80 L86 80 Q90 76 88 60Z', H),
+    vorne: H => pfad(MITTELSCHEITEL, H) + glanz('M42 42 Q50 38 56 39') });
+  frisur('pferdeschwanz', { name: 'Pferdeschwanz', fuer: 'maedchen',
+    hinten: H => pfad('M42 38 Q20 40 20 66 Q20 90 30 104 Q24 84 32 70 Q38 58 46 50Z', H) + '<path d="M32 74 Q26 86 30 100" stroke="' + H.kHaar + '" stroke-width="1.3" fill="none" opacity=".6"/>',
+    vorne: H => pfad('M33 61 Q33 33 60 33 Q87 33 87 61 Q70 43 54 44 Q38 46 33 61Z', H) + '<rect x="34" y="36" width="9" height="6" rx="3" fill="' + H.schmuckFarbe + '" transform="rotate(-30 39 39)"/>' + glanz('M44 40 Q54 35 66 37') });
+  frisur('dutt', { name: 'Dutt', fuer: 'maedchen',
+    vorne: H => kreis(60, 27, 11, H) + '<path d="M52 33 Q60 36 68 33" stroke="' + H.schmuckFarbe + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      pfad('M33 61 Q33 34 60 34 Q87 34 87 61 Q80 47 60 46 Q40 47 33 61Z', H) + glanz('M44 41 Q54 36 66 38') });
+  frisur('zweidutts', { name: 'Zwei Dutts', fuer: 'maedchen',
+    vorne: H => kreis(37, 36, 10, H) + kreis(83, 36, 10, H) + pfad(MITTELSCHEITEL, H) + glanz('M42 42 Q50 38 56 39') });
+
+  /* ---------- Gesicht ---------- */
+  function augen(a, H) {
+    const iris = a.augen || '#6b3e1f', braue = H.dunkler(a.haar || '#6b3e1f', .75);
+    let s = '';
+    [50, 70].forEach((x, i) => {
+      const id = H.neueId('ir');
+      s += '<defs><radialGradient id="' + id + '" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="' + H.heller(iris, .35) + '"/><stop offset="1" stop-color="' + H.dunkler(iris, .7) + '"/></radialGradient></defs>';
+      s += '<ellipse cx="' + x + '" cy="64" rx="5.2" ry="6" fill="#fff" stroke="' + H.kHaut + '" stroke-width=".8"/>';
+      s += '<ellipse cx="' + x + '" cy="64.6" rx="4.1" ry="4.9" fill="url(#' + id + ')"/><circle cx="' + x + '" cy="65" r="2.2" fill="#1d1630"/>';
+      s += '<circle cx="' + (x + 1.6) + '" cy="62.4" r="1.6" fill="#fff"/><circle cx="' + (x - 1.4) + '" cy="66.8" r=".8" fill="#fff" opacity=".8"/>';
+      s += '<path d="M' + (x - 5.4) + ' 62.5 Q' + x + ' 56.8 ' + (x + 5.4) + ' 62.5" fill="none" stroke="#2b2350" stroke-width="1.4" stroke-linecap="round"/>';   // Lidstrich
+      if (H.typ === 'maedchen') {           // Wimpern außen
+        const d = i ? 1 : -1;
+        s += '<path d="M' + (x + d * 4.6) + ' 60.4 l' + (d * 2.4) + ' -2 M' + (x + d * 5.6) + ' 62.2 l' + (d * 2.6) + ' -.8" stroke="#2b2350" stroke-width="1.2" stroke-linecap="round"/>';
+      }
+      s += '<path d="M' + (x - 5) + ' ' + (i ? 54.5 : 55) + ' Q' + x + ' 51.5 ' + (x + 5) + ' ' + (i ? 55 : 54.5) + '" fill="none" stroke="' + braue + '" stroke-width="' + (H.typ === 'maedchen' ? 1.6 : 2.2) + '" stroke-linecap="round"/>';
+    });
+    return s;
+  }
+  function mund(a) {
+    switch (a.mund) {
+      case 'lachen': return '<path d="M52.5 73.5 Q60 74.5 67.5 73.5 Q66 82 60 82 Q54 82 52.5 73.5Z" fill="#7a2a3e"/><path d="M55.5 79.5 Q60 77 64.5 79.5 Q62.5 82 60 82 Q57.5 82 55.5 79.5Z" fill="#ff7d93"/><path d="M53.5 74 Q60 75.5 66.5 74 L66 75.6 Q60 77 54 75.6Z" fill="#fff"/>';
+      case 'grinsen': return '<path d="M50 72.5 Q60 77 70 72.5 Q67 80.5 60 80.5 Q53 80.5 50 72.5Z" fill="#7a2a3e"/><path d="M51.5 73.4 Q60 77.2 68.5 73.4 L67.6 75.6 Q60 78.6 52.4 75.6Z" fill="#fff"/>';
+      case 'zahnluecke': return '<path d="M52 73.5 Q60 75.5 68 73.5 Q66 80.5 60 80.5 Q54 80.5 52 73.5Z" fill="#7a2a3e"/><path d="M53.2 74.2 L58.6 75.2 L58.6 77 L53.8 76Z M61.4 75.2 L66.8 74.2 L66.2 76 L61.4 77Z" fill="#fff"/>';
+      case 'frech': return '<path d="M53 75 Q60 79 67 73" fill="none" stroke="#2b2350" stroke-width="2.2" stroke-linecap="round"/><path d="M61 77.4 Q63.5 82.5 66 77" fill="#ff7d93" stroke="#d9586f" stroke-width="1"/>';
+      default: return '<path d="M53 74 Q60 80.5 67 74" fill="none" stroke="#2b2350" stroke-width="2.2" stroke-linecap="round"/>';
+    }
+  }
+  function sommersprossen() {
+    return [[42, 70], [45, 72.5], [39, 72.8], [44, 68.4], [78, 70], [75, 72.5], [81, 72.8], [76, 68.4]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r=".85" fill="#b5653a" opacity=".55"/>').join('');
+  }
+
+  /* ---------- Haarschmuck ---------- */
+  function schmuck(a, H) {
+    const f = H.schmuckFarbe, k = H.dunkler(f === '#ffffff' ? '#cfc8e6' : f, .7);
+    switch (a.schmuck) {
+      case 'schleife': return '<g transform="translate(80 38) rotate(15)"><path d="M0 0 L-12 -8 Q-15 0 -12 8Z M0 0 L12 -8 Q15 0 12 8Z" fill="' + f + '" stroke="' + k + '" stroke-width="1.4" stroke-linejoin="round"/><circle r="3.4" fill="' + f + '" stroke="' + k + '" stroke-width="1.4"/></g>';
+      case 'haarreif': return '<path d="M33.5 56 Q35 33 60 31.5 Q85 33 86.5 56" fill="none" stroke="' + k + '" stroke-width="5.5" stroke-linecap="round"/><path d="M33.5 56 Q35 33 60 31.5 Q85 33 86.5 56" fill="none" stroke="' + f + '" stroke-width="3.5" stroke-linecap="round"/>';
+      case 'spange': return '<polygon transform="translate(78 47) rotate(12)" points="0,-6 1.8,-1.9 6,-1.9 2.6,1 3.8,5.6 0,3 -3.8,5.6 -2.6,1 -6,-1.9 -1.8,-1.9" fill="' + f + '" stroke="' + k + '" stroke-width="1.2" stroke-linejoin="round"/>';
+      case 'blume': return '<g transform="translate(81 42)">' + [0, 72, 144, 216, 288].map(w => '<ellipse rx="3.6" ry="5.4" cy="-4.6" fill="' + f + '" stroke="' + k + '" stroke-width="1" transform="rotate(' + w + ')"/>').join('') + '<circle r="3" fill="#fff3a6" stroke="#e0b800" stroke-width="1"/></g>';
+      case 'stirnband': return '<path d="M33 52 Q60 40 87 52 L87.6 57 Q60 45 32.4 57Z" fill="' + f + '" stroke="' + k + '" stroke-width="1.3" stroke-linejoin="round"/>';
+      case 'kappe': return '<path d="M32 50 Q32 27 60 27 Q88 27 88 50 Q60 44 32 50Z" fill="' + f + '" stroke="' + k + '" stroke-width="1.6"/><path d="M32 50 Q60 43 88 50 Q96 51 100 55 Q80 51 60 52 Q40 52 32 50Z" fill="' + H.dunkler(f === '#ffffff' ? '#e6e1f2' : f, .82) + '" stroke="' + k + '" stroke-width="1.4"/><circle cx="60" cy="27.5" r="2.4" fill="' + k + '"/>';
+      default: return '';
+    }
+  }
+
+  /* typ für ältere Avatare ohne Angabe: aus der Frisur schließen */
+  function typVon(a) {
+    if (a.typ === 'maedchen' || a.typ === 'junge') return a.typ;
+    const f = FRISUREN[a.frisur];
+    return f && f.fuer === 'maedchen' ? 'maedchen' : 'junge';
+  }
+
+  /* Ebenen für ZZ.kunst.avatar. H kommt von dort (iK = Haar-Verlauf, iH = Haut-Verlauf, kHaar, kHaut, Farbfunktionen). */
+  function vorbereiten(a, H) {
+    H.typ = typVon(a);
+    H.schmuckFarbe = a.schmuckFarbe || '#ff5c7a';
+    return FRISUREN[a.frisur] || FRISUREN.kurz;
+  }
+  function hinten(a, H) {
+    const f = vorbereiten(a, H);
+    // Hals (vor dem Umhang gezeichnet, darum hier)
+    return (f.hinten ? f.hinten(H) : '') + '<rect x="53.5" y="82" width="13" height="13" rx="4" fill="url(#' + H.iH + ')" stroke="' + H.kHaut + '" stroke-width="1.5"/>';
+  }
+  function vorne(a, H) {
+    const f = vorbereiten(a, H);
+    let s = '';
+    s += [33.5, 86.5].map(x => '<ellipse cx="' + x + '" cy="66" rx="4.6" ry="6.4" fill="url(#' + H.iH + ')" stroke="' + H.kHaut + '" stroke-width="1.5"/><path d="M' + x + ' 63 q' + (x < 60 ? 1.6 : -1.6) + ' 3 0 6" stroke="' + H.kHaut + '" stroke-width="1" fill="none"/>').join('');
+    s += '<path d="M33 60 Q33 33 60 34 Q87 33 87 60 Q87 78 76 85 Q68 90 60 90 Q52 90 44 85 Q33 78 33 60Z" fill="url(#' + H.iH + ')" stroke="' + H.kHaut + '" stroke-width="1.8"/>';
+    s += augen(a, H);
+    s += '<path d="M58.6 69.2 Q60 70.8 61.4 69.2" fill="none" stroke="' + H.kHaut + '" stroke-width="1.4" stroke-linecap="round"/>';   // Nase
+    s += '<ellipse cx="43" cy="73" rx="5" ry="3.2" fill="#ff7d93" opacity="' + (H.typ === 'maedchen' ? .5 : .35) + '"/><ellipse cx="77" cy="73" rx="5" ry="3.2" fill="#ff7d93" opacity="' + (H.typ === 'maedchen' ? .5 : .35) + '"/>';
+    if (a.sommersprossen) s += sommersprossen();
+    s += mund(a);
+    s += f.vorne(H);
+    s += schmuck(a, H);
+    return s;
+  }
+
+  // Reihenfolge im Editor: erst typische für dieses Kind, dann für alle, dann die übrigen
+  const frisurenFuer = typ => reihenfolge.filter(id => FRISUREN[id].fuer === typ)
+    .concat(reihenfolge.filter(id => FRISUREN[id].fuer === 'beide'), reihenfolge.filter(id => FRISUREN[id].fuer !== typ && FRISUREN[id].fuer !== 'beide'));
+
+  /* Standard für neue Kinder */
+  const STANDARD = { typ: 'junge', haut: HAUT[2], haar: HAAR[2][0], frisur: 'kurz', augen: AUGEN[0][0], mund: 'laecheln', sommersprossen: false, schmuck: 'keiner', schmuckFarbe: SCHMUCKFARBE[0] };
+
+  window.ZZ = window.ZZ || {};
+  ZZ.aussehen = { HAUT, HAAR, AUGEN, MUND, SCHMUCK, SCHMUCKFARBE, FRISUREN, STANDARD, frisur, frisurenFuer, typVon, hinten, vorne,
+    get frisuren() { return reihenfolge.slice(); } };
+})();
+
+</script>
+<script>/* grafik/avatar-editor.js */
+/* =====================================================================
+   ZAHLENZAUBER – Avatar-Editor (Aussehen des Kindes)
+   Eine Oberfläche für alle Stellen: Kind erstellen/bearbeiten im Spiel, Elternbereich im Spiel,
+   Elternportal (eltern.html). Bringt sein eigenes kleines CSS mit (Klassen ae-…).
+
+   ZZ.avatarEditor(ziel, a, opt)   ziel = Element, a = Avatar-Objekt (wird direkt geändert)
+     opt.roben     Liste erlaubter Umhangfarben (weglassen = keine Umhang-Auswahl)
+     opt.extra     Werte nur für die Vorschau (z. B. { rang, hut, brille })
+     opt.vorschau  Element für die große Vorschau (weglassen = eigene oben im Editor)
+     opt.aenderung(a)  wird nach jeder Änderung aufgerufen
+   Auswahl-Listen kommen aus grafik/avatar.js (ZZ.aussehen).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const CSS = '.ae-gruppe{margin:0 0 14px}.ae-titel{display:block;font-weight:800;margin:0 0 6px;font-size:.95rem}' +
+    '.ae-wahlen{display:flex;flex-wrap:wrap;gap:7px}' +
+    '.ae-wahl{font:inherit;cursor:pointer;border:3px solid transparent;border-radius:14px;background:#f1eefb;padding:0;min-width:42px;min-height:42px;-webkit-tap-highlight-color:transparent}' +
+    '.ae-wahl.an{border-color:#8e5bea;box-shadow:0 0 0 2px #fff inset}' +
+    '.ae-farbe{width:42px;height:42px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}' +
+    '.ae-bild{width:80px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-size:.7rem;font-weight:700;color:#4a4270;padding:2px 2px 3px;overflow:hidden;line-height:1.1;text-align:center}' +
+    '.ae-bild svg{width:60px;height:52px;display:block;flex:0 0 auto}' +
+    '.ae-gross{width:auto;height:auto;padding:6px 14px 6px 6px;flex-direction:row;gap:8px;font-size:.95rem}' +
+    '.ae-gross svg{width:56px;height:56px}' +
+    '.ae-vorschau svg{width:170px;height:auto;display:block;margin:0 auto 10px}';
+  let cssDa = false;
+  function cssEinfuegen() {
+    if (cssDa || !document.head) return; cssDa = true;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+  }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+  // Nur der Kopf (für die kleinen Auswahlbilder)
+  function kopf(a) {
+    return ZZ.kunst.avatar(Object.assign({}, a, { hut: 'keiner', rang: 0, nurKopf: true }), 'ae-kopf').replace('viewBox="0 0 120 165"', 'viewBox="14 6 92 92"');
+  }
+
+  function avatarEditor(ziel, a, opt) {
+    opt = opt || {};
+    cssEinfuegen();
+    const X = ZZ.aussehen;
+    Object.keys(X.STANDARD).forEach(k => { if (a[k] === undefined) a[k] = k === 'typ' ? X.typVon(a) : X.STANDARD[k]; });
+
+    function zeichnen() {
+      const typ = a.typ;
+      const gruppen = [
+        { titel: 'Ich bin …', key: 'typ', art: 'gross', werte: [['maedchen', 'ein Mädchen'], ['junge', 'ein Junge']],
+          bild: v => kopf(Object.assign({}, a, { typ: v, frisur: X.FRISUREN[a.frisur].fuer === v || X.FRISUREN[a.frisur].fuer === 'beide' ? a.frisur : X.frisurenFuer(v)[0] })) },
+        { titel: 'Hautfarbe', key: 'haut', art: 'farbe', werte: X.HAUT.map(c => [c, 'Hautton']) },
+        { titel: 'Frisur', key: 'frisur', art: 'bild', werte: X.frisurenFuer(typ).map(id => [id, X.FRISUREN[id].name]), bild: v => kopf(Object.assign({}, a, { frisur: v })) },
+        { titel: 'Haarfarbe', key: 'haar', art: 'farbe', werte: X.HAAR },
+        { titel: 'Augenfarbe', key: 'augen', art: 'farbe', werte: X.AUGEN },
+        { titel: 'Mund', key: 'mund', art: 'bild', werte: X.MUND, bild: v => kopf(Object.assign({}, a, { mund: v })) },
+        { titel: 'Sommersprossen', key: 'sommersprossen', art: 'bild', werte: [[false, 'Ohne'], [true, 'Mit']], bild: v => kopf(Object.assign({}, a, { sommersprossen: v })) },
+        { titel: 'Haarschmuck', key: 'schmuck', art: 'bild', werte: X.SCHMUCK, bild: v => kopf(Object.assign({}, a, { schmuck: v })) },
+        { titel: 'Farbe für Schleifen und Bänder', key: 'schmuckFarbe', art: 'farbe', werte: X.SCHMUCKFARBE.map(c => [c, 'Farbe']) }
+      ];
+      if (opt.roben && opt.roben.length) gruppen.push({ titel: 'Umhang', key: 'robe', art: 'farbe', werte: opt.roben.map(c => [c, 'Umhang']) });
+
+      let h = opt.vorschau ? '' : '<div class="ae-vorschau"></div>';
+      gruppen.forEach((g, gi) => {
+        h += '<div class="ae-gruppe"><span class="ae-titel">' + esc(g.titel) + '</span><div class="ae-wahlen">';
+        g.werte.forEach((w, wi) => {
+          const v = Array.isArray(w) ? w[0] : w, name = Array.isArray(w) ? w[1] : String(w), an = a[g.key] === v;
+          const cls = 'ae-wahl' + (g.art === 'farbe' ? ' ae-farbe' : ' ae-bild') + (g.art === 'gross' ? ' ae-gross' : '') + (an ? ' an' : '');
+          h += '<button type="button" class="' + cls + '" data-g="' + gi + '" data-w="' + wi + '" aria-label="' + esc(g.titel + ': ' + name) + '" aria-pressed="' + an + '"' +
+            (g.art === 'farbe' ? ' style="background:' + esc(v) + '"' : '') + '>' + (g.bild ? g.bild(v) : '') + (g.art !== 'farbe' ? '<span>' + esc(name) + '</span>' : '') + '</button>';
+        });
+        h += '</div></div>';
+      });
+      ziel.innerHTML = h;
+      ziel.querySelectorAll('.ae-wahl').forEach(b => {
+        b.onclick = () => {
+          const g = gruppen[+b.getAttribute('data-g')], w = g.werte[+b.getAttribute('data-w')];
+          const v = Array.isArray(w) ? w[0] : w;
+          a[g.key] = v;
+          // Wechsel Mädchen/Junge: passende Frisur vorschlagen, wenn die bisherige typisch für das andere ist
+          if (g.key === 'typ') { const f = X.FRISUREN[a.frisur]; if (!f || (f.fuer !== v && f.fuer !== 'beide')) a.frisur = X.frisurenFuer(v)[0]; }
+          zeichnen();
+          if (opt.aenderung) opt.aenderung(a);
+        };
+      });
+      vorschau();
+    }
+    function vorschau() {
+      const v = opt.vorschau || ziel.querySelector('.ae-vorschau');
+      if (v) v.innerHTML = ZZ.kunst.avatar(Object.assign({ hut: 'zauberhut', robe: '#4d8bff', zauber: '#ffd23f' }, a, opt.extra || {}), 'avatar gross');
+    }
+    zeichnen();
+    return { neuZeichnen: zeichnen };
+  }
+
+  window.ZZ = window.ZZ || {};
+  ZZ.avatarEditor = avatarEditor;
 })();
 
 </script>
@@ -2644,33 +3057,202 @@ ZZ.tierArt = ZZ.tiere.registrieren;
 
 </script>
 <!-- Spieldaten -->
-<script>/* daten/gebiete.js */
+<script>/* daten/welten/_basis.js */
 /* =====================================================================
-   ZAHLENZAUBER – Gebiete und Monster der Karte
+   ZAHLENZAUBER – Welten (Gebiete der Karte): Anmeldung
+   Jede Welt ist EINE Datei in daten/welten/ und meldet sich mit ZZ.welt.anmelden({...}) an.
+   Neue Welt = neue Datei + eine Zeile in index.html (nach den anderen Welten). Sonst nichts.
+
+   ZZ.welt.anmelden({
+     id: 'wiese',                 eindeutig, nie mehr ändern (Spielstand hängt daran: P.gebiete[id])
+     reihe: 10,                   Reihenfolge auf der Karte (Lücken lassen, z. B. 10, 20 …)
+     name, im, text,              „Zahlenwiese“, „in der Zahlenwiese“, Untertitel auf der Karte
+     bereiche: ['zahlen'],        Lernbereiche (ZZ.BEREICHE), aus denen die Aufgaben kommen
+     hp: { normal: 6, boss: 12 }, Lebenspunkte der Monster (= richtige Antworten bis zum Sieg)
+     monster: { id: {...}, … },   2+ Monster und genau ein Boss (boss: true), Aussehen siehe grafik/kunst.js
+     wesen: ['knospi'],           optional: Zauberwesen, die hier auftauchen können (daten/wesen.js)
+     szene: { himmel: [oben, unten], licht, huegel: [hinten, mitte, vorne], ohneWolken, ohneSonne,
+              amHimmel, nachSonne, oben, hinten, vorne }   Deko-Ebenen: H => SVG-Text, H = Zeichenhelfer
+   })
+   Danach gibt es wie gehabt ZZ.welt.GEBIETE (sortiert) und ZZ.welt.MONSTER.
+   Fehlerhafte Welten werden nicht angemeldet, sondern in ZZ.welt.fehler gesammelt (Tests prüfen das).
    ===================================================================== */
 ZZ.welt = ZZ.welt || {};
 (function (W) {
-  W.MONSTER = {
-    puenktchen: { name: 'Pünktchen', koerper: 'blob', farbe: '#8fdc6a', augen: 2, extra: 'keine', mund: 'grinsen' },
-    huepfling:  { name: 'Hüpfling', koerper: 'rund', farbe: '#ffd96a', augen: 2, extra: 'ohren', mund: 'o' },
-    rasenriese: { name: 'Rasenriese', koerper: 'zacken', farbe: '#3f9d5a', augen: 1, extra: 'hoerner', mund: 'zahn', boss: true },
-    eckbert:    { name: 'Eckbert', koerper: 'zacken', farbe: '#b07cff', augen: 2, extra: 'keine', mund: 'zahn' },
-    moosmops:   { name: 'Moosmops', koerper: 'rund', farbe: '#46c1a8', augen: 3, extra: 'blatt', mund: 'grinsen' },
-    kantenkoenig: { name: 'Kantenkönig', koerper: 'zacken', farbe: '#6a4bd1', augen: 3, extra: 'hoerner', mund: 'zahn', boss: true },
-    muenzmaus:  { name: 'Münzmaus', koerper: 'rund', farbe: '#f2b84b', augen: 2, extra: 'ohren', mund: 'grinsen' },
-    ticktack:   { name: 'Ticktack', koerper: 'tropfen', farbe: '#5aa9ff', augen: 1, extra: 'antennen', akzent: '#ff5d73', mund: 'o' },
-    waagenwurm: { name: 'Waagenwurm', koerper: 'blob', farbe: '#e0743a', augen: 3, extra: 'antennen', akzent: '#ffd23f', mund: 'zahn', boss: true },
-    nebelchen:  { name: 'Nebelchen', koerper: 'blob', farbe: '#cfe0ff', augen: 2, extra: 'keine', mund: 'o' },
-    blitzbert:  { name: 'Blitzbert', koerper: 'zacken', farbe: '#fff06a', augen: 2, extra: 'antennen', akzent: '#4d8bff', mund: 'grinsen' },
-    sturmdrache: { name: 'Sturmdrache', koerper: 'tropfen', farbe: '#5b6bd6', augen: 2, extra: 'flammen', akzent: '#7fe3ff', mund: 'zahn', boss: true }
-  };
-  W.GEBIETE = [
-    { id: 'wiese', name: 'Zahlenwiese', im: 'in der Zahlenwiese', text: 'Rechnen und Zahlen', bereiche: ['zahlen'], monster: ['puenktchen', 'huepfling'], boss: 'rasenriese' },
-    { id: 'wald', name: 'Formenwald', im: 'im Formenwald', text: 'Formen und Muster', bereiche: ['raum', 'muster'], monster: ['eckbert', 'moosmops'], boss: 'kantenkoenig' },
-    { id: 'markt', name: 'Marktdorf', im: 'im Marktdorf', text: 'Geld, Uhr und Messen', bereiche: ['groessen', 'daten'], monster: ['muenzmaus', 'ticktack'], boss: 'waagenwurm' },
-    { id: 'wolken', name: 'Wolkenburg', im: 'in der Wolkenburg', text: 'Knifflige Sachaufgaben', bereiche: ['sach', 'zahlen'], monster: ['nebelchen', 'blitzbert'], boss: 'sturmdrache' }
-  ];
+  'use strict';
+  W.MONSTER = W.MONSTER || {};
+  W.GEBIETE = W.GEBIETE || [];
+  W.fehler = W.fehler || [];
+  const PFLICHT = ['id', 'reihe', 'name', 'im', 'text', 'bereiche', 'hp', 'monster', 'szene'];
+
+  function anmelden(def) {
+    const wer = 'Welt „' + (def && def.id) + '“';
+    const fehlt = PFLICHT.filter(k => !def || def[k] === undefined);
+    if (fehlt.length) { W.fehler.push(wer + ': fehlt ' + fehlt.join(', ')); return null; }
+    if (W.GEBIETE.some(g => g.id === def.id)) { W.fehler.push(wer + ': id doppelt'); return null; }
+    const ids = Object.keys(def.monster), bosse = ids.filter(id => def.monster[id].boss), normale = ids.filter(id => !def.monster[id].boss);
+    if (bosse.length !== 1 || normale.length < 1) { W.fehler.push(wer + ': braucht genau einen Boss und mindestens ein Monster'); return null; }
+    const doppelt = ids.filter(id => W.MONSTER[id]);
+    if (doppelt.length) { W.fehler.push(wer + ': Monster schon vergeben: ' + doppelt.join(', ')); return null; }
+    if (!(def.hp.normal > 0 && def.hp.boss > 0)) { W.fehler.push(wer + ': hp.normal und hp.boss müssen Zahlen sein'); return null; }
+
+    ids.forEach(id => { W.MONSTER[id] = def.monster[id]; });
+    if (ZZ.kunst && ZZ.kunst.szeneAnmelden) ZZ.kunst.szeneAnmelden(def.id, def.szene);
+    // Form wie früher (Spielcode nutzt g.monster als Liste und g.boss als Kennung)
+    const g = { id: def.id, reihe: def.reihe, name: def.name, im: def.im, text: def.text, bereiche: def.bereiche.slice(),
+      monster: normale, boss: bosse[0], hp: { normal: def.hp.normal, boss: def.hp.boss }, wesen: (def.wesen || []).slice() };
+    W.GEBIETE.push(g);
+    W.GEBIETE.sort((a, b) => a.reihe - b.reihe);            // in place: andere Dateien halten dieselbe Liste
+    return g;
+  }
+
+  W.anmelden = anmelden;
+  W.gebietVon = id => W.GEBIETE.filter(g => g.id === id)[0] || null;
 })(ZZ.welt);
+
+</script>
+<script>/* daten/welten/wiese.js */
+/* Welt 1: Zahlenwiese – eine Datei pro Welt, siehe daten/welten/_basis.js */
+ZZ.welt.anmelden({
+  id: 'wiese', reihe: 10, name: 'Zahlenwiese', im: 'in der Zahlenwiese', text: 'Rechnen und Zahlen', bereiche: ['zahlen'],
+  hp: { normal: 6, boss: 12 },
+  monster: {
+    puenktchen: { name: 'Pünktchen', koerper: 'blob', farbe: '#8fdc6a', augen: 2, extra: 'keine', mund: 'grinsen' },
+    huepfling: { name: 'Hüpfling', koerper: 'rund', farbe: '#ffd96a', augen: 2, extra: 'ohren', mund: 'o' },
+    rasenriese: { name: 'Rasenriese', koerper: 'zacken', farbe: '#3f9d5a', augen: 1, extra: 'hoerner', mund: 'zahn', boss: true }
+  },
+  szene: {
+    himmel: ['#7fd0ff', '#d9f3ff'], licht: '#fff6b0', huegel: ['#9fe07a', '#6cc653', '#43a843'],
+    vorne: H => { let s = ''; ['#ff8fc7', '#ffc93c', '#fff', '#ff6b86', '#b38bff', '#ffc93c', '#fff'].forEach((c, i) => { s += H.blume(30 + i * 55, 186 + (i % 2) * 8, c); }); return s; }
+  }
+});
+
+</script>
+<script>/* daten/welten/wald.js */
+/* Welt 2: Formenwald – eine Datei pro Welt, siehe daten/welten/_basis.js */
+ZZ.welt.anmelden({
+  id: 'wald', reihe: 20, name: 'Formenwald', im: 'im Formenwald', text: 'Formen und Muster', bereiche: ['raum', 'muster'],
+  hp: { normal: 7, boss: 14 },
+  monster: {
+    eckbert: { name: 'Eckbert', koerper: 'zacken', farbe: '#b07cff', augen: 2, extra: 'keine', mund: 'zahn' },
+    moosmops: { name: 'Moosmops', koerper: 'rund', farbe: '#46c1a8', augen: 3, extra: 'blatt', mund: 'grinsen' },
+    kantenkoenig: { name: 'Kantenkönig', koerper: 'zacken', farbe: '#6a4bd1', augen: 3, extra: 'hoerner', mund: 'zahn', boss: true }
+  },
+  szene: {
+    himmel: ['#7cc9b0', '#d6f2e4'], licht: '#e9ffd9', huegel: ['#5fb37a', '#3d9460', '#2a7449'],
+    hinten: H => { let s = ''; for (let i = 0; i < 9; i++) s += H.baum(20 + i * 46, 140 - (i % 3) * 6, .8 + (i % 2) * .2, i % 2 ? '#2f8a55' : '#3a9a62'); return s; },
+    vorne: H => '<g transform="translate(60 196)"><rect x="-3" y="-8" width="6" height="8" fill="#fff4dc"/><ellipse cx="0" cy="-9" rx="10" ry="6" fill="#ff5c7a"/><circle cx="-3" cy="-11" r="1.6" fill="#fff"/><circle cx="4" cy="-9" r="1.3" fill="#fff"/></g>'
+  }
+});
+
+</script>
+<script>/* daten/welten/markt.js */
+/* Welt 3: Marktdorf – eine Datei pro Welt, siehe daten/welten/_basis.js */
+ZZ.welt.anmelden({
+  id: 'markt', reihe: 30, name: 'Marktdorf', im: 'im Marktdorf', text: 'Geld, Uhr und Messen', bereiche: ['groessen', 'daten'],
+  hp: { normal: 8, boss: 16 },
+  monster: {
+    muenzmaus: { name: 'Münzmaus', koerper: 'rund', farbe: '#f2b84b', augen: 2, extra: 'ohren', mund: 'grinsen' },
+    ticktack: { name: 'Ticktack', koerper: 'tropfen', farbe: '#5aa9ff', augen: 1, extra: 'antennen', akzent: '#ff5d73', mund: 'o' },
+    waagenwurm: { name: 'Waagenwurm', koerper: 'blob', farbe: '#e0743a', augen: 3, extra: 'antennen', akzent: '#ffd23f', mund: 'zahn', boss: true }
+  },
+  szene: {
+    himmel: ['#ffb36b', '#ffe6bf'], licht: '#fff2c4', huegel: ['#f2c177', '#dfa055', '#c47f3a'],
+    hinten: H => H.haus(60, 140, 1, '#ffe2c2', '#d9583b') + H.haus(130, 132, .8, '#fff1dc', '#5b8cff') + H.haus(290, 136, .9, '#ffe9c9', '#8e5bea')
+  }
+});
+
+</script>
+<script>/* daten/welten/wolken.js */
+/* Welt 4: Wolkenburg – eine Datei pro Welt, siehe daten/welten/_basis.js */
+ZZ.welt.anmelden({
+  id: 'wolken', reihe: 40, name: 'Wolkenburg', im: 'in der Wolkenburg', text: 'Knifflige Sachaufgaben', bereiche: ['sach', 'zahlen'],
+  hp: { normal: 9, boss: 18 },
+  monster: {
+    nebelchen: { name: 'Nebelchen', koerper: 'blob', farbe: '#cfe0ff', augen: 2, extra: 'keine', mund: 'o' },
+    blitzbert: { name: 'Blitzbert', koerper: 'zacken', farbe: '#fff06a', augen: 2, extra: 'antennen', akzent: '#4d8bff', mund: 'grinsen' },
+    sturmdrache: { name: 'Sturmdrache', koerper: 'tropfen', farbe: '#5b6bd6', augen: 2, extra: 'flammen', akzent: '#7fe3ff', mund: 'zahn', boss: true }
+  },
+  szene: {
+    himmel: ['#8e7cff', '#d9d4ff'], licht: '#ffffff', huegel: ['#c9cfff', '#a5b0f5', '#8391e6'],
+    oben: H => H.wolke(120, 120, 1.6, .9) + H.wolke(300, 135, 1.8, .9),
+    hinten: H => '<g transform="translate(300 118)"><rect x="-26" y="-30" width="52" height="30" fill="#eef0ff"/><rect x="-36" y="-50" width="16" height="50" fill="#f6f7ff"/><rect x="20" y="-50" width="16" height="50" fill="#f6f7ff"/><path d="M-38 -50 L-28 -66 L-18 -50Z M18 -50 L28 -66 L38 -50Z" fill="#8e5bea"/><rect x="-6" y="-16" width="12" height="16" rx="6" fill="#8391e6"/></g>'
+  }
+});
+
+</script>
+<script>/* daten/welten/hoehle.js */
+/* Welt 5: Kristallhöhle – eine Datei pro Welt, siehe daten/welten/_basis.js */
+ZZ.welt.anmelden({
+  id: 'hoehle', reihe: 50, name: 'Kristallhöhle', im: 'in der Kristallhöhle', text: 'Muster und Zahlenrätsel', bereiche: ['muster', 'zahlen'],
+  hp: { normal: 9, boss: 18 },
+  monster: {
+    glitzerling: { name: 'Glitzerling', koerper: 'rund', farbe: '#8fe3ff', augen: 2, extra: 'antennen', akzent: '#e0a8ff', mund: 'grinsen' },
+    steinbeisser: { name: 'Steinbeißer', koerper: 'zacken', farbe: '#9a8fb5', augen: 3, extra: 'hoerner', mund: 'zahn' },
+    kristallkoloss: { name: 'Kristallkoloss', koerper: 'zacken', farbe: '#4fc3de', augen: 1, extra: 'hoerner', akzent: '#ffffff', mund: 'zahn', boss: true }
+  },
+  szene: {
+    himmel: ['#2a2156', '#5b4a9e'], licht: '#bfe9ff', huegel: ['#4a3d82', '#3a2f6b', '#2b2352'], ohneWolken: true, ohneSonne: true,
+    oben: H => '<path d="M0 0 H400 V18 L380 40 L366 16 L340 52 L320 18 L290 34 L262 14 L240 46 L214 16 L188 30 L160 12 L134 48 L110 16 L84 36 L60 14 L36 42 L18 16 L0 30Z" fill="#1d1640"/>',   // Tropfsteine
+    hinten: H => H.kristall(70, 150, 1, '#7fe3ff') + H.kristall(300, 146, 1.2, '#e0a8ff') + H.kristall(350, 152, .8, '#7fe3ff'),
+    vorne: H => H.kristall(170, 200, .7, '#ff9de0') + H.kristall(250, 204, .6, '#7fe3ff')
+  }
+});
+
+</script>
+<script>/* daten/welten/riff.js */
+/* Welt 6: Korallenriff – eine Datei pro Welt, siehe daten/welten/_basis.js */
+ZZ.welt.anmelden({
+  id: 'riff', reihe: 60, name: 'Korallenriff', im: 'im Korallenriff', text: 'Messen, Zeit und Daten', bereiche: ['groessen', 'daten'],
+  hp: { normal: 10, boss: 19 },
+  monster: {
+    blubberfisch: { name: 'Blubberfisch', koerper: 'tropfen', farbe: '#ff9a76', augen: 2, extra: 'keine', mund: 'o' },
+    seesternchen: { name: 'Seesternchen', koerper: 'blob', farbe: '#ffcf4d', augen: 3, extra: 'antennen', akzent: '#ff6b86', mund: 'grinsen' },
+    tintenkraken: { name: 'Tintenkraken', koerper: 'blob', farbe: '#8e5bea', augen: 2, extra: 'antennen', akzent: '#ff8fc7', mund: 'zahn', boss: true }
+  },
+  szene: {
+    himmel: ['#1f8fc9', '#8fe0f2'], licht: '#e9fbff', huegel: ['#3fb3c8', '#f2d59a', '#e3bd72'], ohneWolken: true,
+    amHimmel: H => '<path d="M60 0 L110 0 L170 220 L120 220Z M220 0 L250 0 L300 220 L270 220Z" fill="#fff" opacity=".12"/>',   // Lichtstrahlen
+    vorne: H => { let s = H.koralle(40, 200, 1, '#ff6b86') + H.koralle(110, 206, .8, '#ffb03c') + H.koralle(330, 202, 1.1, '#b38bff') + H.koralle(380, 208, .7, '#ff6b86'); [[90, 120, 4], [100, 96, 3], [260, 110, 5], [270, 80, 3], [360, 60, 4]].forEach(b => { s += H.blase(b[0], b[1], b[2]); }); return s; }
+  }
+});
+
+</script>
+<script>/* daten/welten/vulkan.js */
+/* Welt 7: Feuerberg – eine Datei pro Welt, siehe daten/welten/_basis.js */
+ZZ.welt.anmelden({
+  id: 'vulkan', reihe: 70, name: 'Feuerberg', im: 'am Feuerberg', text: 'Rechnen und Formen', bereiche: ['zahlen', 'raum'],
+  hp: { normal: 10, boss: 20 },
+  monster: {
+    funkenfloh: { name: 'Funkenfloh', koerper: 'rund', farbe: '#ff8a3d', augen: 2, extra: 'flammen', akzent: '#ffd23f', mund: 'grinsen' },
+    lavalurch: { name: 'Lavalurch', koerper: 'blob', farbe: '#d9583b', augen: 2, extra: 'hoerner', mund: 'o' },
+    magmadrache: { name: 'Magmadrache', koerper: 'tropfen', farbe: '#b8322f', augen: 2, extra: 'flammen', akzent: '#ffb03c', mund: 'zahn', boss: true }
+  },
+  szene: {
+    himmel: ['#ff7a45', '#ffd28a'], licht: '#fff0b0', huegel: ['#8a4a3a', '#6b3529', '#4f251d'],
+    oben: H => '<path d="M150 150 L205 62 Q215 54 228 62 L290 150Z" fill="#6b3529"/><path d="M205 62 Q215 54 228 62 L222 80 Q216 90 212 78Z" fill="#ff6a2a"/><path d="M214 70 Q206 100 196 120 M220 72 Q230 104 244 126" stroke="#ff8a3d" stroke-width="4" fill="none" stroke-linecap="round"/>' + H.wolke(216, 40, .9, .45) + H.wolke(236, 22, .7, .35),
+    vorne: H => '<path d="M0 214 Q60 206 120 212 T240 208 T400 212" stroke="#ff8a3d" stroke-width="3" fill="none" opacity=".8"/>'
+  }
+});
+
+</script>
+<script>/* daten/welten/sterne.js */
+/* Welt 8: Sternenturm – eine Datei pro Welt, siehe daten/welten/_basis.js */
+ZZ.welt.anmelden({
+  id: 'sterne', reihe: 80, name: 'Sternenturm', im: 'im Sternenturm', text: 'Alles gemischt – das große Finale', bereiche: ['zahlen', 'raum', 'muster', 'groessen', 'daten', 'sach'],
+  hp: { normal: 11, boss: 22 },
+  monster: {
+    mondmotte: { name: 'Mondmotte', koerper: 'rund', farbe: '#c7c2ff', augen: 2, extra: 'ohren', mund: 'o' },
+    kometix: { name: 'Kometix', koerper: 'tropfen', farbe: '#4d6bff', augen: 1, extra: 'antennen', akzent: '#fff06a', mund: 'grinsen' },
+    sternenhueter: { name: 'Sternenhüter', koerper: 'zacken', farbe: '#3b2f9a', augen: 3, extra: 'hoerner', akzent: '#ffd23f', mund: 'zahn', boss: true }
+  },
+  szene: {
+    himmel: ['#17124a', '#4b3a9a'], licht: '#fff8d0', huegel: ['#3a2f7a', '#2c2366', '#211a4f'], ohneWolken: true,
+    amHimmel: H => { let s = ''; for (let i = 0; i < 26; i++) s += H.stern((i * 73) % 400, 8 + (i * 37) % 120, .8 + (i % 3) * .4, .5 + (i % 4) * .15); return s; },
+    nachSonne: H => '<circle cx="328" cy="42" r="17" fill="#17124a" opacity=".85"/>',   // Mondsichel
+    hinten: H => '<g transform="translate(90 150)"><rect x="-14" y="-90" width="28" height="90" fill="#5b4bc4"/><path d="M-20 -90 L0 -122 L20 -90Z" fill="#ffd23f"/><rect x="-5" y="-70" width="10" height="14" rx="5" fill="#fff3a6"/><rect x="-5" y="-38" width="10" height="14" rx="5" fill="#fff3a6"/><path d="M-18 0 V-8 H18 V0Z" fill="#4337a0"/></g>'
+  }
+});
 
 </script>
 <script>/* daten/laden.js */
@@ -2702,9 +3284,7 @@ ZZ.welt = ZZ.welt || {};
       { id: '#ff8fc7', name: 'Blüten', preis: 25 }, { id: '#b6ff3f', name: 'Blitz', preis: 30 }, { id: '#ffffff', name: 'Sternenlicht', preis: 50, rang: 3 }
     ]
   };
-  W.HAUT = ['#f9dcc4', '#f2c9a0', '#d9a066', '#a8714a', '#6e4428'];
-  W.HAAR = ['#2b1d14', '#6b3e1f', '#c8772e', '#f2d16b', '#d94b2b', '#8e5bea'];
-  W.FRISUR = [['kurz', 'Kurz'], ['lang', 'Lang'], ['zoepfe', 'Zöpfe'], ['locken', 'Locken']];
+  // Haut, Haare, Frisuren usw.: grafik/avatar.js (ZZ.aussehen)
 
   W.STANDARD = { brille: 'keine', muster: 'keins' };
 })(ZZ.welt);
@@ -2752,9 +3332,11 @@ ZZ.welt = ZZ.welt || {};
     { id: 'm10', name: 'Monsterjäger', text: 'Besiege 10 Monster', z: '10', farbe: '#8e5bea', m: 15, ok: S => S.siege >= 10 },
     { id: 'm50', name: 'Monsterprofi', text: 'Besiege 50 Monster', z: '50', farbe: '#6a3fd0', m: 50, ok: S => S.siege >= 50 },
     { id: 'b1', name: 'Bossbezwinger', text: 'Besiege deinen ersten Boss', z: 'B', farbe: '#ff5c7a', m: 20, ok: S => S.bosse >= 1 },
-    { id: 'b4', name: 'Befreier', text: 'Befreie alle vier Gebiete', z: '4', farbe: '#e93d5f', m: 80, ok: (S, P) => GEBIETE.every(g => (P.gebiete[g.id] || {}).boss) },
+    { id: 'b4', name: 'Befreier', text: 'Befreie die ersten vier Gebiete', z: '4', farbe: '#e93d5f', m: 80, ok: (S, P) => GEBIETE.slice(0, 4).every(g => (P.gebiete[g.id] || {}).boss) },
+    { id: 'b8', name: 'Sternenmeister', text: 'Befreie alle ' + GEBIETE.length + ' Gebiete', z: String(GEBIETE.length), farbe: '#3b2f9a', m: 150, ok: (S, P) => GEBIETE.every(g => (P.gebiete[g.id] || {}).boss) },
     { id: 't5', name: 'Monsterforscher', text: '5 Monster im Album', z: '5', farbe: '#1fb5b0', m: 20, ok: (S, P) => P.tiere.length >= 5 },
-    { id: 't12', name: 'Monsterkenner', text: 'Alle 12 Monster im Album', z: '12', farbe: '#148c88', m: 80, ok: (S, P) => P.tiere.length >= 12 },
+    { id: 't12', name: 'Monsterkenner', text: '12 Monster im Album', z: '12', farbe: '#148c88', m: 80, ok: (S, P) => P.tiere.length >= 12 },
+    { id: 'tAlle', name: 'Monsterlexikon', text: 'Alle ' + Object.keys(W.MONSTER).length + ' Monster der Welten im Album', z: '★', farbe: '#0f6b68', m: 150, ok: (S, P) => Object.keys(W.MONSTER).every(id => P.tiere.indexOf(id) >= 0) },
     { id: 'e1', name: 'Willkommen, Baby!', text: 'Ein Ei schlüpft oder ein Tierbaby wird geboren', z: '1', farbe: '#ff9a3d', m: 10, ok: (S, P) => Object.values(P.haustiere).some(t => ZZ.tiere.stufe(t.xp) >= 1) },
     { id: 'e3', name: 'Tierfamilie', text: 'Habe 3 verschiedene Tiere', z: '3', farbe: '#ff8a3d', m: 30, ok: (S, P) => Object.keys(P.haustiere).length >= 3 },
     { id: 'e4', name: 'Großgezogen', text: 'Ein Tier wird erwachsen', z: 'E', farbe: '#e36a1f', m: 40, ok: (S, P) => Object.values(P.haustiere).some(t => ZZ.tiere.stufe(t.xp) >= 4) },
@@ -2795,25 +3377,25 @@ ZZ.welt = ZZ.welt || {};
   const T = (ohren, schwanz, extras) => ({ ohren, schwanz, extras: extras || [] });
 
   W.WESEN = [
-    { id: 'fuenkchen', element: 'feuer', start: true, gebiete: ['markt'],
+    { id: 'fuenkchen', element: 'feuer', start: true, gebiete: ['markt', 'vulkan'],
       namen: ['Fünkchen', 'Flammfuchs', 'Lodernix'],
       text: 'Ein kleiner Feuerfuchs, dessen Schwanz wie eine Kerze flackert.',
       farben: [{ f: '#ff9a4d', b: '#ffe6c4', a: '#ffd23f' }, { f: '#ff7a33', b: '#ffe0b8', a: '#ffd23f' }, { f: '#e8522a', b: '#ffd9a8', a: '#ffe14a' }],
       teile: [T('spitz', 'flamme'), T('spitz', 'flamme', ['flecken']), T('spitz', 'flamme', ['maehne', 'funken'])] },
 
-    { id: 'glimmer', element: 'feuer', gebiete: ['markt', 'wald'],
+    { id: 'glimmer', element: 'feuer', gebiete: ['markt', 'wald', 'vulkan'],
       namen: ['Glimmer', 'Glutpanzer', 'Vulkanox'],
       text: 'Trägt warme Glutsteine auf dem Rücken und schnurrt wie ein Ofen.',
       farben: [{ f: '#8d6e66', b: '#ffcf9e', a: '#ff7a33' }, { f: '#76574f', b: '#ffc58a', a: '#ff5a1f' }, { f: '#5a3f3a', b: '#ffb870', a: '#ff4a12' }],
       teile: [T('rund', 'stachel'), T('rund', 'stachel', ['panzer']), T('hoerner', 'stachel', ['panzer', 'funken'])] },
 
-    { id: 'troepfli', element: 'wasser', start: true, gebiete: ['wolken'],
+    { id: 'troepfli', element: 'wasser', start: true, gebiete: ['wolken', 'riff'],
       namen: ['Tröpfli', 'Wellmolch', 'Flutdrache'],
       text: 'Ein fröhlicher Wassermolch, der am liebsten in Pfützen springt.',
       farben: [{ f: '#6cc0ff', b: '#e3f6ff', a: '#2f7ee8' }, { f: '#4aa8f5', b: '#dcf2ff', a: '#1f66d1' }, { f: '#2f86e0', b: '#d4eeff', a: '#7fe3ff' }],
       teile: [T('flossen', 'fisch'), T('flossen', 'fisch', ['streifen']), T('hoerner', 'fisch', ['stacheln', 'fluegel'])] },
 
-    { id: 'blubbi', element: 'wasser', gebiete: ['wolken', 'wiese'],
+    { id: 'blubbi', element: 'wasser', gebiete: ['wolken', 'wiese', 'riff'],
       namen: ['Blubbi', 'Perlkrabbe', 'Muschelritter'],
       text: 'Pustet glitzernde Seifenblasen und sammelt Perlen.',
       farben: [{ f: '#ff9fb4', b: '#ffe6ec', a: '#7fd8ff' }, { f: '#ff8099', b: '#ffdbe3', a: '#5cc8ff' }, { f: '#e8607e', b: '#ffd0db', a: '#ffe14a' }],
@@ -2825,13 +3407,13 @@ ZZ.welt = ZZ.welt || {};
       farben: [{ f: '#8fdc6a', b: '#f0ffd9', a: '#ff8fc7' }, { f: '#6cc94f', b: '#e8ffd0', a: '#ff6fb4' }, { f: '#4caf50', b: '#e0fbc8', a: '#ffd23f' }],
       teile: [T('blatt', 'blatt'), T('lang', 'blatt', ['flecken']), T('lang', 'blatt', ['maehne', 'krone'])] },
 
-    { id: 'moosling', element: 'pflanze', gebiete: ['wald'],
+    { id: 'moosling', element: 'pflanze', gebiete: ['wald', 'hoehle'],
       namen: ['Moosling', 'Rankenschnecke', 'Blütenpanzer'],
       text: 'Kriecht gemütlich durch den Wald und lässt Blumen hinter sich wachsen.',
       farben: [{ f: '#cde86a', b: '#fbffe0', a: '#4caf50' }, { f: '#b5dc4a', b: '#f6ffd2', a: '#3a9a40' }, { f: '#9acb3a', b: '#efffc4', a: '#ff8fc7' }],
       teile: [T('fuehler', 'keiner', ['schnecke']), T('fuehler', 'keiner', ['schnecke', 'flecken']), T('fuehler', 'keiner', ['schnecke', 'krone'])] },
 
-    { id: 'bitzel', element: 'blitz', gebiete: ['markt', 'wolken'],
+    { id: 'bitzel', element: 'blitz', gebiete: ['markt', 'wolken', 'sterne'],
       namen: ['Bitzel', 'Blitzwiesel', 'Donnerwiesel'],
       text: 'Ein flinkes Wiesel, dessen Fell vor Energie knistert.',
       farben: [{ f: '#8c9cff', b: '#ebeeff', a: '#ffe14a' }, { f: '#7183ff', b: '#e3e7ff', a: '#ffd23f' }, { f: '#5a68e8', b: '#dde1ff', a: '#ffe14a' }],
@@ -2855,18 +3437,23 @@ ZZ.welt = ZZ.welt || {};
       farben: [{ f: '#ece8ff', b: '#ffffff', a: '#8e7cff' }, { f: '#ddd6ff', b: '#ffffff', a: '#7563f0' }, { f: '#c9bfff', b: '#f7f5ff', a: '#ffd23f' }],
       teile: [T('rund', 'keiner', ['wolke']), T('hoerner', 'keiner', ['wolke']), T('hoerner', 'keiner', ['wolke', 'funken'])] },
 
-    { id: 'kiesel', element: 'stein', gebiete: ['wald', 'wiese'],
+    { id: 'kiesel', element: 'stein', gebiete: ['wald', 'wiese', 'hoehle', 'vulkan'],
       namen: ['Kiesel', 'Felsigel', 'Kristallberg'],
       text: 'Rollt sich bei Gefahr zu einer harten Kugel zusammen.',
       farben: [{ f: '#b3abc4', b: '#ebe7f2', a: '#8a7f99' }, { f: '#9d94b0', b: '#e4dfee', a: '#6e6380' }, { f: '#857b99', b: '#ddd7ea', a: '#7fe3ff' }],
       teile: [T('rund', 'keiner'), T('rund', 'keiner', ['stacheln']), T('rund', 'keiner', ['stacheln', 'kristalle'])] },
 
-    { id: 'sternchen', element: 'stern', selten: true, gebiete: ['wolken'],
+    { id: 'sternchen', element: 'stern', selten: true, gebiete: ['wolken', 'sterne'],
       namen: ['Sternchen', 'Mondkatze', 'Kometenlöwe'],
       text: 'Ganz selten! Fällt in klaren Nächten vom Himmel und leuchtet sanft.',
       farben: [{ f: '#fff0b8', b: '#fffbef', a: '#b38bff' }, { f: '#ffe48a', b: '#fff8e0', a: '#9b6bff' }, { f: '#ffd86a', b: '#fff4d6', a: '#7fe3ff' }],
       teile: [T('spitz', 'buschig', ['funken']), T('spitz', 'buschig', ['funken', 'flecken']), T('spitz', 'buschig', ['maehne', 'krone', 'funken'])] }
   ];
+  // Welten können eigene Fundorte mitbringen (daten/welten/*.js, wesen: [...])
+  (W.GEBIETE || []).forEach(g => (g.wesen || []).forEach(id => {
+    const w = W.WESEN.filter(x => x.id === id)[0];
+    if (w && w.gebiete.indexOf(g.id) < 0) w.gebiete.push(g.id);
+  }));
 })(ZZ.welt);
 
 </script>
@@ -3011,7 +3598,7 @@ ZZ.server = {
   /* ---------- Andockpunkte ---------- */
   ZZ.bei('kampfStart', ctx => {
     const ev = ZZ.aktivesEvent();
-    if (!ev || ctx.kampf.boss || !Object.keys(ev.monster).length) return;
+    if (!ev || ctx.kampf.boss || ctx.kampf.mission || !Object.keys(ev.monster).length) return;   // Missionen behalten ihre Länge
     if (Math.random() < ev.monsterChance) {
       const id = ZZ.h.wahl(Object.keys(ev.monster));
       ctx.kampf.artId = id; ctx.kampf.art = ev.monster[id]; ctx.kampf.event = ev.id;
@@ -4988,7 +5575,288 @@ ZZ.server = {
 })();
 
 </script>
+<script>/* extras/meisterpruefung.js */
+/* =====================================================================
+   ZAHLENZAUBER – Meisterprüfungen: Inhalt ohne Ende
+   Ist eine Welt befreit, gibt es dort Meisterprüfungen: der Boss kommt stärker zurück,
+   jede geschaffte Prüfung hebt die Meisterstufe der Welt (P.gebiete[id].meister) um eins.
+   Keine Obergrenze – die Lebenspunkte wachsen bis balance.meister.hpMax, danach bleibt es schaffbar.
+   Nur über Andockpunkte angebunden (karte, kampfStart, arena, sieg), Zahlen in kern/balance.js.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const M = ZZ.balance.meister;
+  const W = ZZ.welt;
+  const stufeVon = (P, g) => ((P.gebiete || {})[g.id] || {}).meister || 0;
+  const summe = P => W.GEBIETE.reduce((n, g) => n + stufeVon(P, g), 0);
+
+  /* Rechnung (auch für Tests) */
+  const hpFuer = (g, stufe) => Math.min(M.hpMax, g.hp.boss + M.hpPlus * stufe);
+  const muenzenFuer = stufe => Math.min(M.muenzenMax, M.muenzen + M.muenzenProStufe * (stufe - 1));
+  ZZ.meister = { stufeVon, summe, hpFuer, muenzenFuer };
+
+  ZZ.abzeichen({ id: 'meister1', name: 'Erste Meisterprüfung', text: 'Schaffe eine Meisterprüfung', z: 'M', farbe: '#d9a400', m: 20, ok: (S, P) => summe(P) >= 1 });
+  ZZ.abzeichen({ id: 'meisterAlle', name: 'Meister aller Welten', text: 'Schaffe in jeder Welt eine Meisterprüfung', z: 'M★', farbe: '#b88600', m: 100, ok: (S, P) => W.GEBIETE.every(g => stufeVon(P, g) >= 1) });
+  ZZ.abzeichen({ id: 'grossmeister', name: 'Großmeister', text: 'Sammle 25 Meisterstufen', z: '25', farbe: '#8a6400', m: 150, ok: (S, P) => summe(P) >= 25 });
+
+  /* Karte: Knopf und Stufe bei befreiten Welten */
+  ZZ.bei('karte', ctx => {
+    const P = ctx.P; if (!P) return;
+    ctx.gebiete.forEach(x => {
+      const st = (P.gebiete || {})[x.g.id];
+      if (!st || !st.boss) return;
+      const n = st.meister || 0;
+      const krone = x.el.querySelector('.krone'); if (krone && n) krone.textContent = '⭐ Meister ' + n;
+      const kn = x.el.querySelector('.gebiet-knoepfe'); if (!kn) return;
+      const b = ZZ.spiel.el('button', 'knopf gold', '⭐ Meisterprüfung ' + (n + 1));
+      b.onclick = () => ZZ.spiel.starteKampf(x.g, true, { meister: n + 1 });
+      kn.appendChild(b);
+    });
+  });
+
+  ZZ.bei('kampfStart', ctx => {
+    const e = ctx.kampf.extra; if (!e || !e.meister) return;
+    ctx.kampf.hp = ctx.kampf.hpMax = hpFuer(ctx.kampf.g, e.meister);
+  });
+  ZZ.bei('arena', ctx => {
+    const e = ctx.kampf.extra; if (!e || !e.meister) return;
+    ctx.arena.appendChild(ZZ.spiel.el('div', 'missionsmarke', '⭐ Meisterprüfung ' + e.meister));
+  });
+  ZZ.bei('sieg', ctx => {
+    const e = ctx.kampf.extra; if (!e || !e.meister) return;
+    const st = ctx.P.gebiete[ctx.kampf.g.id] = ctx.P.gebiete[ctx.kampf.g.id] || { siege: 0, boss: true };
+    if (e.meister <= (st.meister || 0)) return;                 // schon geschafft (z. B. doppelt gestartet)
+    st.meister = e.meister;
+    const m = muenzenFuer(e.meister); ctx.bonus += m;
+    ctx.html.push('<p class="neu-tier">⭐ Meisterstufe ' + e.meister + ' ' + ctx.kampf.g.im + ' geschafft! +' + m + ' Münzen</p>');
+  });
+})();
+
+</script>
 <!-- Spiel: gemeinsamer Zustand, Oberfläche, Bildschirme, Start -->
+<!-- Lernstand: Wochenprotokoll und Auswertung (Plus) -->
+<script>/* kern/lernprotokoll.js */
+/* =====================================================================
+   ZAHLENZAUBER – Lernprotokoll: Wochenverlauf pro Modul
+   Grundlage für Trends in der Auswertung (kern/lernstand.js). Läuft für alle Kinder mit,
+   damit beim Start von Plus schon ein Verlauf da ist. Klein gehalten:
+     P.lernprotokoll = { '<Montag YYYY-MM-DD>': { '<modulId>': [aufgaben, richtig, hoechsteStufe] } }
+   Es zählen nur echte Aufgaben (keine „sicheren“ Trostaufgaben und Wiederholungen).
+   Ereignis 'antwort' kommt aus bildschirme/kampf.js.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const WOCHEN = 10;          // so viele Wochen bleiben gespeichert
+
+  function wocheVon(ms) {
+    const d = new Date(ms || Date.now()); d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));            // Montag dieser Woche
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function eintragen(P, modulId, richtig, stufe) {
+    if (!P || !modulId) return;
+    const L = P.lernprotokoll = P.lernprotokoll && typeof P.lernprotokoll === 'object' ? P.lernprotokoll : {};
+    const w = wocheVon(), W = L[w] = L[w] || {};
+    const e = W[modulId] = W[modulId] || [0, 0, 0];
+    e[0]++; if (richtig) e[1]++; if (stufe > e[2]) e[2] = stufe;
+    const alle = Object.keys(L).sort(); while (alle.length > WOCHEN) delete L[alle.shift()];
+  }
+
+  window.ZZ = window.ZZ || {};
+  ZZ.lernprotokoll = { wocheVon, eintragen, WOCHEN };
+
+  if (ZZ.bei) ZZ.bei('antwort', e => {
+    const a = e && e.aufgabe;
+    if (!a || !a.modul || a.art === 'sicher' || a.art === 'wiederholung') return;
+    const s = e.P && e.P.stand && e.P.stand[a.modul.id];
+    eintragen(e.P, a.modul.id, e.richtig, s ? s.stufe : 0);
+  });
+})();
+
+</script>
+<script>/* kern/lernstand.js */
+/* =====================================================================
+   ZAHLENZAUBER – Lernstand: intelligente Auswertung eines Kindes (Plus)
+   Reine Rechnung ohne Oberfläche – genutzt vom Elternportal (Anzeige) und vom Spiel
+   (automatisches Schwächen-Training, kern/training.js).
+   Braucht: kern/engine.js (ZZ.module, ZZ.maxStufe, ZZ.modulAktiv, ZZ.quartal, ZZ.BEREICHE),
+            optional P.lernprotokoll (kern/lernprotokoll.js) für Trends.
+
+   ZZ.lernstand.analysieren(profil, { jetzt }) liefert:
+     module[]      je geübtem oder fälligem Modul: Quote, Stufe, Status, Trend, „fällig laut Lehrplan“
+     bereiche[]    je Lehrplan-Bereich (KMK) zusammengefasst
+     lehrplan      wie viele der jetzt fälligen Themen sitzen / laufen / brauchen Übung / fehlen
+     aktivitaet    Übungstage und Aufgaben der letzten 7 Tage
+     einschaetzung { stufe: 'voraus'|'imPlan'|'aufholen'|'wenigDaten', titel, text }
+     staerken[], schwaechen[], trends[]  (je Modul-Einträge)
+     empfehlungen[] { art, text, module[] }
+     trainingVorschlag[]  Modul-IDs für „Gezielt üben“ (höchstens GRENZEN.training)
+   Alle Schwellen stehen in GRENZEN – hier anpassen, nicht im Code verteilt.
+
+   WICHTIG – warum die Stufe zählt und nicht die Trefferquote:
+   Die Engine passt die Schwierigkeit so an, dass ein Kind etwa 3 von 4 Aufgaben schafft. Eine Quote um
+   70 % ist also der Normalfall beim Lernen, keine Schwäche. Den Lernstand zeigt die erreichte Stufe im
+   Verhältnis zur Stufe, die jetzt (Klasse + Quartal) erreichbar ist (ZZ.maxStufe). Die Quote zählt nur
+   auf der aktuellen Stufe (P.stand[id].verlauf). Schwäche = trotz Übung unter der erreichbaren Stufe
+   festgefahren, oder schon auf der Einstiegsstufe unter GRENZEN.schwer.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const GRENZEN = {
+    mindestAufgaben: 6,        // darunter: zu wenig Daten für ein Urteil über ein Modul
+    sicher: 0.8,               // Quote auf der erreichbaren Stufe für „sitzt sicher“
+    schwer: 0.6,               // Quote auf der Einstiegsstufe, unter der es „schwer fällt“
+    festgefahren: 20,          // so viele Aufgaben unter der erreichbaren Stufe, dann „braucht Übung“ statt „im Aufbau“
+    trendMindest: 8,           // Aufgaben je Zeitraum, damit ein Trend zählt
+    trendSchwelle: 0.12,       // so viel besser/schlechter (auf gleicher Stufe), damit es als Trend gilt
+    trendTage: 14,             // „zuletzt“ = die letzten 2 Wochen, verglichen mit der Zeit davor
+    vergessenTage: 21,         // so lange nicht geübt → Auffrischen empfehlen
+    training: 3                // so viele Module schlägt das Training höchstens vor
+  };
+  const STATUS = {
+    sicher:   { name: 'sitzt sicher',      rang: 0 },     // erreichbare Stufe, dort ≥ 80 %
+    gut:      { name: 'läuft gut',         rang: 1 },     // erreichbare Stufe, noch nicht ganz sicher
+    aufbau:   { name: 'im Aufbau',         rang: 2 },     // steigt gerade auf, normal beim Lernen
+    ueben:    { name: 'braucht Übung',     rang: 3 },     // festgefahren unter der erreichbaren Stufe
+    schwer:   { name: 'fällt noch schwer', rang: 4 },     // schon die Einstiegsstufe klappt kaum
+    wenig:    { name: 'erst angefangen',   rang: 5 },
+    offen:    { name: 'noch nicht geübt',  rang: 6 }
+  };
+
+  const tag = 864e5;
+  const pct = q => Math.round(100 * q);
+  function namen(liste) {
+    const n = liste.map(m => m.titel);
+    return n.length <= 1 ? n.join('') : n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1];
+  }
+
+  /* Trend eines Moduls aus dem Wochenprotokoll: letzte trendTage gegen alles davor.
+     Stufe vor Quote: Aufstieg = Fortschritt (auch wenn die Quote danach erst sinkt). */
+  function trendVon(profil, id, jetzt) {
+    const L = profil.lernprotokoll || {}, grenze = jetzt - GRENZEN.trendTage * tag;
+    const neu = [0, 0, 0], alt = [0, 0, 0];
+    Object.keys(L).forEach(w => {
+      const e = L[w] && L[w][id]; if (!e) return;
+      const ziel = new Date(w + 'T12:00:00').getTime() + 3 * tag >= grenze ? neu : alt;   // Wochenmitte entscheidet
+      ziel[0] += e[0]; ziel[1] += e[1]; ziel[2] = Math.max(ziel[2], e[2] || 0);
+    });
+    if (neu[0] < GRENZEN.trendMindest || alt[0] < GRENZEN.trendMindest) return null;
+    const vorher = alt[1] / alt[0], nachher = neu[1] / neu[0];
+    const stufen = neu[2] - alt[2];
+    const delta = stufen > 0 ? 1 : stufen < 0 ? -1 : Math.abs(nachher - vorher) >= GRENZEN.trendSchwelle ? nachher - vorher : 0;
+    return { vorher, nachher, stufeVorher: alt[2], stufeNachher: neu[2], art: stufen ? 'stufe' : 'quote', delta };
+  }
+
+  function modulAuswerten(profil, m, jetzt) {
+    const s = (profil.stand || {})[m.id] || null;
+    const n = s ? (s.richtig || 0) + (s.falsch || 0) : 0;
+    const max = ZZ.maxStufe ? ZZ.maxStufe(m, profil) : m.stufen || 1;               // jetzt erreichbar
+    const start = ZZ.startStufe ? Math.min(ZZ.startStufe(m, profil), max) : 1;      // Einstieg für diese Klasse
+    const stufe = s ? Math.min(s.stufe || 1, max) : 0;
+    const gesamt = n ? s.richtig / n : null;
+    const v = s && Array.isArray(s.verlauf) && s.verlauf.length >= 3 ? s.verlauf.reduce((a, b) => a + b, 0) / s.verlauf.length : null;
+    const quote = v !== null ? v : gesamt;                                          // Quote auf der aktuellen Stufe
+    const abgeschaltet = (profil.modulWahl || {})[m.id] === false;
+    const faellig = !!(ZZ.modulAktiv && m.klassen.indexOf(profil.klasse) >= 0 && ZZ.modulAktiv(Object.assign({}, profil, { modulWahl: {} }), m));
+    let status;
+    if (!n) status = 'offen';
+    else if (n < GRENZEN.mindestAufgaben) status = 'wenig';
+    else if (stufe >= max) status = quote >= GRENZEN.sicher ? 'sicher' : 'gut';
+    else if (stufe <= start && quote < GRENZEN.schwer) status = 'schwer';
+    else if (n >= GRENZEN.festgefahren) status = 'ueben';
+    else status = 'aufbau';
+    const zuletztTage = s && s.zuletzt ? Math.floor((jetzt - s.zuletzt) / tag) : null;
+    return { id: m.id, titel: m.titel, bereich: m.bereich, thema: m.thema || '', n, quote, gesamt, stufe, maxStufe: max, startStufe: start,
+      fortschritt: max > 1 ? Math.max(0, stufe - 1) / (max - 1) : (stufe ? 1 : 0), status, statusName: STATUS[status].name,
+      faellig, abgeschaltet, zuletztTage, trend: n ? trendVon(profil, m.id, jetzt) : null };
+  }
+
+  /* Wie dringend sollte ein Modul geübt werden? (höher = dringender) */
+  function bedarf(x) {
+    if (x.status !== 'schwer' && x.status !== 'ueben') return 0;
+    let b = (x.maxStufe - x.stufe + 1) / x.maxStufe + (x.status === 'schwer' ? 0.5 : 0);
+    if (x.faellig) b *= 1.4;                                   // jetzt im Unterricht dran
+    if (x.trend && x.trend.delta < 0) b += 0.2;                // wird gerade schlechter
+    if (x.trend && x.trend.delta > 0) b *= 0.6;                // erholt sich schon
+    return b;
+  }
+
+  function analysieren(profil, opt) {
+    const jetzt = (opt && opt.jetzt) || Date.now();
+    const alle = (ZZ.module || []).filter(m => m.klassen.indexOf(profil.klasse) >= 0 || ((profil.stand || {})[m.id]));
+    const module = alle.map(m => modulAuswerten(profil, m, jetzt)).filter(x => x.n > 0 || x.faellig);
+
+    // Lehrplan: jetzt fällige Themen der Klasse
+    const faellig = module.filter(x => x.faellig);
+    const zaehle = st => faellig.filter(x => st.indexOf(x.status) >= 0).length;
+    const lehrplan = { gesamt: faellig.length, sicher: zaehle(['sicher']), gut: zaehle(['gut']), aufbau: zaehle(['aufbau']), ueben: zaehle(['ueben', 'schwer']),
+      offen: zaehle(['offen', 'wenig']), quartal: ZZ.quartal ? ZZ.quartal(profil) : null, klasse: profil.klasse };
+
+    // Bereiche
+    const B = ZZ.BEREICHE || {};
+    const bereiche = Object.keys(B).map(id => {
+      const ms = module.filter(x => x.bereich === id && x.n >= GRENZEN.mindestAufgaben);
+      const n = ms.reduce((a, x) => a + x.n, 0);
+      // Stand = Anteil der erreichbaren Stufen (nicht die Trefferquote, siehe oben)
+      const q = ms.length ? ms.reduce((a, x) => a + x.fortschritt, 0) / ms.length : null;
+      const schwach = ms.filter(x => x.status === 'ueben' || x.status === 'schwer').length;
+      return { id, name: B[id].name, module: ms.length, faellig: module.filter(x => x.bereich === id && x.faellig).length, n, quote: q, schwach,
+        status: q === null ? 'offen' : schwach >= Math.max(1, ms.length / 3) ? 'ueben' : q >= 0.8 ? 'sicher' : 'gut' };
+    }).filter(b => b.module || b.faellig);
+
+    // Aktivität (statistik.tage, Schlüssel wie im Spiel: toISOString)
+    const T = (profil.statistik && profil.statistik.tage) || {};
+    let tage7 = 0, aufgaben7 = 0, richtig7 = 0;
+    for (let i = 0; i < 7; i++) { const k = new Date(jetzt - i * tag).toISOString().slice(0, 10); const t = T[k]; if (t && t.a) { tage7++; aufgaben7 += t.a; richtig7 += t.r || 0; } }
+    const aktivitaet = { tage7, aufgaben7, quote7: aufgaben7 ? richtig7 / aufgaben7 : null, schnitt: tage7 ? Math.round(aufgaben7 / tage7) : 0 };
+
+    const bewertet = module.filter(x => x.n >= GRENZEN.mindestAufgaben);
+    const staerken = bewertet.filter(x => x.status === 'sicher' || x.status === 'gut').sort((a, b) => (a.status === 'sicher' ? 0 : 1) - (b.status === 'sicher' ? 0 : 1) || b.quote - a.quote);
+    const schwaechen = bewertet.filter(x => bedarf(x) > 0).sort((a, b) => bedarf(b) - bedarf(a));
+    const trends = module.filter(x => x.trend && x.trend.delta !== 0).sort((a, b) => b.trend.delta - a.trend.delta);
+    // länger nicht geübt (ohne Themen, die gerade besser werden – sonst widerspricht sich die Liste)
+    const vergessen = bewertet.filter(x => x.faellig && !x.abgeschaltet && x.zuletztTage !== null && x.zuletztTage >= GRENZEN.vergessenTage && x.status !== 'sicher' && !(x.trend && x.trend.delta > 0));
+    // im Unterricht dran, aber kaum geübt – nicht, wenn die Eltern das Modul im Spiel abgeschaltet haben
+    const offen = faellig.filter(x => (x.status === 'offen' || x.status === 'wenig') && !x.abgeschaltet);
+
+    // Gesamteinschätzung gegenüber dem Lehrplan
+    const name = profil.name || 'Ihr Kind';
+    let einschaetzung;
+    if (bewertet.length < 3) einschaetzung = { stufe: 'wenigDaten', titel: 'Noch zu wenig Daten', text: 'Nach ein paar Tagen Üben entsteht hier ein genaues Bild.' };
+    else {
+      const geuebt = lehrplan.gesamt - lehrplan.offen;
+      const ok = geuebt ? (lehrplan.sicher + lehrplan.gut + lehrplan.aufbau) / geuebt : 0;
+      const sicherAnteil = geuebt ? (lehrplan.sicher + lehrplan.gut) / geuebt : 0;
+      if (lehrplan.ueben >= Math.max(2, geuebt * 0.25)) einschaetzung = { stufe: 'aufholen', titel: 'Hier lohnt gezieltes Üben', text: lehrplan.ueben + ' aktuelle Themen kommen trotz Übung nicht voran. Gezieltes Training hilft hier am meisten.' };
+      else if (sicherAnteil >= 0.7 && staerken.length >= 4) einschaetzung = { stufe: 'voraus', titel: name + ' ist gut dabei', text: 'Die meisten aktuellen Themen sitzen sicher. Ruhig etwas mehr Herausforderung zutrauen.' };
+      else if (ok >= 0.5 || !lehrplan.gesamt) einschaetzung = { stufe: 'imPlan', titel: 'Im Plan', text: 'Der Lernstand passt zu Klasse ' + profil.klasse + (lehrplan.quartal ? ', ' + lehrplan.quartal + '. Quartal' : '') + '.' };
+      else einschaetzung = { stufe: 'imPlan', titel: 'Auf dem Weg', text: 'Viele aktuelle Themen sind im Aufbau – das Spiel steigert die Schwierigkeit Schritt für Schritt.' };
+    }
+
+    // Empfehlungen (in der Reihenfolge der Wichtigkeit)
+    const empfehlungen = [];
+    if (aktivitaet.tage7 <= 2 && bewertet.length) empfehlungen.push({ art: 'regelmaessig', text: 'Diese Woche wurde an ' + aktivitaet.tage7 + ' Tag' + (aktivitaet.tage7 === 1 ? '' : 'en') + ' geübt. Am besten wirken kurze Einheiten an 4–5 Tagen pro Woche.', module: [] });
+    if (schwaechen.length) empfehlungen.push({ art: 'schwaechen', text: 'Gezielt trainieren: ' + namen(schwaechen.slice(0, GRENZEN.training)) + '.', module: schwaechen.slice(0, GRENZEN.training).map(x => x.id) });
+    if (vergessen.length) empfehlungen.push({ art: 'auffrischen', text: 'Länger nicht geübt, bitte auffrischen: ' + namen(vergessen.slice(0, 3)) + '.', module: vergessen.slice(0, 3).map(x => x.id) });
+    if (offen.length) empfehlungen.push({ art: 'neu', text: 'Im Unterricht jetzt dran, im Spiel noch kaum geübt: ' + namen(offen.slice(0, 3)) + (offen.length > 3 ? ' und ' + (offen.length - 3) + ' weitere' : '') + '.', module: offen.slice(0, 3).map(x => x.id) });
+    if (aktivitaet.quote7 !== null && aktivitaet.aufgaben7 >= 20 && aktivitaet.quote7 < 0.55) empfehlungen.push({ art: 'frust', text: 'Diese Woche klappten nur ' + pct(aktivitaet.quote7) + ' % der Aufgaben. Das Spiel macht es automatisch leichter – loben Sie das Dranbleiben.', module: [] });
+    if (einschaetzung.stufe === 'voraus') empfehlungen.push({ art: 'mehr', text: 'Für mehr Herausforderung im Spiel unter Eltern das nächste Quartal oder zusätzliche Module einschalten.', module: [] });
+    const besser = trends.filter(x => x.trend.delta > 0 && (x.trend.art === 'stufe' || x.status !== 'schwer'));
+    if (besser.length) empfehlungen.push({ art: 'lob', text: 'Deutlich besser geworden: ' + namen(besser.slice(0, 3)) + '. Gerne loben!', module: [] });
+
+    // Trainingsvorschlag: zuerst Schwächen, dann (falls keine) länger nicht Geübtes
+    let trainingVorschlag = schwaechen.slice(0, GRENZEN.training).map(x => x.id);
+    if (!trainingVorschlag.length) trainingVorschlag = vergessen.slice(0, GRENZEN.training).map(x => x.id);
+
+    return { profilId: profil.id, name, jetzt, module, bereiche, lehrplan, aktivitaet, einschaetzung, staerken, schwaechen, trends, vergessen, offen, empfehlungen, trainingVorschlag };
+  }
+
+  window.ZZ = window.ZZ || {};
+  ZZ.lernstand = { GRENZEN, STATUS, analysieren, modulAuswerten, bedarf };
+})();
+
+</script>
 <script>/* kern/spielstand.js */
 /* =====================================================================
    ZAHLENZAUBER – Spielstand: Profile, Stufen, Ränge, Abzeichen-Prüfung
@@ -5008,22 +5876,13 @@ ZZ.server = {
   const heute = () => new Date().toISOString().slice(0, 10);
   function neuesProfil(name, klasse, avatar) {
     return migriere({
-      id: 'p' + Date.now().toString(36), name, klasse, avatar,
+      id: 'p' + Date.now().toString(36), version: ZZ.schema.VERSION, name, klasse, avatar,
       muenzen: 10, xp: 0, besitz: { hut: ['zauberhut', 'muetze', 'keiner'], robe: ['#4d8bff', '#ff5d73'], zauber: ['#ffd23f'] },
       tiere: [], begleiter: null, gebiete: {}, quest: { datum: heute(), geloest: 0, abgeholt: false }, stand: {}, modulWahl: {}
     });
   }
-  /* Ältere Spielstände auf den aktuellen Aufbau bringen */
-  function migriere(p) {
-    p.besitz.brille = p.besitz.brille || ['keine'];
-    p.besitz.muster = p.besitz.muster || ['keins'];
-    p.statistik = Object.assign({ aufgaben: 0, richtig: 0, besteSerie: 0, siege: 0, bosse: 0, perfekt: 0, tage: {} }, p.statistik || {});
-    p.abzeichen = p.abzeichen || [];
-    p.haustiere = p.haustiere || {};
-    if (p.begleiter && !p.haustiere[p.begleiter]) p.begleiter = null;
-    p.futter = p.futter || { datum: '', n: 0 };
-    return p;
-  }
+  /* Ältere Spielstände auf den aktuellen Aufbau bringen (Regeln und Versionen: kern/schema.js) */
+  function migriere(p) { return ZZ.schema.aktualisieren(p); }
   function rang(p) { const l = level(p.xp).l; let r = 0; RAENGE.forEach((x, i) => { if (l >= x.ab) r = i; }); return r; }
   function av(p, extra) { return Object.assign({}, STANDARD, p.avatar, { rang: rang(p) }, extra || {}); }
   function meister(p, mo) { const s = (p.stand || {})[mo.id]; if (!s) return false; const n = s.richtig + s.falsch; return s.stufe >= ZZ.maxStufe(mo, p) && n >= 15 && s.richtig / n >= 0.8; }
@@ -5552,6 +6411,7 @@ ZZ.server = {
     const a = await anfrage('/auth/v1/token?grant_type=password', { methode: 'POST', daten: { email, password: passwort } });
     sitzungSetzen(ausAntwort(a)); K.status = 'bereit';
     await abgleichen('anmeldung');
+    if (G.spielzeiten) G.spielzeiten.holen();      // Plus-Spielzeiten des Kontos
   }
   async function registrieren(email, passwort) {
     const a = await anfrage('/auth/v1/signup?redirect_to=' + encodeURIComponent(zurueckAdresse()), { methode: 'POST', daten: { email, password: passwort } });
@@ -5641,6 +6501,18 @@ ZZ.server = {
     if (lok.length !== Object.keys(b).length) return true;
     return lok.some(p => b[p.id] !== kanon(p));
   }
+  /* Felder, die Eltern im Portal ändern (eltern.html): Hat nur eine Seite sie seit dem letzten Abgleich
+     geändert, gilt diese Änderung – auch wenn sonst der andere Stand gewinnt (Kind hat weitergespielt). */
+  const ELTERN_FELDER = ['avatar'];
+  function elternFelderUebernehmen(sieger, lokal, server, basisKanon) {
+    let bp = null; try { bp = basisKanon ? JSON.parse(basisKanon) : null; } catch (e) { bp = null; }
+    if (!bp) return;
+    ELTERN_FELDER.forEach(f => {
+      const kb = kanon(bp[f]), kl = kanon(lokal[f]), ks = kanon(server[f]);
+      const neu = kl === kb && ks !== kb ? server[f] : ks === kb && kl !== kb ? lokal[f] : undefined;
+      if (neu !== undefined && kanon(sieger.p[f]) !== kanon(neu)) sieger.p[f] = JSON.parse(JSON.stringify(neu));   // in place: Z.P bleibt dasselbe Objekt
+    });
+  }
   /* Drei-Wege-Zusammenführung pro Profil. Ergebnis: Liste mit Einträgen { p, quelle: 'lokal'|'server' } */
   function zusammenfuehren(server, lokalRoh) {
     const basis = basisLesen();
@@ -5654,7 +6526,11 @@ ZZ.server = {
       if (l && s) {
         if (l.k === s.k || s.k === b) erg.push({ p: l.roh, quelle: 'lokal' });          // gleich oder nur hier geändert
         else if (l.k === b) erg.push({ p: s.p, quelle: 'server' });                     // nur im Konto geändert
-        else erg.push(aufgabenVon(s.p) > aufgabenVon(l.roh) ? { p: s.p, quelle: 'server' } : { p: l.roh, quelle: 'lokal' });
+        else {                                                                           // auf beiden Seiten geändert
+          const sieger = aufgabenVon(s.p) > aufgabenVon(l.roh) ? { p: s.p, quelle: 'server' } : { p: l.roh, quelle: 'lokal' };
+          elternFelderUebernehmen(sieger, l.roh, s.p, b);
+          erg.push(sieger);
+        }
       } else if (l) { if (b === undefined || l.k !== b) erg.push({ p: l.roh, quelle: 'lokal' }); }   // sonst: auf anderem Gerät gelöscht
       else if (b === undefined || s.k !== b) erg.push({ p: s.p, quelle: 'server' });                  // sonst: hier gelöscht
     });
@@ -5723,6 +6599,7 @@ ZZ.server = {
   async function zusammen(row, anlass) {
     const st = Number(row.stand) || 0;
     const server = (row.daten && row.daten.profile) || [];
+    const vorher = kanon(normiert(Z.D.profile || []));          // vor dem Zusammenführen (es ändert Eltern-Felder in place)
     const erg = zusammenfuehren(server, Z.D.profile || []);
     const neu = erg.map(e => e.p);
     // Muss das gerade gespielte Kind ausgetauscht oder entfernt werden? Nur wenn es ruhig ist.
@@ -5730,7 +6607,6 @@ ZZ.server = {
     const aktivWechselt = !!P && (!eintrag || eintrag.quelle === 'server');
     if (aktivWechselt && !ruhig()) { spaeter = true; return; }
     // lokal anwenden (synchron, damit keine Änderung dazwischen verloren geht)
-    const vorher = kanon(normiert(Z.D.profile || []));
     Z.D.profile = neu;
     if (aktivWechselt) { Z.P = eintrag ? eintrag.p : null; Z.D.aktiv = Z.P ? Z.P.id : null; }
     const lokalAnders = kanon(normiert(neu)) !== vorher;
@@ -5866,7 +6742,7 @@ ZZ.server = {
     zeigeStatus();
     document.getElementById('el-konto-an').hidden = an;
     document.getElementById('el-konto-neu').hidden = an;
-    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen'].forEach(id => { document.getElementById(id).hidden = !an; });
+    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen', 'el-konto-portal'].forEach(id => { document.getElementById(id).hidden = !an; });
     document.getElementById('el-konto-an').onclick = () => anmeldeDialog('anmelden');
     document.getElementById('el-konto-neu').onclick = () => anmeldeDialog('registrieren');
     document.getElementById('el-konto-sync').onclick = () => abgleichen('manuell');
@@ -5878,7 +6754,8 @@ ZZ.server = {
     };
   }
 
-  G.konto = { aktiv, sitzung, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
+  G.konto = { aktiv, sitzung, zugang, anfrage, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml,
+    _test: { zusammenfuehren, basisSetzen } };      // nur für tests/spiel.test.js
 
   /* Beim Start: Rückkehr aus E-Mail-Link auswerten, sonst abgleichen */
   window.addEventListener('load', async () => {
@@ -5896,7 +6773,7 @@ ZZ.server = {
 (function () {
   'use strict';
   const G = ZZ.spiel, Z = G.zustand, B = ZZ.balance;
-  const { SHOP, HAUT, HAAR, FRISUR, STANDARD } = ZZ.welt;
+  const { SHOP } = ZZ.welt;
   const $ = (...a) => G.$(...a);
   const av = (...a) => G.av(...a);
   const el = (...a) => G.el(...a);
@@ -5934,27 +6811,18 @@ ZZ.server = {
   /* ===== Avatar erstellen / bearbeiten ===== */
   function erstellen(profil) {
     zeige('s-erstellen');
-    const a = Object.assign({ haut: HAUT[1], haar: HAAR[1], frisur: 'kurz', robe: '#4d8bff', hut: 'zauberhut', zauber: '#ffd23f' }, profil ? profil.avatar : {});
+    const a = Object.assign({}, ZZ.aussehen.STANDARD, { robe: '#4d8bff', hut: 'zauberhut', zauber: '#ffd23f' }, profil ? profil.avatar : {});
+    if (!(profil && profil.avatar && profil.avatar.typ)) a.typ = ZZ.aussehen.typVon(profil ? profil.avatar || {} : {});   // ältere Avatare: aus der Frisur
     // Neues Profil: keine Klasse vorauswählen, das Kind (oder die Eltern) muss bewusst wählen
     let klasse = profil ? profil.klasse : null;
     $('#e-titel').textContent = profil ? 'Zauberer bearbeiten' : 'Erschaffe deinen Zauberer';
     $('#e-name').value = profil ? profil.name : '';
-    const vorschau = () => { $('#e-vorschau').innerHTML = ZZ.kunst.avatar(Object.assign({}, STANDARD, a, { rang: profil ? rang(profil) : 0 }), 'avatar gross'); };
-    const reihe = (ziel, werte, key, farbe) => {
-      const c = $(ziel); c.innerHTML = '';
-      werte.forEach(w => {
-        const v = Array.isArray(w) ? w[0] : w;
-        const b = el('button', 'wahl' + (farbe ? ' farbe' : '') + (a[key] === v ? ' an' : ''), farbe ? '' : esc(w[1]));
-        if (farbe) b.style.background = v;
-        b.setAttribute('aria-label', Array.isArray(w) ? w[1] : v);
-        b.onclick = () => { a[key] = v; reihe(ziel, werte, key, farbe); vorschau(); };
-        c.appendChild(b);
-      });
-    };
-    reihe('#e-haut', HAUT, 'haut', true);
-    reihe('#e-haar', HAAR, 'haar', true);
-    reihe('#e-frisur', FRISUR, 'frisur', false);
-    reihe('#e-robe', SHOP.robe.filter(r => r.preis === 0 || (profil && profil.besitz.robe.indexOf(r.id) >= 0)).map(r => r.id), 'robe', true);
+    // Aussehen: gemeinsamer Editor (grafik/avatar-editor.js), Umhang nur kostenlose oder schon gekaufte
+    ZZ.avatarEditor($('#e-aussehen'), a, {
+      vorschau: $('#e-vorschau'),
+      extra: { rang: profil ? rang(profil) : 0 },
+      roben: SHOP.robe.filter(r => r.preis === 0 || (profil && profil.besitz.robe.indexOf(r.id) >= 0)).map(r => r.id)
+    });
     const kl = $('#e-klasse'); kl.innerHTML = '';
     [1, 2, 3, 4].forEach(k => {
       const b = el('button', 'wahl breit' + (k === klasse ? ' an' : ''), 'Klasse ' + k);
@@ -5971,7 +6839,6 @@ ZZ.server = {
       qw.appendChild(b);
     }); };
     quartale();
-    vorschau();
     const wackel = e => { e.classList.add('wackeln'); setTimeout(() => e.classList.remove('wackeln'), 500); };
     $('#e-fertig').onclick = () => {
       const name = $('#e-name').value.trim();
@@ -6087,12 +6954,14 @@ ZZ.server = {
   const TON = G.TON;
 
   /* ===== Kampf ===== */
-  function starteKampf(g, boss) {
-    const gi = GEBIETE.indexOf(g);
+  /* extra = { mission } für Sonderkämpfe (kern/training.js). Vor dem Start dürfen Erweiterungen
+     abbrechen (Andockpunkt 'kampfVorher': Lernzeit vorbei, Pflicht-Mission …). */
+  function starteKampf(g, boss, extra) {
+    if (ZZ.ausloesen('kampfVorher', { P: Z.P, g, boss, extra: extra || null, abbrechen: false }).abbrechen) return;
     const artId = boss ? g.boss : ZZ.h.wahl(g.monster);
     const K = B.kampf;
-    const hp = boss ? K.hpBoss[gi] : K.hpNormal[gi];
-    Z.kampf = { tierStart: Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null, g, boss, artId, art: MONSTER[artId], hp, hpMax: hp, herzen: K.herzen, herzenMax: K.herzen, wut: false, serie: 0, richtig: 0, falsch: 0, aufgabe: null, letzte: null, sperre: false, eingabe: '' };
+    const hp = boss ? g.hp.boss : g.hp.normal;
+    Z.kampf = { tierStart: Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null, g, boss, artId, art: MONSTER[artId], hp, hpMax: hp, herzen: K.herzen, herzenMax: K.herzen, wut: false, serie: 0, richtig: 0, falsch: 0, aufgabe: null, letzte: null, sperre: false, eingabe: '', mission: extra && extra.mission || null, extra: extra || null };
     ZZ.ausloesen('kampfStart', { P: Z.P, kampf: Z.kampf, ui: ZZ.ui });
     if (Z.kampf.event) { Z.kampf.hp = Z.kampf.hpMax = K.hpEvent; }
     const art = Z.kampf.art;
@@ -6185,6 +7054,7 @@ ZZ.server = {
     Z.kampf.sperre = true;
     const a = Z.kampf.aufgabe, ok = ZZ.pruefe(a, wert);
     const wechsel = ZZ.bewerte(Z.P, a, ok);
+    ZZ.ausloesen('antwort', { P: Z.P, aufgabe: a, richtig: ok, wechsel });   // Lernprotokoll, Training
     quest().geloest++;
     const S = Z.P.statistik, tag = S.tage[heute()] = S.tage[heute()] || { a: 0, r: 0 };
     S.aufgaben++; tag.a++; if (ok) { S.richtig++; tag.r++; }
@@ -6329,7 +7199,7 @@ ZZ.server = {
     const tn = Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null;
     const ent = k.tierStart !== null && tn > k.tierStart ? entwicklungHtml(Z.P.begleiter, k.tierStart, tn) : '';
     const o = overlay('<div class="sieg-bild">' + ZZ.kunst.monster(k.art, 'monster gross huepft') + '</div><h2>' + k.art.name + ' ist weggehüpft</h2><p>Das war knapp. Du hast ' + k.richtig + ' Aufgaben richtig gelöst und bekommst ' + B.belohnung.muenzenNiederlage + ' Münzen fürs Üben.</p>' + ent + '<div class="reihe"><button class="knopf" id="nochmal">Nochmal versuchen</button><button class="knopf hell" id="zurkarte">Zur Karte</button></div>', 'fest');
-    o.querySelector('#nochmal').onclick = () => { schliesseOverlay(); starteKampf(k.g, k.boss); };
+    o.querySelector('#nochmal').onclick = () => { schliesseOverlay(); starteKampf(k.g, k.boss, k.extra); };
     o.querySelector('#zurkarte').onclick = () => { schliesseOverlay(); karte(); };
   }
 
@@ -6605,6 +7475,10 @@ ZZ.server = {
   function eltern() {
     zeige('s-eltern');
     $('#el-name').textContent = Z.P.name;
+    // Aussehen ändern (gemeinsamer Editor aus grafik/avatar-editor.js)
+    const ab = $('#el-aussehen');
+    ab.innerHTML = ZZ.kunst.avatar(G.av(Z.P), 'avatar mini') + '<button class="knopf hell" id="el-aussehen-los">Aussehen ändern</button>';
+    $('#el-aussehen-los').onclick = () => aussehenAendern(Z.P, eltern);
     const kl = $('#el-klasse'); kl.innerHTML = '';
     [1, 2, 3, 4].forEach(k => {
       const b = el('button', 'wahl breit' + (Z.P.klasse === k ? ' an' : ''), 'Klasse ' + k);
@@ -6696,6 +7570,16 @@ ZZ.server = {
   }
 
 
+  /* Aussehen eines Kindes ändern: Kopie bearbeiten, erst bei „Speichern“ übernehmen */
+  function aussehenAendern(p, danach) {
+    const a = JSON.parse(JSON.stringify(p.avatar || {}));
+    const k = overlay('<h2>Aussehen von ' + esc(p.name) + '</h2><div class="ae-ziel"></div>' +
+      '<div class="reihe"><button class="knopf gruen" id="ae-ok">Speichern</button><button class="knopf hell" id="ae-ab">Abbrechen</button></div>', 'fest breit');
+    ZZ.avatarEditor(k.querySelector('.ae-ziel'), a, { extra: { rang: G.rang(p) }, roben: p.besitz.robe });
+    k.querySelector('#ae-ab').onclick = schliesseOverlay;
+    k.querySelector('#ae-ok').onclick = () => { p.avatar = a; speichern(); schliesseOverlay(); if (danach) danach(); };
+  }
+
   /* „Zu schwer“-Rückmeldungen anzeigen und per E-Mail verschicken (ohne Namen des Kindes) */
   const datumKurz = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }); };
   function rueckmeldungen() {
@@ -6773,7 +7657,408 @@ ZZ.server = {
     $('#el-speicherfehler').hidden = !ZZ.speicherFehler;
   }
 
-  Object.assign(G, { eltern, elternTor });
+  Object.assign(G, { aussehenAendern, eltern, elternTor });
+})();
+
+</script>
+<script>/* kern/spielzeiten.js */
+/* =====================================================================
+   ZAHLENZAUBER – Plus: Spielzeiten der Eltern
+   Teil 1 (ZZ.spielzeiten.pruefen) ist eigenständig und wird auch vom Elternportal genutzt.
+   Teil 2 setzt die Regeln im Spiel um – nur mit Elternkonto UND aktivem Plus:
+   - Regeln kommen aus public.eltern_einstellungen, gemerkt in localStorage['zahlenzauber.regeln']
+     (offline gilt der letzte bekannte Stand).
+   - Nie mitten im Kampf sperren: geprüft wird auf der Karte und vor jedem Kampf.
+   - Tageslimit zählt die Spielminuten pro Kind auf diesem Gerät (localStorage['zahlenzauber.spielzeit']).
+   Regel eines Kindes: { zeiten: { "0".."6": "aus" | {von:"14:00", bis:"18:00"} }, limit: Minuten Lernzeit pro Tag (0 = keins),
+                        warnung: Minuten vorher ankündigen (0 = aus), menue: Minuten am Stück in Laden/Tieren/Avatar (0 = frei),
+                        gesperrt: bool, freiBis: ms }  – fehlender Wochentag = ganzer Tag frei.
+   Fehlende Werte = STANDARD (mit Plus gilt also auch ohne Einstellung: 20 Min. Lernzeit, Ankündigung 5 Min. vorher, Menüs 2 Min.).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const minuten = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const uhr = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+
+  /* Nächster Zeitpunkt (Text), ab dem wieder gespielt werden darf – höchstens 7 Tage voraus */
+  function naechsteFreigabe(r, jetzt) {
+    for (let i = 0; i <= 7; i++) {
+      const d = new Date(jetzt); d.setDate(d.getDate() + i);
+      const z = (r.zeiten || {})[d.getDay()];
+      if (z === 'aus') continue;
+      let ab = 0;
+      if (z && typeof z === 'object') { ab = minuten(z.von); if (ab === null) continue; }
+      const nm = jetzt.getHours() * 60 + jetzt.getMinutes();
+      if (i === 0 && ab <= nm) continue;
+      const wann = i === 0 ? 'heute' : i === 1 ? 'morgen' : 'am ' + TAGE[d.getDay()];
+      return wann + (ab ? ' ab ' + z.von + ' Uhr' : '');
+    }
+    return null;
+  }
+
+  const STANDARD = { zeiten: {}, limit: 20, warnung: 5, menue: 2, gesperrt: false, freiBis: 0 };
+  function vollstaendig(r) {
+    const v = Object.assign({}, STANDARD, r || {});
+    ['limit', 'warnung', 'menue'].forEach(k => { v[k] = Number(v[k]); if (!(v[k] >= 0)) v[k] = STANDARD[k]; });
+    return v;
+  }
+
+  /* Wie viele Minuten bleiben noch, bis gesperrt wird? null = kein Ende absehbar */
+  function rest(r, jetztMs, minutenHeute) {
+    if (!r || pruefen(r, jetztMs, minutenHeute)) return null;
+    const jetzt = new Date(jetztMs || Date.now());
+    if (r.freiBis && r.freiBis > jetzt.getTime()) return Math.ceil((r.freiBis - jetzt.getTime()) / 60000);
+    let m = null;
+    const z = (r.zeiten || {})[jetzt.getDay()];
+    if (z && typeof z === 'object' && minuten(z.bis) !== null) m = minuten(z.bis) - (jetzt.getHours() * 60 + jetzt.getMinutes());
+    else if (!z) m = 24 * 60 - (jetzt.getHours() * 60 + jetzt.getMinutes());   // ganzer Tag: Ende um Mitternacht zählt nicht
+    if (r.limit > 0) { const l = r.limit - (minutenHeute || 0); m = m === null ? l : Math.min(m, l); }
+    if (!r.limit && z === undefined) return null;
+    return m;
+  }
+
+  /* null = Spielen erlaubt, sonst { grund, titel, text } */
+  function pruefen(r, jetztMs, minutenHeute) {
+    if (!r) return null;
+    const jetzt = new Date(jetztMs || Date.now());
+    if (r.freiBis && r.freiBis > jetzt.getTime()) return null;           // spontan freigegeben
+    if (r.gesperrt) return { grund: 'gesperrt', titel: 'Spielpause', text: 'Deine Eltern haben gerade eine Pause eingelegt.' };
+    const z = (r.zeiten || {})[jetzt.getDay()];
+    const nm = jetzt.getHours() * 60 + jetzt.getMinutes();
+    if (z === 'aus') {
+      const n = naechsteFreigabe(r, jetzt);
+      return { grund: 'tag', titel: 'Heute ist spielfrei', text: n ? 'Weiter geht es ' + n + '.' : '' };
+    }
+    if (z && typeof z === 'object') {
+      const von = minuten(z.von), bis = minuten(z.bis);
+      if (von !== null && bis !== null && (nm < von || nm >= bis)) {
+        const n = naechsteFreigabe(r, jetzt);
+        return { grund: 'zeit', titel: 'Gerade keine Lernzeit', text: 'Heute ist Lernzeit von ' + z.von + ' bis ' + z.bis + ' Uhr.' + (n && nm < von ? '' : n ? ' Weiter geht es ' + n + '.' : '') };
+      }
+    }
+    if (r.limit > 0 && (minutenHeute || 0) >= r.limit) {
+      const morgen = new Date(jetzt); morgen.setDate(morgen.getDate() + 1); morgen.setHours(0, 0, 0, 0);
+      const n = naechsteFreigabe(r, new Date(morgen.getTime() - 60000));
+      return { grund: 'limit', titel: 'Für heute ist Schluss', text: 'Die Lernzeit für heute (' + r.limit + ' Minuten) ist geschafft. Super!' + (n ? ' Weiter geht es ' + n + '.' : '') };
+    }
+    return null;
+  }
+  window.ZZ = window.ZZ || {};
+  ZZ.spielzeiten = { TAGE, STANDARD, vollstaendig, pruefen, rest, uhr, minuten };
+
+  /* ===================== Teil 2: im Spiel ===================== */
+  if (!ZZ.spiel || !ZZ.bei) return;
+  const G = ZZ.spiel, Z = G.zustand;
+  const REGELN = 'zahlenzauber.regeln', ZEIT = 'zahlenzauber.spielzeit';
+  const heute = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+
+  function cacheLesen() {
+    try {
+      const c = JSON.parse(localStorage.getItem(REGELN) || 'null');
+      const s = G.konto && G.konto.sitzung();
+      return c && s && s.nutzer && c.nutzer === s.nutzer.id ? c : null;    // nur für das angemeldete Konto
+    } catch (e) { return null; }
+  }
+  function cacheSetzen(c) { try { if (c) localStorage.setItem(REGELN, JSON.stringify(c)); else localStorage.removeItem(REGELN); } catch (e) { /* egal */ } }
+  function regelFuer(p) {
+    const c = cacheLesen();
+    if (!c || !c.plus || !p) return null;
+    if (c.plusBis && c.plusBis < new Date().toISOString().slice(0, 10)) return null;   // Plus abgelaufen
+    return vollstaendig((c.kinder || {})[p.id]);      // mit Plus gelten immer Regeln (sonst Standard)
+  }
+  function zeitLesen() { try { return JSON.parse(localStorage.getItem(ZEIT) || '{}') || {}; } catch (e) { return {}; } }
+  function minutenHeute(p) { const z = zeitLesen()[p.id]; return z && z.tag === heute() ? z.min : 0; }
+  function minuteZaehlen(p) {
+    const alle = zeitLesen(), z = alle[p.id] && alle[p.id].tag === heute() ? alle[p.id] : { tag: heute(), min: 0 };
+    z.min++; alle[p.id] = z;
+    Object.keys(alle).forEach(k => { if (alle[k].tag !== heute()) delete alle[k]; });
+    try { localStorage.setItem(ZEIT, JSON.stringify(alle)); } catch (e) { /* egal */ }
+  }
+  function sperre(p) { const r = regelFuer(p); return r ? pruefen(r, Date.now(), minutenHeute(p)) : null; }
+
+  /* Regeln vom Server holen */
+  let holtGerade = false;
+  async function holen() {
+    if (holtGerade || !G.konto || !G.konto.aktiv() || !G.konto.sitzung()) return;
+    holtGerade = true;
+    try {
+      const s = G.konto.sitzung(), z = await G.konto.zugang();
+      if (!z) return;
+      // Der Server prüft Plus und liefert die Einstellungen nur dann mit (supabase/plus.sql: meine_regeln)
+      const plus = await G.konto.anfrage('/rest/v1/rpc/meine_regeln', { methode: 'POST', zugang: z, daten: {} });
+      const kinder = (plus && plus.aktiv && plus.einstellungen && plus.einstellungen.kinder) || {};
+      cacheSetzen({ nutzer: s.nutzer.id, plus: !!(plus && plus.aktiv), plusBis: plus && plus.bis || null, kinder, geholt: Date.now() });
+      if (ruhigGenug()) pruefenUndZeigen();
+    } catch (e) {
+      if (e && e.code === 'PGRST202') cacheSetzen(null);      // Datenbank ohne Plus-Teil: keine Regeln
+    } finally { holtGerade = false; }
+  }
+
+  /* Sperrbildschirm */
+  const sichtbar = id => { const e = document.getElementById(id); return !!e && !e.hidden; };
+  const ruhigGenug = () => !Z.kampf && !!Z.P && !sichtbar('s-eltern') && !sichtbar('s-profile') && !sichtbar('s-erstellen');
+  // Eigene Ebene (keine .overlay): andere Fenster (Tierwahl, Belohnungen) schließen sie nicht
+  let ebene = null;
+  const zeigt = () => !!(ebene && ebene.parentNode);
+  function entfernen() { if (ebene && ebene.parentNode) ebene.parentNode.removeChild(ebene); ebene = null; }
+  function pruefenUndZeigen() {
+    const sp = sperre(Z.P);
+    if (!sp) { entfernen(); return false; }
+    const html = '<div class="overlay-karte"><div class="pause-mond">🌙</div><h2>' + G.esc(sp.titel) + '</h2><p>' + G.esc(sp.text) + '</p>' +
+      '<p class="leise">Dein Fortschritt ist gespeichert.</p>' +
+      '<div class="reihe"><button class="knopf hell" id="pause-wechsel">Anderes Kind</button><button class="knopf hell" id="pause-eltern">Eltern</button></div></div>';
+    if (zeigt() && ebene.getAttribute('data-text') === sp.titel + sp.text) return true;
+    entfernen();
+    ebene = document.createElement('div'); ebene.className = 'spielpause'; ebene.setAttribute('data-text', sp.titel + sp.text);
+    ebene.innerHTML = html; document.body.appendChild(ebene);
+    ebene.querySelector('#pause-wechsel').onclick = () => { entfernen(); G.schliesseOverlay(); G.profilWahl(); };
+    ebene.querySelector('#pause-eltern').onclick = () => { entfernen(); G.elternTor(); };
+    return true;
+  }
+
+  // Vor jedem Kampf und auf der Karte prüfen
+  ZZ.bei('karte', () => { setTimeout(() => { if (ruhigGenug()) pruefenUndZeigen(); ankuendigen(); }, 50); });
+  ZZ.bei('kampfStart', () => entfernen());
+  G.spielzeitSperre = () => pruefenUndZeigen();
+  ZZ.bei('kampfVorher', ctx => { if (!ctx.abbrechen && pruefenUndZeigen()) ctx.abbrechen = true; });
+
+  /* ---------- Ankündigung: „Noch 5 Minuten“ (einmal pro Kind, Tag und Ende) ---------- */
+  function hinweis(text, sek) {
+    const alt = document.querySelector('.toast.spielzeit-hinweis'); if (alt) alt.remove();
+    const x = G.el('div', 'toast spielzeit-hinweis', G.esc(text)); document.body.appendChild(x);
+    setTimeout(() => x.remove(), (sek || 6) * 1000);
+  }
+  function ankuendigen() {
+    const p = Z.P, r = regelFuer(p);
+    if (!r || !r.warnung || document.hidden || zeigt()) return;
+    const m = rest(r, Date.now(), minutenHeute(p));
+    if (m === null || m <= 0 || m > r.warnung) return;
+    const schluessel = 'zz.angekuendigt.' + p.id + '.' + heute() + '.' + (r.freiBis > Date.now() ? r.freiBis : r.limit + '/' + JSON.stringify((r.zeiten || {})[new Date().getDay()] || ''));
+    try { if (sessionStorage.getItem(schluessel)) return; sessionStorage.setItem(schluessel, '1'); } catch (e) { /* egal */ }
+    hinweis('⏰ Noch ' + (m === 1 ? '1 Minute' : m + ' Minuten') + ' Lernzeit – dann ist Pause.', 7);
+  }
+
+  /* ---------- Zu lange in den Avatar-Menüs: dann nur noch Rechnen ---------- */
+  const MENUES = ['s-ausruestung', 's-tiere', 's-erstellen'];
+  const M = { sek: 0, gesperrt: false, richtig: 0 };
+  // „Erschaffe deinen Zauberer“ (neues Kind) zählt nicht, nur „Zauberer bearbeiten“
+  const neuesKind = () => { const t = document.getElementById('e-titel'); return sichtbar('s-erstellen') && !!t && t.textContent.indexOf('bearbeiten') < 0; };
+  const imMenue = () => !!Z.P && MENUES.some(sichtbar) && !neuesKind();
+  function menueGesperrt() { const r = regelFuer(Z.P); return !!(r && r.menue > 0 && M.gesperrt); }
+  function menueHinweis() {
+    hinweis('🧮 Genug verkleidet! Jetzt wird gerechnet. Nach 5 richtigen Aufgaben sind Laden und Tiere wieder offen.', 7);
+  }
+  setInterval(() => {
+    const r = regelFuer(Z.P);
+    if (!r || !r.menue || document.hidden || !imMenue()) return;
+    M.sek += 5;
+    if (M.sek >= r.menue * 60 && !M.gesperrt) { M.gesperrt = true; M.richtig = 0; G.schliesseOverlay(); G.karte(); menueHinweis(); }
+  }, 5000);
+  ZZ.bei('richtig', () => { if (M.gesperrt && ++M.richtig >= 5) { M.gesperrt = false; M.sek = 0; } });
+  ZZ.bei('sieg', () => { M.gesperrt = false; M.sek = 0; });
+  ZZ.bei('kampfStart', () => { if (!M.gesperrt) M.sek = 0; });       // Rechnen setzt die Menüzeit zurück
+  // Eingänge zu den Menüs sperren (Neues Kind anlegen bleibt erlaubt)
+  window.addEventListener('load', () => {
+    ['ausruestung', 'tiere', 'erstellen'].forEach(n => {
+      const alt = G[n]; if (typeof alt !== 'function') return;
+      G[n] = function (x) {
+        if (menueGesperrt() && !(n === 'erstellen' && !x)) { menueHinweis(); if (!sichtbar('s-karte')) G.karte(); return; }
+        return alt.apply(this, arguments);
+      };
+    });
+  });
+
+  // Minuten zählen (nur sichtbar und im Spiel) und Regeln regelmäßig neu holen
+  let tick = 0;
+  setInterval(() => {
+    tick++;
+    if (!document.hidden && Z.P && !zeigt() && !sichtbar('s-eltern') && !sichtbar('s-profile') && regelFuer(Z.P)) minuteZaehlen(Z.P);
+    if (tick % 2 === 0 && !document.hidden) holen();
+    if (ruhigGenug()) pruefenUndZeigen();
+    ankuendigen();
+  }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) holen(); });
+  setTimeout(holen, 1500);
+  G.spielzeiten = { holen, sperre, minutenHeute, cacheSetzen, regelFuer, menue: M };
+})();
+
+</script>
+<script>/* kern/training.js */
+/* =====================================================================
+   ZAHLENZAUBER – Plus: Gezieltes Training als Trainingsmission
+   Teil 1 (rein, auch im Elternportal): Einstellung, Ziele, Fortschritt.
+   Teil 2 (nur im Spiel): Missionskarte auf der Karte, Missionskampf, Pflicht-Mission, Beimischen.
+
+   Einstellung (Eltern, eltern_einstellungen.kinder[id].training):
+     { auftraege: [{ id, modul, ziel, erstellt }],   ziel = Stufe, die erreicht werden soll
+       auto: bool,          ohne offenen Auftrag: Schwächen aus der Auswertung (kern/lernstand.js) üben
+       pflicht: bool,       jeden Tag zuerst eine Mission, dann normale Kämpfe
+       beimischen: 0 | 20 } Prozent Trainingsaufgaben in normalen Kämpfen (nie bei Boss/Event)
+   Spielstand (Kind, P.training, wird mit dem Konto abgeglichen):
+     { erreicht: { auftragId: ms }, missionen: { 'YYYY-MM-DD': Anzahl } }
+   Ziel erreicht = Stufe über dem Ziel, oder auf der Zielstufe 4 der letzten 5 richtig.
+   Andockpunkte: engine 'modulVorrang', kampf 'kampfVorher' / 'kampfStart' / 'arena' / 'antwort' / 'sieg', 'karte'.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const KONFIG = {
+    missionAufgaben: 8,     // Lebenspunkte des Missionsgegners = richtige Aufgaben bis zum Sieg
+    bonusMuenzen: 15,       // Extra-Münzen für eine geschaffte Mission
+    autoThemen: 2,          // so viele Schwächen übt die Automatik gleichzeitig
+    maxAuftraege: 4,        // so viele offene Aufträge höchstens
+    beimischen: [0, 20],    // Auswahl im Portal (Prozent)
+    zielQuote: [4, 5]       // auf der Zielstufe: 4 von 5 richtig
+  };
+  const STANDARD = { auftraege: [], auto: true, pflicht: false, beimischen: 0 };
+
+  const modulVon = id => (ZZ.module || []).filter(m => m.id === id)[0] || null;
+  const titel = id => { const m = modulVon(id); return m ? m.titel : id; };
+  const tagHeute = () => new Date().toISOString().slice(0, 10);     // wie statistik.tage
+
+  /* Einstellung vervollständigen (auch alte Form { modus, module, anteil } übernehmen) */
+  function einstellung(r) {
+    const roh = (r && r.training) || {};
+    const t = Object.assign({}, STANDARD, roh);
+    if (roh.modus) {                                         // Format vom 03.12.2026 (vor der Mission)
+      t.auto = roh.modus === 'auto';
+      t.auftraege = roh.modus === 'eigene' && Array.isArray(roh.module) ? roh.module.map(id => ({ id: 'a' + id, modul: id, ziel: 0, erstellt: 0 })) : [];
+      delete t.modus; delete t.module; delete t.anteil;
+    }
+    if (!Array.isArray(t.auftraege)) t.auftraege = [];
+    t.auftraege = t.auftraege.filter(a => a && a.modul && modulVon(a.modul));
+    t.beimischen = KONFIG.beimischen.indexOf(Number(t.beimischen)) >= 0 ? Number(t.beimischen) : 0;
+    t.auto = t.auto !== false; t.pflicht = !!t.pflicht;
+    return t;
+  }
+
+  /* Zielstufe für ein neues Ziel: die jetzt erreichbare Stufe */
+  function zielFuer(profil, modulId) { const m = modulVon(modulId); return m && ZZ.maxStufe ? ZZ.maxStufe(m, profil) : 1; }
+
+  function fortschritt(profil, auftrag) {
+    const s = (profil.stand || {})[auftrag.modul] || {}, ziel = auftrag.ziel || zielFuer(profil, auftrag.modul);
+    const stufe = s.stufe || 0, v = Array.isArray(s.verlauf) ? s.verlauf : [];
+    const treffer = v.reduce((a, b) => a + b, 0);
+    const schonErreicht = !!(profil.training && profil.training.erreicht && profil.training.erreicht[auftrag.id]);
+    const erreicht = schonErreicht || stufe > ziel || (stufe >= ziel && v.length >= KONFIG.zielQuote[1] && treffer >= KONFIG.zielQuote[0]);
+    // Balken: jede Stufe ein Stück, auf der Zielstufe zählen die Treffer
+    const teil = stufe >= ziel ? Math.min(1, treffer / KONFIG.zielQuote[0]) : 0;
+    const anteil = erreicht ? 1 : Math.max(0, Math.min(0.99, (Math.min(stufe, ziel) - 1 + teil) / Math.max(1, ziel)));
+    return { stufe, ziel, anteil, erreicht, erreichtAm: schonErreicht ? profil.training.erreicht[auftrag.id] : null };
+  }
+
+  /* Was übt die Mission gerade? [{ modul, auftrag|null, f }] – offene Aufträge, sonst (auto) Schwächen */
+  function themen(profil, r) {
+    const t = einstellung(r);
+    const offen = t.auftraege.map(a => ({ modul: a.modul, auftrag: a, f: fortschritt(profil, a) })).filter(x => !x.f.erreicht);
+    if (offen.length || !t.auto || !ZZ.lernstand) return offen;
+    let ids = [];
+    try { ids = ZZ.lernstand.analysieren(profil).trainingVorschlag.slice(0, KONFIG.autoThemen); } catch (e) { ids = []; }
+    return ids.map(id => { const a = { id: 'auto-' + id, modul: id, ziel: zielFuer(profil, id) }; return { modul: id, auftrag: null, f: fortschritt(profil, a) }; });
+  }
+  const missionenAm = (profil, tag) => (profil.training && profil.training.missionen && profil.training.missionen[tag]) || 0;
+
+  window.ZZ = window.ZZ || {};
+  ZZ.training = { KONFIG, STANDARD, einstellung, zielFuer, fortschritt, themen, titel, missionenAm };
+
+  /* ===================== Teil 2: im Spiel ===================== */
+  if (!ZZ.spiel || !ZZ.bei) return;
+  const G = ZZ.spiel, Z = G.zustand;
+  const regel = P => G.spielzeiten && P ? G.spielzeiten.regelFuer(P) : null;      // null = kein Plus
+  function speicherTeil(P) {
+    P.training = P.training && typeof P.training === 'object' ? P.training : {};
+    P.training.erreicht = P.training.erreicht || {}; P.training.missionen = P.training.missionen || {};
+    return P.training;
+  }
+  // Themen-Merker, damit die Auswertung nicht bei jeder Aufgabe neu läuft
+  const merk = { pid: null, zeit: 0, liste: [] };
+  function aktuelleThemen(P, frisch) {
+    const r = regel(P); if (!r) return [];
+    if (frisch || merk.pid !== P.id || Date.now() - merk.zeit > 60000) { merk.pid = P.id; merk.zeit = Date.now(); merk.liste = themen(P, r); }
+    return merk.liste;
+  }
+  const pflichtOffen = P => { const r = regel(P); return !!(r && einstellung(r).pflicht && aktuelleThemen(P).length && !missionenAm(P, tagHeute())); };
+
+  /* Mission starten: Gebiet passend zum ersten Thema (sonst das zuletzt freigeschaltete) */
+  function missionStarten() {
+    const P = Z.P, liste = aktuelleThemen(P, true); if (!liste.length) return;
+    const frei = ZZ.ui && ZZ.ui.freieGebiete ? ZZ.ui.freieGebiete() : [];
+    if (!frei.length) return;
+    const m = modulVon(liste[0].modul);
+    const g = frei.filter(x => m && x.bereiche.indexOf(m.bereich) >= 0).pop() || frei[frei.length - 1];
+    G.starteKampf(g, false, { mission: { ids: liste.map(x => x.modul), auftraege: liste.filter(x => x.auftrag).map(x => x.auftrag.id), erreicht: [] } });
+  }
+
+  /* Missionskarte über dem Tagesauftrag */
+  ZZ.bei('karte', ctx => {
+    const alt = document.getElementById('trainingsmission'); if (alt) alt.remove();
+    const P = ctx.P, liste = P ? aktuelleThemen(P, true) : [];
+    if (!liste.length) return;
+    const heute = missionenAm(P, tagHeute()), pflicht = pflichtOffen(P);
+    const d = G.el('div', 'quest mission');
+    d.id = 'trainingsmission';
+    d.innerHTML = '<div class="quest-text"><b>🎯 Trainingsmission</b><span>' + (pflicht ? 'Heute zuerst die Mission – dann geht es frei weiter!' : heute ? 'Heute geschafft ✓ – gern noch eine!' : 'Werde stärker in:') + '</span>' +
+      '<div class="mission-themen">' + liste.map(x => '<div class="mission-thema"><em>' + G.esc(titel(x.modul)) + '</em><div class="quest-balken"><span style="width:' + Math.round(100 * x.f.anteil) + '%"></span></div></div>').join('') + '</div></div>' +
+      '<button class="knopf gruen" id="mission-los">Mission starten</button>';
+    const q = document.getElementById('quest'); q.parentNode.insertBefore(d, q);
+    d.querySelector('#mission-los').onclick = missionStarten;
+  });
+
+  /* Pflicht: normale Kämpfe erst nach der Mission des Tages */
+  ZZ.bei('kampfVorher', ctx => {
+    if (ctx.abbrechen || (ctx.extra && ctx.extra.mission) || !pflichtOffen(ctx.P)) return;
+    ctx.abbrechen = true;
+    const k = G.overlay('<h2>🎯 Erst die Mission!</h2><p>Heute steht zuerst deine Trainingsmission an. Danach kannst du frei kämpfen.</p><div class="reihe"><button class="knopf gruen" id="m-los">Mission starten</button><button class="knopf hell" id="m-zu">Später</button></div>');
+    k.querySelector('#m-zu').onclick = G.schliesseOverlay;
+    k.querySelector('#m-los').onclick = () => { G.schliesseOverlay(); missionStarten(); };
+  });
+
+  ZZ.bei('kampfStart', ctx => {
+    if (!ctx.kampf.mission) return;
+    ctx.kampf.hp = ctx.kampf.hpMax = KONFIG.missionAufgaben;
+  });
+  ZZ.bei('arena', ctx => {
+    if (!ctx.kampf.mission) return;
+    const m = G.el('div', 'missionsmarke', '🎯 Trainingsmission'); ctx.arena.appendChild(m);
+  });
+
+  /* Aufgabenwahl: in der Mission nur Missionsthemen, sonst optional beimischen */
+  ZZ.bei('modulVorrang', ctx => {
+    const K = Z.kampf;
+    if (K && K.mission) { ctx.ids = K.mission.ids; ctx.anteil = 1; return; }
+    if (!K || K.boss || K.event || !ctx.profil) return;
+    const r = regel(ctx.profil), t = r && einstellung(r);
+    if (!t || !t.beimischen) return;
+    const liste = aktuelleThemen(ctx.profil); if (!liste.length) return;
+    ctx.ids = liste.map(x => x.modul); ctx.anteil = t.beimischen / 100; ctx.hinweis = '🎯 Trainingsaufgabe.';
+  });
+
+  /* Ziel erreicht? Nach jeder Antwort in einem Trainingsthema prüfen */
+  ZZ.bei('antwort', ctx => {
+    const P = ctx.P, a = ctx.aufgabe; if (!P || !a || !a.modul) return;
+    const r = regel(P); if (!r) return;
+    einstellung(r).auftraege.forEach(auf => {
+      if (auf.modul !== a.modul.id) return;
+      const T = speicherTeil(P); if (T.erreicht[auf.id]) return;
+      if (fortschritt(P, auf).erreicht) {
+        T.erreicht[auf.id] = Date.now(); merk.zeit = 0;
+        if (Z.kampf && Z.kampf.mission) Z.kampf.mission.erreicht.push(auf.modul);
+        else if (G.sprechToast) G.sprechToast('🏆 Ziel erreicht: ' + titel(auf.modul) + '!');
+      }
+    });
+  });
+
+  ZZ.bei('sieg', ctx => {
+    const M = ctx.kampf && ctx.kampf.mission; if (!M) return;
+    const T = speicherTeil(ctx.P), tag = tagHeute();
+    T.missionen[tag] = (T.missionen[tag] || 0) + 1;
+    Object.keys(T.missionen).sort().slice(0, -60).forEach(k => { delete T.missionen[k]; });
+    ctx.bonus += KONFIG.bonusMuenzen; merk.zeit = 0;
+    ctx.html.push('<p class="mission-sieg">🎯 Trainingsmission geschafft! +' + KONFIG.bonusMuenzen + ' Münzen</p>');
+    M.erreicht.forEach(id => ctx.html.push('<p class="mission-sieg">🏆 Ziel erreicht: ' + G.esc(titel(id)) + '!</p>'));
+  });
+
+  G.training = { aktuelleThemen, missionStarten, pflichtOffen };
 })();
 
 </script>

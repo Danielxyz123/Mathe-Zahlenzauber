@@ -26,9 +26,7 @@ ZZ.welt = ZZ.welt || {};
       { id: '#ff8fc7', name: 'Blüten', preis: 25 }, { id: '#b6ff3f', name: 'Blitz', preis: 30 }, { id: '#ffffff', name: 'Sternenlicht', preis: 50, rang: 3 }
     ]
   };
-  W.HAUT = ['#f9dcc4', '#f2c9a0', '#d9a066', '#a8714a', '#6e4428'];
-  W.HAAR = ['#2b1d14', '#6b3e1f', '#c8772e', '#f2d16b', '#d94b2b', '#8e5bea'];
-  W.FRISUR = [['kurz', 'Kurz'], ['lang', 'Lang'], ['zoepfe', 'Zöpfe'], ['locken', 'Locken']];
+  // Haut, Haare, Frisuren usw.: grafik/avatar.js (ZZ.aussehen)
 
   W.STANDARD = { brille: 'keine', muster: 'keins' };
 })(ZZ.welt);

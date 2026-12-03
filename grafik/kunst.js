@@ -39,9 +39,9 @@ ZZ.kunst = (function () {
       if (rang >= 5) for (let i = 0; i < 12; i++) { const w = i * 30 * Math.PI / 180; s += '<line class="strahl" x1="' + (60 + 40 * Math.cos(w)) + '" y1="' + (92 + 40 * Math.sin(w)) + '" x2="' + (60 + 58 * Math.cos(w)) + '" y2="' + (92 + 58 * Math.sin(w)) + '" stroke="#ffd23f" stroke-width="3" stroke-linecap="round" opacity=".55"/>'; }
     }
     s += '<ellipse cx="60" cy="156" rx="34" ry="6" fill="#140c3a" opacity=".22"/>';
-    // Haare hinten
-    if (a.frisur === 'lang') s += '<path d="M33 62 Q28 102 42 108 L78 108 Q92 102 87 62Z" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/>';
-    if (a.frisur === 'zoepfe') s += '<circle cx="31" cy="82" r="10" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/><circle cx="89" cy="82" r="10" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="2"/>';
+    // Kopf, Gesicht und Haare: grafik/avatar.js (ZZ.aussehen)
+    const A = ZZ.aussehen, KH = { iK, iH, kHaar, kHaut, heller, dunkler, neueId };
+    if (A) s += A.hinten(a, KH);
     // Umhang
     s += '<path d="M30 152 L41 92 Q60 82 79 92 L90 152 Q60 160 30 152Z" fill="url(#' + iR + ')" stroke="' + kRobe + '" stroke-width="2" stroke-linejoin="round"/>';
     s += muster(a.muster, robe);
@@ -50,23 +50,13 @@ ZZ.kunst = (function () {
     if (rang >= 2) s += '<path d="M41 92 L50 104 L60 95 L70 104 L79 92 Q60 84 41 92Z" fill="' + heller(robe, .25) + '" stroke="' + kRobe + '" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="101" r="1.8" fill="#ffc93c"/><circle cx="70" cy="101" r="1.8" fill="#ffc93c"/>';
     s += '<path d="M60 96 L60 154" stroke="' + kRobe + '" stroke-width="2" opacity=".6"/>';
     s += '<circle cx="60" cy="108" r="4.5" fill="' + zauber + '"/><circle cx="58.6" cy="106.6" r="1.6" fill="#fff" opacity=".8"/>';
-    // Zauberstab mit Leuchten
-    s += '<circle class="stabglanz" cx="107" cy="84" r="15" fill="url(#' + iG + ')" opacity=".9"/>';
-    s += '<line x1="91" y1="129" x2="106" y2="87" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><line x1="92" y1="126" x2="105" y2="89" stroke="#a46a3a" stroke-width="2" stroke-linecap="round"/>';
-    if (rang >= 4) s += '<path class="stabspitze" d="M107 74 L113 84 L107 94 L101 84Z" fill="' + heller(zauber, .5) + '" stroke="' + zauber + '" stroke-width="1.5"/><path d="M107 76 L109.5 84 L107 86Z" fill="#fff" opacity=".8"/>';
+    // Zauberstab mit Leuchten (nicht in den kleinen Kopfbildern des Editors)
+    if (!a.nurKopf) s += '<circle class="stabglanz" cx="107" cy="84" r="15" fill="url(#' + iG + ')" opacity=".9"/>';
+    if (!a.nurKopf) s += '<line x1="91" y1="129" x2="106" y2="87" stroke="#6b3f1d" stroke-width="5" stroke-linecap="round"/><line x1="92" y1="126" x2="105" y2="89" stroke="#a46a3a" stroke-width="2" stroke-linecap="round"/>';
+    if (a.nurKopf) { /* ohne Stab */ } else if (rang >= 4) s += '<path class="stabspitze" d="M107 74 L113 84 L107 94 L101 84Z" fill="' + heller(zauber, .5) + '" stroke="' + zauber + '" stroke-width="1.5"/><path d="M107 76 L109.5 84 L107 86Z" fill="#fff" opacity=".8"/>';
     else s += '<circle class="stabspitze" cx="107" cy="84" r="5" fill="#fff"/>';
-    s += '<ellipse cx="89" cy="129" rx="7" ry="6" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.5"/>';
-    // Kopf
-    s += '<circle cx="60" cy="62" r="27" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.8"/>';
-    // Haare vorne
-    if (a.frisur === 'locken') s += [36, 46, 56, 66, 76, 84].map((x, i) => '<circle cx="' + x + '" cy="' + (44 + (i % 2) * 3) + '" r="9.5" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="1.5"/>').join('');
-    else s += '<path d="M33 60 Q34 33 60 33 Q86 33 87 60 Q77 45 60 49 Q43 45 33 60Z" fill="url(#' + iK + ')" stroke="' + kHaar + '" stroke-width="1.8" stroke-linejoin="round"/><path d="M44 40 Q54 35 66 37" stroke="#fff" stroke-width="2.5" opacity=".35" fill="none" stroke-linecap="round"/>';
-    // Gesicht: große, glänzende Augen
-    [50, 70].forEach(x => {
-      s += '<ellipse cx="' + x + '" cy="64" rx="4.6" ry="5.4" fill="#2b2350"/><circle cx="' + (x + 1.6) + '" cy="61.8" r="1.8" fill="#fff"/><circle cx="' + (x - 1.4) + '" cy="66.4" r=".9" fill="#fff" opacity=".8"/>';
-    });
-    s += '<ellipse cx="43" cy="73" rx="5" ry="3.4" fill="#ff7d93" opacity=".4"/><ellipse cx="77" cy="73" rx="5" ry="3.4" fill="#ff7d93" opacity=".4"/>';
-    s += '<path d="M53 74 Q60 80.5 67 74" fill="none" stroke="#2b2350" stroke-width="2.2" stroke-linecap="round"/>';
+    if (!a.nurKopf) s += '<ellipse cx="89" cy="129" rx="7" ry="6" fill="url(#' + iH + ')" stroke="' + kHaut + '" stroke-width="1.5"/>';
+    if (A) s += A.vorne(a, KH);
     s += brille(a.brille);
     s += hut(a.hut, robe, zauber);
     if (rang >= 4) {
@@ -161,35 +151,39 @@ ZZ.kunst = (function () {
   }
 
   /* ---------- Landschaften für Gebiete und Arena ---------- */
-  const SZENEN = {
-    wiese:  { himmel: ['#7fd0ff', '#d9f3ff'], licht: '#fff6b0', huegel: ['#9fe07a', '#6cc653', '#43a843'] },
-    wald:   { himmel: ['#7cc9b0', '#d6f2e4'], licht: '#e9ffd9', huegel: ['#5fb37a', '#3d9460', '#2a7449'] },
-    markt:  { himmel: ['#ffb36b', '#ffe6bf'], licht: '#fff2c4', huegel: ['#f2c177', '#dfa055', '#c47f3a'] },
-    wolken: { himmel: ['#8e7cff', '#d9d4ff'], licht: '#ffffff', huegel: ['#c9cfff', '#a5b0f5', '#8391e6'] }
-  };
+  /* Landschaften melden die Welten selbst an (daten/welten/*.js → ZZ.kunst.szeneAnmelden).
+     Deko-Ebenen sind Funktionen H => SVG-Text; H enthält die Zeichenhelfer unten. */
+  const SZENEN = {};
+  function szeneAnmelden(id, def) { SZENEN[id] = def; }
+  function kristall(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path d="M0 -34 L9 -12 L5 0 L-5 0 L-9 -12Z" fill="' + c + '" stroke="#fff" stroke-opacity=".5" stroke-width="1"/><path d="M0 -34 L3 -12 L0 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/><path d="M-12 0 L-16 -16 L-8 -6Z M12 0 L17 -18 L8 -5Z" fill="' + heller(c, .2) + '"/></g>'; }
+  function koralle(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" stroke="' + c + '" stroke-width="5" stroke-linecap="round" fill="none"><path d="M0 0 V-26 M0 -14 Q-10 -18 -12 -30 M0 -18 Q10 -22 12 -34"/></g>'; }
+  function blase(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".7" stroke-width="1"/>'; }
+  function stern(x, y, r, o) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + r + ')" d="M0 -3 L.8 -.8 L3 0 L.8 .8 L0 3 L-.8 .8 L-3 0 L-.8 -.8Z" fill="#fff8d0" opacity="' + o + '"/>'; }
   function wolke(x, y, s, o) { return '<g opacity="' + (o || .85) + '" transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="26" ry="11" fill="#fff"/><circle cx="-10" cy="-6" r="11" fill="#fff"/><circle cx="8" cy="-9" r="14" fill="#fff"/></g>'; }
   function baum(x, y, s, c) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-3" y="-4" width="6" height="16" rx="2" fill="#7a4a2a"/><path d="M0 -40 L18 -4 L-18 -4Z" fill="' + c + '"/><path d="M0 -52 L14 -24 L-14 -24Z" fill="' + heller(c, .15) + '"/></g>'; }
   function haus(x, y, s, wand, dach) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><rect x="-16" y="-22" width="32" height="24" rx="2" fill="' + wand + '"/><path d="M-20 -20 L0 -38 L20 -20Z" fill="' + dach + '"/><rect x="-5" y="-12" width="10" height="14" rx="2" fill="#7a4a2a"/><rect x="-13" y="-17" width="6" height="6" rx="1" fill="#ffe9a6"/><rect x="7" y="-17" width="6" height="6" rx="1" fill="#ffe9a6"/></g>'; }
   function blume(x, y, c) { return '<g transform="translate(' + x + ' ' + y + ')"><line x1="0" y1="0" x2="0" y2="-9" stroke="#3f9a3f" stroke-width="1.5"/><circle cx="0" cy="-11" r="3.4" fill="' + c + '"/><circle cx="0" cy="-11" r="1.3" fill="#fff6c2"/></g>'; }
 
+  const H = { kristall, koralle, blase, stern, wolke, baum, haus, blume, heller, dunkler };
+  const ebene = (z, n) => typeof z[n] === 'function' ? z[n](H) : '';
+  const STANDARDSZENE = { himmel: ['#7fd0ff', '#d9f3ff'], licht: '#fff6b0', huegel: ['#9fe07a', '#6cc653', '#43a843'] };
+
   function szene(id) {
-    const z = SZENEN[id] || SZENEN.wiese, iH = neueId('sh'), iL = neueId('sl');
+    const z = SZENEN[id] || SZENEN.wiese || STANDARDSZENE, iH = neueId('sh'), iL = neueId('sl');
     let s = '<svg class="szene" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>' +
       '<linearGradient id="' + iH + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + z.himmel[0] + '"/><stop offset="1" stop-color="' + z.himmel[1] + '"/></linearGradient>' +
       '<radialGradient id="' + iL + '"><stop offset="0" stop-color="' + z.licht + '"/><stop offset="1" stop-color="' + z.licht + '" stop-opacity="0"/></radialGradient></defs>';
     s += '<rect width="400" height="220" fill="url(#' + iH + ')"/>';
-    s += '<circle cx="320" cy="48" r="70" fill="url(#' + iL + ')"/><circle cx="320" cy="48" r="20" fill="' + z.licht + '" opacity=".9"/>';
-    s += wolke(70, 40, 1, .8) + wolke(220, 26, .7, .6) + wolke(370, 80, .8, .5);
-    if (id === 'wolken') s += wolke(120, 120, 1.6, .9) + wolke(300, 135, 1.8, .9);
-    // hintere Hügel
-    s += '<path d="M0 150 Q70 105 150 135 T300 120 T400 130 V220 H0Z" fill="' + z.huegel[0] + '"/>';
-    if (id === 'wald') for (let i = 0; i < 9; i++) s += baum(20 + i * 46, 140 - (i % 3) * 6, .8 + (i % 2) * .2, i % 2 ? '#2f8a55' : '#3a9a62');
-    if (id === 'markt') s += haus(60, 140, 1, '#ffe2c2', '#d9583b') + haus(130, 132, .8, '#fff1dc', '#5b8cff') + haus(290, 136, .9, '#ffe9c9', '#8e5bea');
-    if (id === 'wolken') s += '<g transform="translate(300 118)"><rect x="-26" y="-30" width="52" height="30" fill="#eef0ff"/><rect x="-36" y="-50" width="16" height="50" fill="#f6f7ff"/><rect x="20" y="-50" width="16" height="50" fill="#f6f7ff"/><path d="M-38 -50 L-28 -66 L-18 -50Z M18 -50 L28 -66 L38 -50Z" fill="#8e5bea"/><rect x="-6" y="-16" width="12" height="16" rx="6" fill="#8391e6"/></g>';
+    s += ebene(z, 'amHimmel');
+    s += '<circle cx="320" cy="48" r="70" fill="url(#' + iL + ')"/>' + (z.ohneSonne ? '' : '<circle cx="320" cy="48" r="20" fill="' + z.licht + '" opacity=".9"/>');
+    s += ebene(z, 'nachSonne');
+    if (!z.ohneWolken) s += wolke(70, 40, 1, .8) + wolke(220, 26, .7, .6) + wolke(370, 80, .8, .5);
+    s += ebene(z, 'oben');
+    s += '<path d="M0 150 Q70 105 150 135 T300 120 T400 130 V220 H0Z" fill="' + z.huegel[0] + '"/>';   // hintere Hügel
+    s += ebene(z, 'hinten');
     s += '<path d="M0 170 Q100 140 200 162 T400 158 V220 H0Z" fill="' + z.huegel[1] + '"/>';
     s += '<path d="M0 195 Q120 178 240 192 T400 188 V220 H0Z" fill="' + z.huegel[2] + '"/>';
-    if (id === 'wiese') ['#ff8fc7', '#ffc93c', '#fff', '#ff6b86', '#b38bff', '#ffc93c', '#fff'].forEach((c, i) => { s += blume(30 + i * 55, 186 + (i % 2) * 8, c); });
-    if (id === 'wald') s += '<g transform="translate(60 196)"><rect x="-3" y="-8" width="6" height="8" fill="#fff4dc"/><ellipse cx="0" cy="-9" rx="10" ry="6" fill="#ff5c7a"/><circle cx="-3" cy="-11" r="1.6" fill="#fff"/><circle cx="4" cy="-9" r="1.3" fill="#fff"/></g>';
+    s += ebene(z, 'vorne');
     s += '</svg>';
     return s;
   }
@@ -213,5 +207,5 @@ ZZ.kunst = (function () {
     return 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(szene(id)) + '")';
   }
 
-  return { avatar, monster, szene, szeneHintergrund, muenze, medaille, dunkler, heller, extra };
+  return { avatar, monster, szene, szeneAnmelden, szeneHintergrund, muenze, medaille, dunkler, heller, extra };
 })();

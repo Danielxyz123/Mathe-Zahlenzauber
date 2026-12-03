@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const G = ZZ.spiel, Z = G.zustand, B = ZZ.balance;
-  const { SHOP, HAUT, HAAR, FRISUR, STANDARD } = ZZ.welt;
+  const { SHOP } = ZZ.welt;
   const $ = (...a) => G.$(...a);
   const av = (...a) => G.av(...a);
   const el = (...a) => G.el(...a);
@@ -42,27 +42,18 @@
   /* ===== Avatar erstellen / bearbeiten ===== */
   function erstellen(profil) {
     zeige('s-erstellen');
-    const a = Object.assign({ haut: HAUT[1], haar: HAAR[1], frisur: 'kurz', robe: '#4d8bff', hut: 'zauberhut', zauber: '#ffd23f' }, profil ? profil.avatar : {});
+    const a = Object.assign({}, ZZ.aussehen.STANDARD, { robe: '#4d8bff', hut: 'zauberhut', zauber: '#ffd23f' }, profil ? profil.avatar : {});
+    if (!(profil && profil.avatar && profil.avatar.typ)) a.typ = ZZ.aussehen.typVon(profil ? profil.avatar || {} : {});   // ältere Avatare: aus der Frisur
     // Neues Profil: keine Klasse vorauswählen, das Kind (oder die Eltern) muss bewusst wählen
     let klasse = profil ? profil.klasse : null;
     $('#e-titel').textContent = profil ? 'Zauberer bearbeiten' : 'Erschaffe deinen Zauberer';
     $('#e-name').value = profil ? profil.name : '';
-    const vorschau = () => { $('#e-vorschau').innerHTML = ZZ.kunst.avatar(Object.assign({}, STANDARD, a, { rang: profil ? rang(profil) : 0 }), 'avatar gross'); };
-    const reihe = (ziel, werte, key, farbe) => {
-      const c = $(ziel); c.innerHTML = '';
-      werte.forEach(w => {
-        const v = Array.isArray(w) ? w[0] : w;
-        const b = el('button', 'wahl' + (farbe ? ' farbe' : '') + (a[key] === v ? ' an' : ''), farbe ? '' : esc(w[1]));
-        if (farbe) b.style.background = v;
-        b.setAttribute('aria-label', Array.isArray(w) ? w[1] : v);
-        b.onclick = () => { a[key] = v; reihe(ziel, werte, key, farbe); vorschau(); };
-        c.appendChild(b);
-      });
-    };
-    reihe('#e-haut', HAUT, 'haut', true);
-    reihe('#e-haar', HAAR, 'haar', true);
-    reihe('#e-frisur', FRISUR, 'frisur', false);
-    reihe('#e-robe', SHOP.robe.filter(r => r.preis === 0 || (profil && profil.besitz.robe.indexOf(r.id) >= 0)).map(r => r.id), 'robe', true);
+    // Aussehen: gemeinsamer Editor (grafik/avatar-editor.js), Umhang nur kostenlose oder schon gekaufte
+    ZZ.avatarEditor($('#e-aussehen'), a, {
+      vorschau: $('#e-vorschau'),
+      extra: { rang: profil ? rang(profil) : 0 },
+      roben: SHOP.robe.filter(r => r.preis === 0 || (profil && profil.besitz.robe.indexOf(r.id) >= 0)).map(r => r.id)
+    });
     const kl = $('#e-klasse'); kl.innerHTML = '';
     [1, 2, 3, 4].forEach(k => {
       const b = el('button', 'wahl breit' + (k === klasse ? ' an' : ''), 'Klasse ' + k);
@@ -79,7 +70,6 @@
       qw.appendChild(b);
     }); };
     quartale();
-    vorschau();
     const wackel = e => { e.classList.add('wackeln'); setTimeout(() => e.classList.remove('wackeln'), 500); };
     $('#e-fertig').onclick = () => {
       const name = $('#e-name').value.trim();

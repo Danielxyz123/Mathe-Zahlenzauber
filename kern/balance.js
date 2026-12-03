@@ -6,8 +6,7 @@
 ZZ.balance = {
   kampf: {
     herzen: 5,                     // Leben des Kindes pro Kampf
-    hpNormal: [6, 7, 8, 9],        // Lebenspunkte normaler Monster je Gebiet (Wiese, Wald, Markt, Wolken)
-    hpBoss: [12, 14, 16, 18],      // Lebenspunkte der Bosse je Gebiet
+    // Lebenspunkte normaler Monster und Bosse stehen bei jeder Welt (daten/welten/*.js, hp)
     hpEvent: 7,                    // Lebenspunkte von Event-Monstern
     zuSchwerProKampf: 3,           // so oft darf ein Kind pro Kampf „Zu schwer“ tippen und überspringen
     superzauberSerie: 5,           // alle X richtigen Antworten in Folge: doppelter Schaden
@@ -23,7 +22,12 @@ ZZ.balance = {
     xpProRichtig: 5,               // 2026-12: halbiert (vorher 10/30) – Ränge kamen zu schnell; Stufenformel bleibt, damit niemand zurückfällt
     xpBoss: 15
   },
-  karte: { siegeFuerBoss: 6 },     // 2026-12: vorher 4
+  karte: { siegeFuerBoss: 6 },
+  meister: {                       // Meisterprüfungen in befreiten Welten (extras/meisterpruefung.js)
+    hpPlus: 2,                     // so viel mehr Lebenspunkte als der Boss, je Meisterstufe
+    hpMax: 40,                     // nie mehr als das (bleibt in einem Kampf schaffbar)
+    muenzen: 20, muenzenProStufe: 5, muenzenMax: 60
+  },     // 2026-12: vorher 4
   tagesauftrag: { ziel: 15, muenzen: 25 },
   tiere: {
     stufenXp: [0, 15, 50, 110, 200, 330, 500],   // Wachstum bis Baby, Jung, Teen, Erwachsen, Super, Magisch

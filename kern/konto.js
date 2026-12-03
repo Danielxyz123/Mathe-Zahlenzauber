@@ -75,6 +75,7 @@
     const a = await anfrage('/auth/v1/token?grant_type=password', { methode: 'POST', daten: { email, password: passwort } });
     sitzungSetzen(ausAntwort(a)); K.status = 'bereit';
     await abgleichen('anmeldung');
+    if (G.spielzeiten) G.spielzeiten.holen();      // Plus-Spielzeiten des Kontos
   }
   async function registrieren(email, passwort) {
     const a = await anfrage('/auth/v1/signup?redirect_to=' + encodeURIComponent(zurueckAdresse()), { methode: 'POST', daten: { email, password: passwort } });
@@ -164,6 +165,18 @@
     if (lok.length !== Object.keys(b).length) return true;
     return lok.some(p => b[p.id] !== kanon(p));
   }
+  /* Felder, die Eltern im Portal ändern (eltern.html): Hat nur eine Seite sie seit dem letzten Abgleich
+     geändert, gilt diese Änderung – auch wenn sonst der andere Stand gewinnt (Kind hat weitergespielt). */
+  const ELTERN_FELDER = ['avatar'];
+  function elternFelderUebernehmen(sieger, lokal, server, basisKanon) {
+    let bp = null; try { bp = basisKanon ? JSON.parse(basisKanon) : null; } catch (e) { bp = null; }
+    if (!bp) return;
+    ELTERN_FELDER.forEach(f => {
+      const kb = kanon(bp[f]), kl = kanon(lokal[f]), ks = kanon(server[f]);
+      const neu = kl === kb && ks !== kb ? server[f] : ks === kb && kl !== kb ? lokal[f] : undefined;
+      if (neu !== undefined && kanon(sieger.p[f]) !== kanon(neu)) sieger.p[f] = JSON.parse(JSON.stringify(neu));   // in place: Z.P bleibt dasselbe Objekt
+    });
+  }
   /* Drei-Wege-Zusammenführung pro Profil. Ergebnis: Liste mit Einträgen { p, quelle: 'lokal'|'server' } */
   function zusammenfuehren(server, lokalRoh) {
     const basis = basisLesen();
@@ -177,7 +190,11 @@
       if (l && s) {
         if (l.k === s.k || s.k === b) erg.push({ p: l.roh, quelle: 'lokal' });          // gleich oder nur hier geändert
         else if (l.k === b) erg.push({ p: s.p, quelle: 'server' });                     // nur im Konto geändert
-        else erg.push(aufgabenVon(s.p) > aufgabenVon(l.roh) ? { p: s.p, quelle: 'server' } : { p: l.roh, quelle: 'lokal' });
+        else {                                                                           // auf beiden Seiten geändert
+          const sieger = aufgabenVon(s.p) > aufgabenVon(l.roh) ? { p: s.p, quelle: 'server' } : { p: l.roh, quelle: 'lokal' };
+          elternFelderUebernehmen(sieger, l.roh, s.p, b);
+          erg.push(sieger);
+        }
       } else if (l) { if (b === undefined || l.k !== b) erg.push({ p: l.roh, quelle: 'lokal' }); }   // sonst: auf anderem Gerät gelöscht
       else if (b === undefined || s.k !== b) erg.push({ p: s.p, quelle: 'server' });                  // sonst: hier gelöscht
     });
@@ -246,6 +263,7 @@
   async function zusammen(row, anlass) {
     const st = Number(row.stand) || 0;
     const server = (row.daten && row.daten.profile) || [];
+    const vorher = kanon(normiert(Z.D.profile || []));          // vor dem Zusammenführen (es ändert Eltern-Felder in place)
     const erg = zusammenfuehren(server, Z.D.profile || []);
     const neu = erg.map(e => e.p);
     // Muss das gerade gespielte Kind ausgetauscht oder entfernt werden? Nur wenn es ruhig ist.
@@ -253,7 +271,6 @@
     const aktivWechselt = !!P && (!eintrag || eintrag.quelle === 'server');
     if (aktivWechselt && !ruhig()) { spaeter = true; return; }
     // lokal anwenden (synchron, damit keine Änderung dazwischen verloren geht)
-    const vorher = kanon(normiert(Z.D.profile || []));
     Z.D.profile = neu;
     if (aktivWechselt) { Z.P = eintrag ? eintrag.p : null; Z.D.aktiv = Z.P ? Z.P.id : null; }
     const lokalAnders = kanon(normiert(neu)) !== vorher;
@@ -389,7 +406,7 @@
     zeigeStatus();
     document.getElementById('el-konto-an').hidden = an;
     document.getElementById('el-konto-neu').hidden = an;
-    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen'].forEach(id => { document.getElementById(id).hidden = !an; });
+    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen', 'el-konto-portal'].forEach(id => { document.getElementById(id).hidden = !an; });
     document.getElementById('el-konto-an').onclick = () => anmeldeDialog('anmelden');
     document.getElementById('el-konto-neu').onclick = () => anmeldeDialog('registrieren');
     document.getElementById('el-konto-sync').onclick = () => abgleichen('manuell');
@@ -401,7 +418,8 @@
     };
   }
 
-  G.konto = { aktiv, sitzung, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
+  G.konto = { aktiv, sitzung, zugang, anfrage, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml,
+    _test: { zusammenfuehren, basisSetzen } };      // nur für tests/spiel.test.js
 
   /* Beim Start: Rückkehr aus E-Mail-Link auswerten, sonst abgleichen */
   window.addEventListener('load', async () => {

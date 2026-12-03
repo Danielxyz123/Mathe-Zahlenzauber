@@ -55,10 +55,12 @@ keine Bilddateien (alle Grafiken werden als SVG im Code gezeichnet).
   tauchen nur nach fehlerfreien Siegen auf (20 %); Sammelbuch im Tier-Bildschirm.
 - **Elternkonto** (freiwillig, `kern/konto.js`, Supabase): Anmeldung mit E-Mail und Passwort,
   der Spielstand aller Kinder wird automatisch zwischen Geräten abgeglichen (siehe unten).
-- **4 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg),
+- **8 Gebiete** auf der Karte (Zahlenwiese, Formenwald, Marktdorf, Wolkenburg, Kristallhöhle, Korallenriff, Feuerberg, Sternenturm),
   jedes mit eigenen Monstern und einem Boss, der das nächste Gebiet freischaltet
-- **Avatar & Laden:** Haut, Haare, Frisur, Umhang, Hüte, Brillen, Muster – bezahlt
-  mit verdienten Münzen
+- **Avatar:** Mädchen oder Junge, 10 Hauttöne, 12 Frisuren, 13 Haarfarben, Augenfarbe, Mund,
+  Sommersprossen, Haarschmuck (`grafik/avatar.js`, Editor `grafik/avatar-editor.js`). Eltern können das
+  Aussehen im Elternbereich und im Elternportal ändern.
+- **Laden:** Umhänge, Hüte, Brillen, Muster, Zauberfarben – bezahlt mit verdienten Münzen
 - **Tiere:** 8 Tierarten (Dino, Pferd, Spinne, Drache, Katze, Hund, Hai, Eule), die
   aus Eiern schlüpfen, wachsen und als Begleiter mitkämpfen
 - **Zauberbuch:** Rang (vom Zauberlehrling bis zum Großmeister), Wochenübersicht,
@@ -93,6 +95,27 @@ python -m http.server 8000
 ```
 
 Dann im Browser <http://localhost:8000> öffnen.
+
+### Automatische Tests
+
+Server wie oben starten und <http://localhost:8000/tests/> öffnen. Die Seite
+prüft Engine, alle Aufgabenmodule (jede Klasse und Stufe), Lernstand, Training,
+Lernzeiten, Konto-Abgleich und das Spiel selbst (mit nachgemachtem Server, ohne
+Internet). Der Spielstand im Browser bleibt erhalten. Neue Testdatei: in
+`tests/lader.js` bei `TESTDATEIEN` eintragen.
+
+Bei jedem Push prüft GitHub automatisch (`.github/workflows/pruefen.yml`):
+Code-Prüfung mit ESLint (verbietet, was Safari 15 nicht kann) und alle Tests in
+einem unsichtbaren Chromium. Lokal mit Node genauso:
+
+```bash
+npm install
+npx playwright install chromium
+npm run lint
+npm test
+```
+
+Das Spiel selbst braucht keine Pakete; `package.json` ist nur für diese Werkzeuge.
 
 `index.html` lässt sich auch direkt per Doppelklick öffnen. Die Schriften
 (Fredoka, Nunito) kommen von Google Fonts; ohne Internet nimmt der Browser
@@ -148,6 +171,7 @@ App verpackt werden: Alles in den `www/`-Ordner des Capacitor-Projekts kopieren.
 
 ```
 index.html          Grundgerüst: Bildschirme, Navigation, Reihenfolge der Dateien
+tests/              Automatische Tests (im Browser: /tests/)
 manifest.webmanifest, sw.js   Installierbare App (Home-Bildschirm) und Offline-Modus
 bilder/             App-Symbole (von tools/symbole.py erzeugt)
 css/                Design, eine Datei je Bereich (basis.css = Farben, Schriften, Knöpfe,
@@ -166,10 +190,12 @@ grafik/
                     Rechenkette, Stifte, Teilen
   bild-erweitert.js Weitere Bilder (Zahlenstrahl, Zahlenmauer, Stellentafel, Körper,
                     Würfelgebäude, Kästchengitter, Dose, Messbecher, Tabellen …)
-  kunst.js          Avatar, Monster, Landschaften, Münzen, Medaillen
+  kunst.js          Avatar-Körper, Monster, Landschaften, Münzen, Medaillen
+  avatar.js         Kopf, Gesicht, Frisuren, Haarschmuck des Kindes (ZZ.aussehen)
+  avatar-editor.js  Auswahl-Oberfläche fürs Aussehen (Spiel, Elternbereich, Elternportal)
   wesen.js          Baukasten für die Zauberwesen (Körper, Ohren, Schwanz, Extras)
 daten/              Reine Spieldaten ohne Logik
-  gebiete.js        Gebiete der Karte und ihre Monster
+  welten/           Eine Datei pro Welt (Monster, Lebenspunkte, Landschaft); _basis.js = Anmeldung
   laden.js          Artikel, Preise, Haut-/Haarfarben, Frisuren
   raenge.js         Ränge des Avatars
   abzeichen.js      Abzeichen
@@ -207,7 +233,7 @@ Oberfläche, Bildschirme und `kern/start.js`.
 | das Tempo/die Schwierigkeit anpassen | `kern/balance.js` |
 | ein neues Aufgabenmodul              | `modules/_vorlage.js` kopieren + in `index.html` eintragen |
 | einen Artikel im Laden ergänzen      | `daten/laden.js` (Zeichnung in `grafik/kunst.js` oder per `ZZ.item`) |
-| ein neues Gebiet oder Monster        | `daten/gebiete.js` (+ Landschaft in `grafik/kunst.js`) |
+| eine neue Welt oder Monster          | neue Datei in `daten/welten/` (Vorlage: eine vorhandene Welt) + Zeile in `index.html` |
 | eine neue Tierart                    | `tiere/dino.js` kopieren + in `index.html` eintragen |
 | ein neues Event (Ostern, Halloween)  | `events/herbst.js` kopieren + in `index.html` eintragen |
 | ein neues Abzeichen                  | `daten/abzeichen.js` oder `ZZ.abzeichen({...})` in einer Erweiterung |
@@ -247,12 +273,21 @@ gleich. Text oder Uhrzeiten werden als Auswahl (`typ: 'auswahl'`) gestellt.
 `kampfStart`, `arena`, `richtig`, `sieg` und `karte` (Details in `kern/engine.js`).
 Hilfsfunktionen des Spiels stehen unter `ZZ.ui` bereit (overlay, toast, speichern, karte …).
 
+## Plus, Elternportal und Verwaltung
+
+- **Elternportal** `eltern.html`: Anmeldung mit dem Elternkonto; zeigt zuerst pro Kind eine kleine Übersichtskarte (Aufgaben und Tage der letzten Woche, zuletzt gespielt, bei Plus Spielstatus und Lernstand); ein Klick öffnet die ganze Auswertung (letzte 7 Tage, Stärken, Übungsbedarf), das Aussehen der Kinder lässt sich ändern, Kinder lassen sich löschen. Mit **Plus**: Wochenplan (ganzer Tag / von–bis / spielfrei), Lernzeit pro Tag (Standard 20 Min.), Ankündigung vor dem Ende (Standard 5 Min. vorher), Höchstzeit in Laden/Tieren/Avatar am Stück (Standard 2 Min., danach nur Rechnen), „Jetzt sperren“, „30 Min. / 1 Std. freigeben“. Das Spiel übernimmt Änderungen innerhalb von etwa 2 Minuten, aber nie mitten in einem Kampf.
+- **Lernstand (Plus)**: Einschätzung zum Lehrplan der Klasse/des Quartals. Gemessen wird die erreichte Schwierigkeitsstufe (nicht die Trefferquote – das Spiel hält sie absichtlich bei etwa 75 %). Abdeckung der fälligen Themen, Bereiche, Entwicklung der letzten 2 Wochen, Empfehlungen, alle Themen im Detail (`kern/lernstand.js`, Schwellen in `GRENZEN`).
+- **Trainingsmission (Plus)**: Eltern klicken bei einer Schwäche „Trainieren lassen“ (oder lassen die Automatik wählen). Das Kind sieht auf der Karte die Trainingsmission: kurzer Kampf nur mit diesen Themen, Extra-Münzen; ist das Ziel erreicht, endet der Auftrag von selbst. Optional: jeden Tag zuerst die Mission, oder 20 % Trainingsaufgaben in normalen Kämpfen (`kern/training.js`, Werte in `KONFIG`).
+- **Verwaltung** `admin.html` (nicht verlinkt): Konten, Aktivität der letzten 30 Tage, Plus freischalten/beenden, Protokoll. Zugriff nur für Konten in der Tabelle `admins`. Zusätzlich ist ein zweiter Faktor Pflicht (Authenticator-App, wird beim ersten Öffnen eingerichtet).
+- **Einrichtung:** `supabase/plus.sql` im Supabase SQL Editor ausführen, dann das eigene Konto als Admin eintragen (Befehl steht oben in der Datei).
+
 ## Speicher und Sicherung
 
 Spielstände liegen im `localStorage` des Browsers (Schlüssel `zahlenzauber.v1`), alle
 Profile zusammen unter diesem einen Schlüssel. Ohne Elternkonto werden keine Daten an
 einen Server geschickt. Gespeichert wird laufend, z. B. nach jeder Antwort. Ältere Spielstände werden
-beim Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
+beim Laden automatisch angepasst: Jedes Profil trägt eine Versionsnummer, `kern/schema.js`
+beschreibt alle Felder und baut alte Stände Schritt für Schritt um (getestet in `tests/schema.test.js`).
 
 **Speicherdatei** (`kern/sicherung.js`, Chrome/Edge am Computer, File System Access API):
 - *Elternbereich → Speicherdatei anlegen* wählt eine Datei; danach wird jeder Spielstand
@@ -288,7 +323,7 @@ beim Laden automatisch angepasst (`migriere` in `kern/spielstand.js`).
   Fehlende Felder bekommen Standardwerte, damit das Spiel sicher startet.
 - Dateiaufbau: `{ "app": "zahlenzauber", "format": 1, "exportiert": "…", "daten": { … } }`.
   Ändert sich der Aufbau, `FORMAT` in `kern/sicherung.js` erhöhen und die Umstellung
-  in `migriere` ergänzen.
+  in `kern/schema.js` ergänzen (Profilaufbau: dort `VERSION` erhöhen und einen Schritt anhängen).
 - Der Elternbereich zeigt, wann zuletzt gesichert wurde (Erinnerung nach 30 Tagen), und
   bittet den Browser, die Daten dauerhaft aufzubewahren (`navigator.storage.persist()`).
 - Schlägt das Speichern fehl (Speicher voll, privates Fenster), erscheint ein Hinweis im
