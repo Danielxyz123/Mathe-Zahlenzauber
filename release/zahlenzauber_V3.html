@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de">
 <head>
-<!-- Zahlenzauber als Einzeldatei, gebaut am 2026-12-02 mit tools/einzeldatei.py -->
+<!-- Zahlenzauber als Einzeldatei, gebaut am 2026-12-03 mit tools/einzeldatei.py -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Zahlenzauber</title>
@@ -649,6 +649,26 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 .konto-wahl small { font-weight: 700; font-size: .8rem; opacity: .85; line-height: 1.3; }
 .lesefrei-marke { font-size: .7rem; font-weight: 800; background: #e6f6ff; color: #1f66d1; border-radius: 999px; padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
 
+/* Plus: Sperrbildschirm, wenn die Spielzeit der Eltern vorbei ist */
+.spielpause { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(20, 10, 60, .75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 25; }
+.spielpause .overlay-karte { background: linear-gradient(180deg, #2b2470, #4a3a9a); color: #fff; }
+.spielpause .overlay-karte h2, .spielpause .overlay-karte p { color: #fff; }
+.spielpause .leise { opacity: .8; font-weight: 600; }
+.pause-mond { font-size: 3.4rem; line-height: 1; margin-bottom: 6px; }
+a.knopf { display: inline-block; text-decoration: none; }
+.toast.spielzeit-hinweis { background: #3b2f7a; font-size: 1.05rem; padding: 14px 22px; border-radius: 20px; z-index: 30; }
+
+/* Plus: Trainingsmission (kern/training.js) */
+.quest.mission { background: linear-gradient(135deg, #fff, #e6f7ff); }
+.quest.mission::before { background: radial-gradient(circle, rgba(91,140,255,.35), transparent 70%); }
+.quest.mission .quest-text span { color: #2a5bb8; }
+.mission-themen { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mission-thema { display: flex; align-items: center; gap: 10px; }
+.mission-thema em { font-style: normal; font-weight: 700; font-size: .9rem; flex: 0 0 45%; }
+.mission-thema .quest-balken { height: 14px; flex: 1 1 auto; }
+.missionsmarke { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #2a5bb8; color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 999px; font-size: .95rem; z-index: 3; }
+.mission-sieg { color: #2a5bb8; }
+
 </style>
 <style>/* css/aufgaben.css */
 /* =====================================================================
@@ -830,6 +850,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
         <button class="knopf hell" id="el-konto-neu">Konto anlegen</button>
         <button class="knopf" id="el-konto-sync" hidden>Jetzt abgleichen</button>
         <button class="knopf hell" id="el-konto-ab" hidden>Abmelden</button>
+        <a class="knopf" id="el-konto-portal" href="eltern.html" target="_blank" rel="noopener" hidden>Elternportal öffnen</a>
         <button class="knopf rot" id="el-konto-loeschen" hidden>Konto löschen</button>
       </div>
     </div>
@@ -1074,7 +1095,23 @@ window.ZZ = (function () {
 
   /* Adaptive Auswahl, nie zweimal dasselbe Modul hintereinander.
      sicher = true bevorzugt Module, die gut klappen; sonst steuert der Fluss zwischen Üben und Erfolg. */
+  /* Vorrang (Andockpunkt 'modulVorrang'): Erweiterungen wie das Plus-Training (kern/training.js)
+     können Module vorgeben. Sie füllen ctx.ids (Modul-IDs), ctx.anteil (0–1 = Anteil der Aufgaben)
+     und optional ctx.hinweis (Text über der Aufgabe, z. B. „🎯 Training“).
+     Nie bei „sicheren“ Trostaufgaben, nie zweimal dasselbe Modul hintereinander, wenn es Alternativen gibt. */
+  function vorrangModul(profil, bereiche, letzteId) {
+    const v = ausloesen('modulVorrang', { profil, bereiche, ids: null, anteil: 0 });
+    if (!v || !v.ids || !v.ids.length || !(Math.random() < v.anteil)) return null;
+    let liste = module.filter(m => v.ids.indexOf(m.id) >= 0);
+    if (liste.length > 1) liste = liste.filter(m => m.id !== letzteId);
+    if (!liste.length) return null;
+    vorrangHinweis = v.hinweis || '';
+    return liste[Math.floor(Math.random() * liste.length)];
+  }
+  let vorrangHinweis = '';
+
   function waehleModul(profil, bereiche, letzteId, sicher) {
+    if (!sicher) { const t = vorrangModul(profil, bereiche, letzteId); if (t) { t.__vorrang = true; return t; } }
     const fokus = aktiveModule(profil, bereiche);
     const alle = aktiveModule(profil, null);
     // 70 % aus dem Gebiet, 30 % gemischt – damit es nie eintönig wird
@@ -1123,6 +1160,7 @@ window.ZZ = (function () {
     for (let v = 0; v < 6; v++) {
       const m = waehleModul(profil, bereiche, letzteId, sicher);
       if (!m) return null;
+      const vorrang = !!m.__vorrang; delete m.__vorrang;
       const s = stand(profil, m.id), max = maxStufe(m, profil);
       if (s.zuletzt && Date.now() - s.zuletzt > A.pauseTage * 864e5 && s.stufe > 1 && !s.aufgefrischt) {
         s.stufe--; s.einstufung = true; s.verlauf = []; s.aufgefrischt = true;
@@ -1146,9 +1184,11 @@ window.ZZ = (function () {
           a.modul = m;
           a.stufe = stufe;
           a.art = art;
+          a.vorrang = vorrang;              // aus dem Training (Andockpunkt 'modulVorrang')
           a.start = Date.now();
           a.typ = a.typ || m.typ;
           if (a.typ === 'auswahl' && !a.optionen) a.typ = 'eingabe';
+          if (vorrang && vorrangHinweis) a.hinweis = vorrangHinweis + (a.hinweis ? ' ' + a.hinweis : '');
           if (art === 'knifflig') a.hinweis = '⭐ Knifflige Bonusaufgabe!' + (a.hinweis ? ' ' + a.hinweis : '');
           return a;
         }
@@ -1230,6 +1270,9 @@ window.ZZ = (function () {
        sieg        ctx = { P, kampf, bonus, html, ui }  bonus = Extra-Münzen, html = Zeilen fürs Sieg-Fenster
        karte       ctx = { P, banner, gebiete, ui } Karte dekorieren (gebiete = [{ g, el }])
        tiere       ctx = { P, ui }                  Tier-Bildschirm wurde gezeichnet (eigene Abschnitte füllen)
+       kampfVorher ctx = { P, g, boss, extra, abbrechen }  vor dem Kampf; abbrechen = true verhindert ihn
+       antwort     ctx = { P, aufgabe, richtig, wechsel }  nach jeder Antwort (Lernprotokoll, Training)
+       modulVorrang ctx = { profil, bereiche, ids, anteil }  ids/anteil setzen = diese Module bevorzugen (Training)
   */
   const haken = {};
   function bei(name, fn) { (haken[name] = haken[name] || []).push(fn); }
@@ -4989,6 +5032,229 @@ ZZ.server = {
 
 </script>
 <!-- Spiel: gemeinsamer Zustand, Oberfläche, Bildschirme, Start -->
+<!-- Lernstand: Wochenprotokoll und Auswertung (Plus) -->
+<script>/* kern/lernprotokoll.js */
+/* =====================================================================
+   ZAHLENZAUBER – Lernprotokoll: Wochenverlauf pro Modul
+   Grundlage für Trends in der Auswertung (kern/lernstand.js). Läuft für alle Kinder mit,
+   damit beim Start von Plus schon ein Verlauf da ist. Klein gehalten:
+     P.lernprotokoll = { '<Montag YYYY-MM-DD>': { '<modulId>': [aufgaben, richtig, hoechsteStufe] } }
+   Es zählen nur echte Aufgaben (keine „sicheren“ Trostaufgaben und Wiederholungen).
+   Ereignis 'antwort' kommt aus bildschirme/kampf.js.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const WOCHEN = 10;          // so viele Wochen bleiben gespeichert
+
+  function wocheVon(ms) {
+    const d = new Date(ms || Date.now()); d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));            // Montag dieser Woche
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function eintragen(P, modulId, richtig, stufe) {
+    if (!P || !modulId) return;
+    const L = P.lernprotokoll = P.lernprotokoll && typeof P.lernprotokoll === 'object' ? P.lernprotokoll : {};
+    const w = wocheVon(), W = L[w] = L[w] || {};
+    const e = W[modulId] = W[modulId] || [0, 0, 0];
+    e[0]++; if (richtig) e[1]++; if (stufe > e[2]) e[2] = stufe;
+    const alle = Object.keys(L).sort(); while (alle.length > WOCHEN) delete L[alle.shift()];
+  }
+
+  window.ZZ = window.ZZ || {};
+  ZZ.lernprotokoll = { wocheVon, eintragen, WOCHEN };
+
+  if (ZZ.bei) ZZ.bei('antwort', e => {
+    const a = e && e.aufgabe;
+    if (!a || !a.modul || a.art === 'sicher' || a.art === 'wiederholung') return;
+    const s = e.P && e.P.stand && e.P.stand[a.modul.id];
+    eintragen(e.P, a.modul.id, e.richtig, s ? s.stufe : 0);
+  });
+})();
+
+</script>
+<script>/* kern/lernstand.js */
+/* =====================================================================
+   ZAHLENZAUBER – Lernstand: intelligente Auswertung eines Kindes (Plus)
+   Reine Rechnung ohne Oberfläche – genutzt vom Elternportal (Anzeige) und vom Spiel
+   (automatisches Schwächen-Training, kern/training.js).
+   Braucht: kern/engine.js (ZZ.module, ZZ.maxStufe, ZZ.modulAktiv, ZZ.quartal, ZZ.BEREICHE),
+            optional P.lernprotokoll (kern/lernprotokoll.js) für Trends.
+
+   ZZ.lernstand.analysieren(profil, { jetzt }) liefert:
+     module[]      je geübtem oder fälligem Modul: Quote, Stufe, Status, Trend, „fällig laut Lehrplan“
+     bereiche[]    je Lehrplan-Bereich (KMK) zusammengefasst
+     lehrplan      wie viele der jetzt fälligen Themen sitzen / laufen / brauchen Übung / fehlen
+     aktivitaet    Übungstage und Aufgaben der letzten 7 Tage
+     einschaetzung { stufe: 'voraus'|'imPlan'|'aufholen'|'wenigDaten', titel, text }
+     staerken[], schwaechen[], trends[]  (je Modul-Einträge)
+     empfehlungen[] { art, text, module[] }
+     trainingVorschlag[]  Modul-IDs für „Gezielt üben“ (höchstens GRENZEN.training)
+   Alle Schwellen stehen in GRENZEN – hier anpassen, nicht im Code verteilt.
+
+   WICHTIG – warum die Stufe zählt und nicht die Trefferquote:
+   Die Engine passt die Schwierigkeit so an, dass ein Kind etwa 3 von 4 Aufgaben schafft. Eine Quote um
+   70 % ist also der Normalfall beim Lernen, keine Schwäche. Den Lernstand zeigt die erreichte Stufe im
+   Verhältnis zur Stufe, die jetzt (Klasse + Quartal) erreichbar ist (ZZ.maxStufe). Die Quote zählt nur
+   auf der aktuellen Stufe (P.stand[id].verlauf). Schwäche = trotz Übung unter der erreichbaren Stufe
+   festgefahren, oder schon auf der Einstiegsstufe unter GRENZEN.schwer.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const GRENZEN = {
+    mindestAufgaben: 6,        // darunter: zu wenig Daten für ein Urteil über ein Modul
+    sicher: 0.8,               // Quote auf der erreichbaren Stufe für „sitzt sicher“
+    schwer: 0.6,               // Quote auf der Einstiegsstufe, unter der es „schwer fällt“
+    festgefahren: 20,          // so viele Aufgaben unter der erreichbaren Stufe, dann „braucht Übung“ statt „im Aufbau“
+    trendMindest: 8,           // Aufgaben je Zeitraum, damit ein Trend zählt
+    trendSchwelle: 0.12,       // so viel besser/schlechter (auf gleicher Stufe), damit es als Trend gilt
+    trendTage: 14,             // „zuletzt“ = die letzten 2 Wochen, verglichen mit der Zeit davor
+    vergessenTage: 21,         // so lange nicht geübt → Auffrischen empfehlen
+    training: 3                // so viele Module schlägt das Training höchstens vor
+  };
+  const STATUS = {
+    sicher:   { name: 'sitzt sicher',      rang: 0 },     // erreichbare Stufe, dort ≥ 80 %
+    gut:      { name: 'läuft gut',         rang: 1 },     // erreichbare Stufe, noch nicht ganz sicher
+    aufbau:   { name: 'im Aufbau',         rang: 2 },     // steigt gerade auf, normal beim Lernen
+    ueben:    { name: 'braucht Übung',     rang: 3 },     // festgefahren unter der erreichbaren Stufe
+    schwer:   { name: 'fällt noch schwer', rang: 4 },     // schon die Einstiegsstufe klappt kaum
+    wenig:    { name: 'erst angefangen',   rang: 5 },
+    offen:    { name: 'noch nicht geübt',  rang: 6 }
+  };
+
+  const tag = 864e5;
+  const pct = q => Math.round(100 * q);
+  function namen(liste) {
+    const n = liste.map(m => m.titel);
+    return n.length <= 1 ? n.join('') : n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1];
+  }
+
+  /* Trend eines Moduls aus dem Wochenprotokoll: letzte trendTage gegen alles davor.
+     Stufe vor Quote: Aufstieg = Fortschritt (auch wenn die Quote danach erst sinkt). */
+  function trendVon(profil, id, jetzt) {
+    const L = profil.lernprotokoll || {}, grenze = jetzt - GRENZEN.trendTage * tag;
+    const neu = [0, 0, 0], alt = [0, 0, 0];
+    Object.keys(L).forEach(w => {
+      const e = L[w] && L[w][id]; if (!e) return;
+      const ziel = new Date(w + 'T12:00:00').getTime() + 3 * tag >= grenze ? neu : alt;   // Wochenmitte entscheidet
+      ziel[0] += e[0]; ziel[1] += e[1]; ziel[2] = Math.max(ziel[2], e[2] || 0);
+    });
+    if (neu[0] < GRENZEN.trendMindest || alt[0] < GRENZEN.trendMindest) return null;
+    const vorher = alt[1] / alt[0], nachher = neu[1] / neu[0];
+    const stufen = neu[2] - alt[2];
+    const delta = stufen > 0 ? 1 : stufen < 0 ? -1 : Math.abs(nachher - vorher) >= GRENZEN.trendSchwelle ? nachher - vorher : 0;
+    return { vorher, nachher, stufeVorher: alt[2], stufeNachher: neu[2], art: stufen ? 'stufe' : 'quote', delta };
+  }
+
+  function modulAuswerten(profil, m, jetzt) {
+    const s = (profil.stand || {})[m.id] || null;
+    const n = s ? (s.richtig || 0) + (s.falsch || 0) : 0;
+    const max = ZZ.maxStufe ? ZZ.maxStufe(m, profil) : m.stufen || 1;               // jetzt erreichbar
+    const start = ZZ.startStufe ? Math.min(ZZ.startStufe(m, profil), max) : 1;      // Einstieg für diese Klasse
+    const stufe = s ? Math.min(s.stufe || 1, max) : 0;
+    const gesamt = n ? s.richtig / n : null;
+    const v = s && Array.isArray(s.verlauf) && s.verlauf.length >= 3 ? s.verlauf.reduce((a, b) => a + b, 0) / s.verlauf.length : null;
+    const quote = v !== null ? v : gesamt;                                          // Quote auf der aktuellen Stufe
+    const abgeschaltet = (profil.modulWahl || {})[m.id] === false;
+    const faellig = !!(ZZ.modulAktiv && m.klassen.indexOf(profil.klasse) >= 0 && ZZ.modulAktiv(Object.assign({}, profil, { modulWahl: {} }), m));
+    let status;
+    if (!n) status = 'offen';
+    else if (n < GRENZEN.mindestAufgaben) status = 'wenig';
+    else if (stufe >= max) status = quote >= GRENZEN.sicher ? 'sicher' : 'gut';
+    else if (stufe <= start && quote < GRENZEN.schwer) status = 'schwer';
+    else if (n >= GRENZEN.festgefahren) status = 'ueben';
+    else status = 'aufbau';
+    const zuletztTage = s && s.zuletzt ? Math.floor((jetzt - s.zuletzt) / tag) : null;
+    return { id: m.id, titel: m.titel, bereich: m.bereich, thema: m.thema || '', n, quote, gesamt, stufe, maxStufe: max, startStufe: start,
+      fortschritt: max > 1 ? Math.max(0, stufe - 1) / (max - 1) : (stufe ? 1 : 0), status, statusName: STATUS[status].name,
+      faellig, abgeschaltet, zuletztTage, trend: n ? trendVon(profil, m.id, jetzt) : null };
+  }
+
+  /* Wie dringend sollte ein Modul geübt werden? (höher = dringender) */
+  function bedarf(x) {
+    if (x.status !== 'schwer' && x.status !== 'ueben') return 0;
+    let b = (x.maxStufe - x.stufe + 1) / x.maxStufe + (x.status === 'schwer' ? 0.5 : 0);
+    if (x.faellig) b *= 1.4;                                   // jetzt im Unterricht dran
+    if (x.trend && x.trend.delta < 0) b += 0.2;                // wird gerade schlechter
+    if (x.trend && x.trend.delta > 0) b *= 0.6;                // erholt sich schon
+    return b;
+  }
+
+  function analysieren(profil, opt) {
+    const jetzt = (opt && opt.jetzt) || Date.now();
+    const alle = (ZZ.module || []).filter(m => m.klassen.indexOf(profil.klasse) >= 0 || ((profil.stand || {})[m.id]));
+    const module = alle.map(m => modulAuswerten(profil, m, jetzt)).filter(x => x.n > 0 || x.faellig);
+
+    // Lehrplan: jetzt fällige Themen der Klasse
+    const faellig = module.filter(x => x.faellig);
+    const zaehle = st => faellig.filter(x => st.indexOf(x.status) >= 0).length;
+    const lehrplan = { gesamt: faellig.length, sicher: zaehle(['sicher']), gut: zaehle(['gut']), aufbau: zaehle(['aufbau']), ueben: zaehle(['ueben', 'schwer']),
+      offen: zaehle(['offen', 'wenig']), quartal: ZZ.quartal ? ZZ.quartal(profil) : null, klasse: profil.klasse };
+
+    // Bereiche
+    const B = ZZ.BEREICHE || {};
+    const bereiche = Object.keys(B).map(id => {
+      const ms = module.filter(x => x.bereich === id && x.n >= GRENZEN.mindestAufgaben);
+      const n = ms.reduce((a, x) => a + x.n, 0);
+      // Stand = Anteil der erreichbaren Stufen (nicht die Trefferquote, siehe oben)
+      const q = ms.length ? ms.reduce((a, x) => a + x.fortschritt, 0) / ms.length : null;
+      const schwach = ms.filter(x => x.status === 'ueben' || x.status === 'schwer').length;
+      return { id, name: B[id].name, module: ms.length, faellig: module.filter(x => x.bereich === id && x.faellig).length, n, quote: q, schwach,
+        status: q === null ? 'offen' : schwach >= Math.max(1, ms.length / 3) ? 'ueben' : q >= 0.8 ? 'sicher' : 'gut' };
+    }).filter(b => b.module || b.faellig);
+
+    // Aktivität (statistik.tage, Schlüssel wie im Spiel: toISOString)
+    const T = (profil.statistik && profil.statistik.tage) || {};
+    let tage7 = 0, aufgaben7 = 0, richtig7 = 0;
+    for (let i = 0; i < 7; i++) { const k = new Date(jetzt - i * tag).toISOString().slice(0, 10); const t = T[k]; if (t && t.a) { tage7++; aufgaben7 += t.a; richtig7 += t.r || 0; } }
+    const aktivitaet = { tage7, aufgaben7, quote7: aufgaben7 ? richtig7 / aufgaben7 : null, schnitt: tage7 ? Math.round(aufgaben7 / tage7) : 0 };
+
+    const bewertet = module.filter(x => x.n >= GRENZEN.mindestAufgaben);
+    const staerken = bewertet.filter(x => x.status === 'sicher' || x.status === 'gut').sort((a, b) => (a.status === 'sicher' ? 0 : 1) - (b.status === 'sicher' ? 0 : 1) || b.quote - a.quote);
+    const schwaechen = bewertet.filter(x => bedarf(x) > 0).sort((a, b) => bedarf(b) - bedarf(a));
+    const trends = module.filter(x => x.trend && x.trend.delta !== 0).sort((a, b) => b.trend.delta - a.trend.delta);
+    // länger nicht geübt (ohne Themen, die gerade besser werden – sonst widerspricht sich die Liste)
+    const vergessen = bewertet.filter(x => x.faellig && !x.abgeschaltet && x.zuletztTage !== null && x.zuletztTage >= GRENZEN.vergessenTage && x.status !== 'sicher' && !(x.trend && x.trend.delta > 0));
+    // im Unterricht dran, aber kaum geübt – nicht, wenn die Eltern das Modul im Spiel abgeschaltet haben
+    const offen = faellig.filter(x => (x.status === 'offen' || x.status === 'wenig') && !x.abgeschaltet);
+
+    // Gesamteinschätzung gegenüber dem Lehrplan
+    const name = profil.name || 'Ihr Kind';
+    let einschaetzung;
+    if (bewertet.length < 3) einschaetzung = { stufe: 'wenigDaten', titel: 'Noch zu wenig Daten', text: 'Nach ein paar Tagen Üben entsteht hier ein genaues Bild.' };
+    else {
+      const geuebt = lehrplan.gesamt - lehrplan.offen;
+      const ok = geuebt ? (lehrplan.sicher + lehrplan.gut + lehrplan.aufbau) / geuebt : 0;
+      const sicherAnteil = geuebt ? (lehrplan.sicher + lehrplan.gut) / geuebt : 0;
+      if (lehrplan.ueben >= Math.max(2, geuebt * 0.25)) einschaetzung = { stufe: 'aufholen', titel: 'Hier lohnt gezieltes Üben', text: lehrplan.ueben + ' aktuelle Themen kommen trotz Übung nicht voran. Gezieltes Training hilft hier am meisten.' };
+      else if (sicherAnteil >= 0.7 && staerken.length >= 4) einschaetzung = { stufe: 'voraus', titel: name + ' ist gut dabei', text: 'Die meisten aktuellen Themen sitzen sicher. Ruhig etwas mehr Herausforderung zutrauen.' };
+      else if (ok >= 0.5 || !lehrplan.gesamt) einschaetzung = { stufe: 'imPlan', titel: 'Im Plan', text: 'Der Lernstand passt zu Klasse ' + profil.klasse + (lehrplan.quartal ? ', ' + lehrplan.quartal + '. Quartal' : '') + '.' };
+      else einschaetzung = { stufe: 'imPlan', titel: 'Auf dem Weg', text: 'Viele aktuelle Themen sind im Aufbau – das Spiel steigert die Schwierigkeit Schritt für Schritt.' };
+    }
+
+    // Empfehlungen (in der Reihenfolge der Wichtigkeit)
+    const empfehlungen = [];
+    if (aktivitaet.tage7 <= 2 && bewertet.length) empfehlungen.push({ art: 'regelmaessig', text: 'Diese Woche wurde an ' + aktivitaet.tage7 + ' Tag' + (aktivitaet.tage7 === 1 ? '' : 'en') + ' geübt. Am besten wirken kurze Einheiten an 4–5 Tagen pro Woche.', module: [] });
+    if (schwaechen.length) empfehlungen.push({ art: 'schwaechen', text: 'Gezielt trainieren: ' + namen(schwaechen.slice(0, GRENZEN.training)) + '.', module: schwaechen.slice(0, GRENZEN.training).map(x => x.id) });
+    if (vergessen.length) empfehlungen.push({ art: 'auffrischen', text: 'Länger nicht geübt, bitte auffrischen: ' + namen(vergessen.slice(0, 3)) + '.', module: vergessen.slice(0, 3).map(x => x.id) });
+    if (offen.length) empfehlungen.push({ art: 'neu', text: 'Im Unterricht jetzt dran, im Spiel noch kaum geübt: ' + namen(offen.slice(0, 3)) + (offen.length > 3 ? ' und ' + (offen.length - 3) + ' weitere' : '') + '.', module: offen.slice(0, 3).map(x => x.id) });
+    if (aktivitaet.quote7 !== null && aktivitaet.aufgaben7 >= 20 && aktivitaet.quote7 < 0.55) empfehlungen.push({ art: 'frust', text: 'Diese Woche klappten nur ' + pct(aktivitaet.quote7) + ' % der Aufgaben. Das Spiel macht es automatisch leichter – loben Sie das Dranbleiben.', module: [] });
+    if (einschaetzung.stufe === 'voraus') empfehlungen.push({ art: 'mehr', text: 'Für mehr Herausforderung im Spiel unter Eltern das nächste Quartal oder zusätzliche Module einschalten.', module: [] });
+    const besser = trends.filter(x => x.trend.delta > 0 && (x.trend.art === 'stufe' || x.status !== 'schwer'));
+    if (besser.length) empfehlungen.push({ art: 'lob', text: 'Deutlich besser geworden: ' + namen(besser.slice(0, 3)) + '. Gerne loben!', module: [] });
+
+    // Trainingsvorschlag: zuerst Schwächen, dann (falls keine) länger nicht Geübtes
+    let trainingVorschlag = schwaechen.slice(0, GRENZEN.training).map(x => x.id);
+    if (!trainingVorschlag.length) trainingVorschlag = vergessen.slice(0, GRENZEN.training).map(x => x.id);
+
+    return { profilId: profil.id, name, jetzt, module, bereiche, lehrplan, aktivitaet, einschaetzung, staerken, schwaechen, trends, vergessen, offen, empfehlungen, trainingVorschlag };
+  }
+
+  window.ZZ = window.ZZ || {};
+  ZZ.lernstand = { GRENZEN, STATUS, analysieren, modulAuswerten, bedarf };
+})();
+
+</script>
 <script>/* kern/spielstand.js */
 /* =====================================================================
    ZAHLENZAUBER – Spielstand: Profile, Stufen, Ränge, Abzeichen-Prüfung
@@ -5552,6 +5818,7 @@ ZZ.server = {
     const a = await anfrage('/auth/v1/token?grant_type=password', { methode: 'POST', daten: { email, password: passwort } });
     sitzungSetzen(ausAntwort(a)); K.status = 'bereit';
     await abgleichen('anmeldung');
+    if (G.spielzeiten) G.spielzeiten.holen();      // Plus-Spielzeiten des Kontos
   }
   async function registrieren(email, passwort) {
     const a = await anfrage('/auth/v1/signup?redirect_to=' + encodeURIComponent(zurueckAdresse()), { methode: 'POST', daten: { email, password: passwort } });
@@ -5866,7 +6133,7 @@ ZZ.server = {
     zeigeStatus();
     document.getElementById('el-konto-an').hidden = an;
     document.getElementById('el-konto-neu').hidden = an;
-    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen'].forEach(id => { document.getElementById(id).hidden = !an; });
+    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen', 'el-konto-portal'].forEach(id => { document.getElementById(id).hidden = !an; });
     document.getElementById('el-konto-an').onclick = () => anmeldeDialog('anmelden');
     document.getElementById('el-konto-neu').onclick = () => anmeldeDialog('registrieren');
     document.getElementById('el-konto-sync').onclick = () => abgleichen('manuell');
@@ -5878,7 +6145,7 @@ ZZ.server = {
     };
   }
 
-  G.konto = { aktiv, sitzung, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
+  G.konto = { aktiv, sitzung, zugang, anfrage, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
 
   /* Beim Start: Rückkehr aus E-Mail-Link auswerten, sonst abgleichen */
   window.addEventListener('load', async () => {
@@ -6087,12 +6354,15 @@ ZZ.server = {
   const TON = G.TON;
 
   /* ===== Kampf ===== */
-  function starteKampf(g, boss) {
+  /* extra = { mission } für Sonderkämpfe (kern/training.js). Vor dem Start dürfen Erweiterungen
+     abbrechen (Andockpunkt 'kampfVorher': Lernzeit vorbei, Pflicht-Mission …). */
+  function starteKampf(g, boss, extra) {
+    if (ZZ.ausloesen('kampfVorher', { P: Z.P, g, boss, extra: extra || null, abbrechen: false }).abbrechen) return;
     const gi = GEBIETE.indexOf(g);
     const artId = boss ? g.boss : ZZ.h.wahl(g.monster);
     const K = B.kampf;
     const hp = boss ? K.hpBoss[gi] : K.hpNormal[gi];
-    Z.kampf = { tierStart: Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null, g, boss, artId, art: MONSTER[artId], hp, hpMax: hp, herzen: K.herzen, herzenMax: K.herzen, wut: false, serie: 0, richtig: 0, falsch: 0, aufgabe: null, letzte: null, sperre: false, eingabe: '' };
+    Z.kampf = { tierStart: Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null, g, boss, artId, art: MONSTER[artId], hp, hpMax: hp, herzen: K.herzen, herzenMax: K.herzen, wut: false, serie: 0, richtig: 0, falsch: 0, aufgabe: null, letzte: null, sperre: false, eingabe: '', mission: extra && extra.mission || null };
     ZZ.ausloesen('kampfStart', { P: Z.P, kampf: Z.kampf, ui: ZZ.ui });
     if (Z.kampf.event) { Z.kampf.hp = Z.kampf.hpMax = K.hpEvent; }
     const art = Z.kampf.art;
@@ -6185,6 +6455,7 @@ ZZ.server = {
     Z.kampf.sperre = true;
     const a = Z.kampf.aufgabe, ok = ZZ.pruefe(a, wert);
     const wechsel = ZZ.bewerte(Z.P, a, ok);
+    ZZ.ausloesen('antwort', { P: Z.P, aufgabe: a, richtig: ok, wechsel });   // Lernprotokoll, Training
     quest().geloest++;
     const S = Z.P.statistik, tag = S.tage[heute()] = S.tage[heute()] || { a: 0, r: 0 };
     S.aufgaben++; tag.a++; if (ok) { S.richtig++; tag.r++; }
@@ -6774,6 +7045,410 @@ ZZ.server = {
   }
 
   Object.assign(G, { eltern, elternTor });
+})();
+
+</script>
+<script>/* kern/spielzeiten.js */
+/* =====================================================================
+   ZAHLENZAUBER – Plus: Spielzeiten der Eltern
+   Teil 1 (ZZ.spielzeiten.pruefen) ist eigenständig und wird auch vom Elternportal genutzt.
+   Teil 2 setzt die Regeln im Spiel um – nur mit Elternkonto UND aktivem Plus:
+   - Regeln kommen aus public.eltern_einstellungen, gemerkt in localStorage['zahlenzauber.regeln']
+     (offline gilt der letzte bekannte Stand).
+   - Nie mitten im Kampf sperren: geprüft wird auf der Karte und vor jedem Kampf.
+   - Tageslimit zählt die Spielminuten pro Kind auf diesem Gerät (localStorage['zahlenzauber.spielzeit']).
+   Regel eines Kindes: { zeiten: { "0".."6": "aus" | {von:"14:00", bis:"18:00"} }, limit: Minuten Lernzeit pro Tag (0 = keins),
+                        warnung: Minuten vorher ankündigen (0 = aus), menue: Minuten am Stück in Laden/Tieren/Avatar (0 = frei),
+                        gesperrt: bool, freiBis: ms }  – fehlender Wochentag = ganzer Tag frei.
+   Fehlende Werte = STANDARD (mit Plus gilt also auch ohne Einstellung: 20 Min. Lernzeit, Ankündigung 5 Min. vorher, Menüs 2 Min.).
+   ===================================================================== */
+(function () {
+  'use strict';
+  const TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  const minuten = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+  const uhr = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+
+  /* Nächster Zeitpunkt (Text), ab dem wieder gespielt werden darf – höchstens 7 Tage voraus */
+  function naechsteFreigabe(r, jetzt) {
+    for (let i = 0; i <= 7; i++) {
+      const d = new Date(jetzt); d.setDate(d.getDate() + i);
+      const z = (r.zeiten || {})[d.getDay()];
+      if (z === 'aus') continue;
+      let ab = 0;
+      if (z && typeof z === 'object') { ab = minuten(z.von); if (ab === null) continue; }
+      const nm = jetzt.getHours() * 60 + jetzt.getMinutes();
+      if (i === 0 && ab <= nm) continue;
+      const wann = i === 0 ? 'heute' : i === 1 ? 'morgen' : 'am ' + TAGE[d.getDay()];
+      return wann + (ab ? ' ab ' + z.von + ' Uhr' : '');
+    }
+    return null;
+  }
+
+  const STANDARD = { zeiten: {}, limit: 20, warnung: 5, menue: 2, gesperrt: false, freiBis: 0 };
+  function vollstaendig(r) {
+    const v = Object.assign({}, STANDARD, r || {});
+    ['limit', 'warnung', 'menue'].forEach(k => { v[k] = Number(v[k]); if (!(v[k] >= 0)) v[k] = STANDARD[k]; });
+    return v;
+  }
+
+  /* Wie viele Minuten bleiben noch, bis gesperrt wird? null = kein Ende absehbar */
+  function rest(r, jetztMs, minutenHeute) {
+    if (!r || pruefen(r, jetztMs, minutenHeute)) return null;
+    const jetzt = new Date(jetztMs || Date.now());
+    if (r.freiBis && r.freiBis > jetzt.getTime()) return Math.ceil((r.freiBis - jetzt.getTime()) / 60000);
+    let m = null;
+    const z = (r.zeiten || {})[jetzt.getDay()];
+    if (z && typeof z === 'object' && minuten(z.bis) !== null) m = minuten(z.bis) - (jetzt.getHours() * 60 + jetzt.getMinutes());
+    else if (!z) m = 24 * 60 - (jetzt.getHours() * 60 + jetzt.getMinutes());   // ganzer Tag: Ende um Mitternacht zählt nicht
+    if (r.limit > 0) { const l = r.limit - (minutenHeute || 0); m = m === null ? l : Math.min(m, l); }
+    if (!r.limit && z === undefined) return null;
+    return m;
+  }
+
+  /* null = Spielen erlaubt, sonst { grund, titel, text } */
+  function pruefen(r, jetztMs, minutenHeute) {
+    if (!r) return null;
+    const jetzt = new Date(jetztMs || Date.now());
+    if (r.freiBis && r.freiBis > jetzt.getTime()) return null;           // spontan freigegeben
+    if (r.gesperrt) return { grund: 'gesperrt', titel: 'Spielpause', text: 'Deine Eltern haben gerade eine Pause eingelegt.' };
+    const z = (r.zeiten || {})[jetzt.getDay()];
+    const nm = jetzt.getHours() * 60 + jetzt.getMinutes();
+    if (z === 'aus') {
+      const n = naechsteFreigabe(r, jetzt);
+      return { grund: 'tag', titel: 'Heute ist spielfrei', text: n ? 'Weiter geht es ' + n + '.' : '' };
+    }
+    if (z && typeof z === 'object') {
+      const von = minuten(z.von), bis = minuten(z.bis);
+      if (von !== null && bis !== null && (nm < von || nm >= bis)) {
+        const n = naechsteFreigabe(r, jetzt);
+        return { grund: 'zeit', titel: 'Gerade keine Lernzeit', text: 'Heute ist Lernzeit von ' + z.von + ' bis ' + z.bis + ' Uhr.' + (n && nm < von ? '' : n ? ' Weiter geht es ' + n + '.' : '') };
+      }
+    }
+    if (r.limit > 0 && (minutenHeute || 0) >= r.limit) {
+      const morgen = new Date(jetzt); morgen.setDate(morgen.getDate() + 1); morgen.setHours(0, 0, 0, 0);
+      const n = naechsteFreigabe(r, new Date(morgen.getTime() - 60000));
+      return { grund: 'limit', titel: 'Für heute ist Schluss', text: 'Die Lernzeit für heute (' + r.limit + ' Minuten) ist geschafft. Super!' + (n ? ' Weiter geht es ' + n + '.' : '') };
+    }
+    return null;
+  }
+  window.ZZ = window.ZZ || {};
+  ZZ.spielzeiten = { TAGE, STANDARD, vollstaendig, pruefen, rest, uhr, minuten };
+
+  /* ===================== Teil 2: im Spiel ===================== */
+  if (!ZZ.spiel || !ZZ.bei) return;
+  const G = ZZ.spiel, Z = G.zustand;
+  const REGELN = 'zahlenzauber.regeln', ZEIT = 'zahlenzauber.spielzeit';
+  const heute = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+
+  function cacheLesen() {
+    try {
+      const c = JSON.parse(localStorage.getItem(REGELN) || 'null');
+      const s = G.konto && G.konto.sitzung();
+      return c && s && s.nutzer && c.nutzer === s.nutzer.id ? c : null;    // nur für das angemeldete Konto
+    } catch (e) { return null; }
+  }
+  function cacheSetzen(c) { try { if (c) localStorage.setItem(REGELN, JSON.stringify(c)); else localStorage.removeItem(REGELN); } catch (e) { /* egal */ } }
+  function regelFuer(p) {
+    const c = cacheLesen();
+    if (!c || !c.plus || !p) return null;
+    if (c.plusBis && c.plusBis < new Date().toISOString().slice(0, 10)) return null;   // Plus abgelaufen
+    return vollstaendig((c.kinder || {})[p.id]);      // mit Plus gelten immer Regeln (sonst Standard)
+  }
+  function zeitLesen() { try { return JSON.parse(localStorage.getItem(ZEIT) || '{}') || {}; } catch (e) { return {}; } }
+  function minutenHeute(p) { const z = zeitLesen()[p.id]; return z && z.tag === heute() ? z.min : 0; }
+  function minuteZaehlen(p) {
+    const alle = zeitLesen(), z = alle[p.id] && alle[p.id].tag === heute() ? alle[p.id] : { tag: heute(), min: 0 };
+    z.min++; alle[p.id] = z;
+    Object.keys(alle).forEach(k => { if (alle[k].tag !== heute()) delete alle[k]; });
+    try { localStorage.setItem(ZEIT, JSON.stringify(alle)); } catch (e) { /* egal */ }
+  }
+  function sperre(p) { const r = regelFuer(p); return r ? pruefen(r, Date.now(), minutenHeute(p)) : null; }
+
+  /* Regeln vom Server holen */
+  let holtGerade = false;
+  async function holen() {
+    if (holtGerade || !G.konto || !G.konto.aktiv() || !G.konto.sitzung()) return;
+    holtGerade = true;
+    try {
+      const s = G.konto.sitzung(), z = await G.konto.zugang();
+      if (!z) return;
+      const plus = await G.konto.anfrage('/rest/v1/rpc/mein_plus', { methode: 'POST', zugang: z, daten: {} });
+      let kinder = {};
+      if (plus && plus.aktiv) {
+        const r = await G.konto.anfrage('/rest/v1/eltern_einstellungen?select=einstellungen&user_id=eq.' + encodeURIComponent(s.nutzer.id), { zugang: z });
+        kinder = (r && r[0] && r[0].einstellungen && r[0].einstellungen.kinder) || {};
+      }
+      cacheSetzen({ nutzer: s.nutzer.id, plus: !!(plus && plus.aktiv), plusBis: plus && plus.bis || null, kinder, geholt: Date.now() });
+      if (ruhigGenug()) pruefenUndZeigen();
+    } catch (e) {
+      if (e && e.code === 'PGRST202') cacheSetzen(null);      // Datenbank ohne Plus-Teil: keine Regeln
+    } finally { holtGerade = false; }
+  }
+
+  /* Sperrbildschirm */
+  const sichtbar = id => { const e = document.getElementById(id); return !!e && !e.hidden; };
+  const ruhigGenug = () => !Z.kampf && !!Z.P && !sichtbar('s-eltern') && !sichtbar('s-profile') && !sichtbar('s-erstellen');
+  // Eigene Ebene (keine .overlay): andere Fenster (Tierwahl, Belohnungen) schließen sie nicht
+  let ebene = null;
+  const zeigt = () => !!(ebene && ebene.parentNode);
+  function entfernen() { if (ebene && ebene.parentNode) ebene.parentNode.removeChild(ebene); ebene = null; }
+  function pruefenUndZeigen() {
+    const sp = sperre(Z.P);
+    if (!sp) { entfernen(); return false; }
+    const html = '<div class="overlay-karte"><div class="pause-mond">🌙</div><h2>' + G.esc(sp.titel) + '</h2><p>' + G.esc(sp.text) + '</p>' +
+      '<p class="leise">Dein Fortschritt ist gespeichert.</p>' +
+      '<div class="reihe"><button class="knopf hell" id="pause-wechsel">Anderes Kind</button><button class="knopf hell" id="pause-eltern">Eltern</button></div></div>';
+    if (zeigt() && ebene.getAttribute('data-text') === sp.titel + sp.text) return true;
+    entfernen();
+    ebene = document.createElement('div'); ebene.className = 'spielpause'; ebene.setAttribute('data-text', sp.titel + sp.text);
+    ebene.innerHTML = html; document.body.appendChild(ebene);
+    ebene.querySelector('#pause-wechsel').onclick = () => { entfernen(); G.schliesseOverlay(); G.profilWahl(); };
+    ebene.querySelector('#pause-eltern').onclick = () => { entfernen(); G.elternTor(); };
+    return true;
+  }
+
+  // Vor jedem Kampf und auf der Karte prüfen
+  ZZ.bei('karte', () => { setTimeout(() => { if (ruhigGenug()) pruefenUndZeigen(); ankuendigen(); }, 50); });
+  ZZ.bei('kampfStart', () => entfernen());
+  G.spielzeitSperre = () => pruefenUndZeigen();
+  ZZ.bei('kampfVorher', ctx => { if (!ctx.abbrechen && pruefenUndZeigen()) ctx.abbrechen = true; });
+
+  /* ---------- Ankündigung: „Noch 5 Minuten“ (einmal pro Kind, Tag und Ende) ---------- */
+  function hinweis(text, sek) {
+    const alt = document.querySelector('.toast.spielzeit-hinweis'); if (alt) alt.remove();
+    const x = G.el('div', 'toast spielzeit-hinweis', G.esc(text)); document.body.appendChild(x);
+    setTimeout(() => x.remove(), (sek || 6) * 1000);
+  }
+  function ankuendigen() {
+    const p = Z.P, r = regelFuer(p);
+    if (!r || !r.warnung || document.hidden || zeigt()) return;
+    const m = rest(r, Date.now(), minutenHeute(p));
+    if (m === null || m <= 0 || m > r.warnung) return;
+    const schluessel = 'zz.angekuendigt.' + p.id + '.' + heute() + '.' + (r.freiBis > Date.now() ? r.freiBis : r.limit + '/' + JSON.stringify((r.zeiten || {})[new Date().getDay()] || ''));
+    try { if (sessionStorage.getItem(schluessel)) return; sessionStorage.setItem(schluessel, '1'); } catch (e) { /* egal */ }
+    hinweis('⏰ Noch ' + (m === 1 ? '1 Minute' : m + ' Minuten') + ' Lernzeit – dann ist Pause.', 7);
+  }
+
+  /* ---------- Zu lange in den Avatar-Menüs: dann nur noch Rechnen ---------- */
+  const MENUES = ['s-ausruestung', 's-tiere', 's-erstellen'];
+  const M = { sek: 0, gesperrt: false, richtig: 0 };
+  // „Erschaffe deinen Zauberer“ (neues Kind) zählt nicht, nur „Zauberer bearbeiten“
+  const neuesKind = () => { const t = document.getElementById('e-titel'); return sichtbar('s-erstellen') && !!t && t.textContent.indexOf('bearbeiten') < 0; };
+  const imMenue = () => !!Z.P && MENUES.some(sichtbar) && !neuesKind();
+  function menueGesperrt() { const r = regelFuer(Z.P); return !!(r && r.menue > 0 && M.gesperrt); }
+  function menueHinweis() {
+    hinweis('🧮 Genug verkleidet! Jetzt wird gerechnet. Nach 5 richtigen Aufgaben sind Laden und Tiere wieder offen.', 7);
+  }
+  setInterval(() => {
+    const r = regelFuer(Z.P);
+    if (!r || !r.menue || document.hidden || !imMenue()) return;
+    M.sek += 5;
+    if (M.sek >= r.menue * 60 && !M.gesperrt) { M.gesperrt = true; M.richtig = 0; G.schliesseOverlay(); G.karte(); menueHinweis(); }
+  }, 5000);
+  ZZ.bei('richtig', () => { if (M.gesperrt && ++M.richtig >= 5) { M.gesperrt = false; M.sek = 0; } });
+  ZZ.bei('sieg', () => { M.gesperrt = false; M.sek = 0; });
+  ZZ.bei('kampfStart', () => { if (!M.gesperrt) M.sek = 0; });       // Rechnen setzt die Menüzeit zurück
+  // Eingänge zu den Menüs sperren (Neues Kind anlegen bleibt erlaubt)
+  window.addEventListener('load', () => {
+    ['ausruestung', 'tiere', 'erstellen'].forEach(n => {
+      const alt = G[n]; if (typeof alt !== 'function') return;
+      G[n] = function (x) {
+        if (menueGesperrt() && !(n === 'erstellen' && !x)) { menueHinweis(); if (!sichtbar('s-karte')) G.karte(); return; }
+        return alt.apply(this, arguments);
+      };
+    });
+  });
+
+  // Minuten zählen (nur sichtbar und im Spiel) und Regeln regelmäßig neu holen
+  let tick = 0;
+  setInterval(() => {
+    tick++;
+    if (!document.hidden && Z.P && !zeigt() && !sichtbar('s-eltern') && !sichtbar('s-profile') && regelFuer(Z.P)) minuteZaehlen(Z.P);
+    if (tick % 2 === 0 && !document.hidden) holen();
+    if (ruhigGenug()) pruefenUndZeigen();
+    ankuendigen();
+  }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) holen(); });
+  setTimeout(holen, 1500);
+  G.spielzeiten = { holen, sperre, minutenHeute, cacheSetzen, regelFuer, menue: M };
+})();
+
+</script>
+<script>/* kern/training.js */
+/* =====================================================================
+   ZAHLENZAUBER – Plus: Gezieltes Training als Trainingsmission
+   Teil 1 (rein, auch im Elternportal): Einstellung, Ziele, Fortschritt.
+   Teil 2 (nur im Spiel): Missionskarte auf der Karte, Missionskampf, Pflicht-Mission, Beimischen.
+
+   Einstellung (Eltern, eltern_einstellungen.kinder[id].training):
+     { auftraege: [{ id, modul, ziel, erstellt }],   ziel = Stufe, die erreicht werden soll
+       auto: bool,          ohne offenen Auftrag: Schwächen aus der Auswertung (kern/lernstand.js) üben
+       pflicht: bool,       jeden Tag zuerst eine Mission, dann normale Kämpfe
+       beimischen: 0 | 20 } Prozent Trainingsaufgaben in normalen Kämpfen (nie bei Boss/Event)
+   Spielstand (Kind, P.training, wird mit dem Konto abgeglichen):
+     { erreicht: { auftragId: ms }, missionen: { 'YYYY-MM-DD': Anzahl } }
+   Ziel erreicht = Stufe über dem Ziel, oder auf der Zielstufe 4 der letzten 5 richtig.
+   Andockpunkte: engine 'modulVorrang', kampf 'kampfVorher' / 'kampfStart' / 'arena' / 'antwort' / 'sieg', 'karte'.
+   ===================================================================== */
+(function () {
+  'use strict';
+  const KONFIG = {
+    missionAufgaben: 8,     // Lebenspunkte des Missionsgegners = richtige Aufgaben bis zum Sieg
+    bonusMuenzen: 15,       // Extra-Münzen für eine geschaffte Mission
+    autoThemen: 2,          // so viele Schwächen übt die Automatik gleichzeitig
+    maxAuftraege: 4,        // so viele offene Aufträge höchstens
+    beimischen: [0, 20],    // Auswahl im Portal (Prozent)
+    zielQuote: [4, 5]       // auf der Zielstufe: 4 von 5 richtig
+  };
+  const STANDARD = { auftraege: [], auto: true, pflicht: false, beimischen: 0 };
+
+  const modulVon = id => (ZZ.module || []).filter(m => m.id === id)[0] || null;
+  const titel = id => { const m = modulVon(id); return m ? m.titel : id; };
+  const tagHeute = () => new Date().toISOString().slice(0, 10);     // wie statistik.tage
+
+  /* Einstellung vervollständigen (auch alte Form { modus, module, anteil } übernehmen) */
+  function einstellung(r) {
+    const roh = (r && r.training) || {};
+    const t = Object.assign({}, STANDARD, roh);
+    if (roh.modus) {                                         // Format vom 03.12.2026 (vor der Mission)
+      t.auto = roh.modus === 'auto';
+      t.auftraege = roh.modus === 'eigene' && Array.isArray(roh.module) ? roh.module.map(id => ({ id: 'a' + id, modul: id, ziel: 0, erstellt: 0 })) : [];
+      delete t.modus; delete t.module; delete t.anteil;
+    }
+    if (!Array.isArray(t.auftraege)) t.auftraege = [];
+    t.auftraege = t.auftraege.filter(a => a && a.modul && modulVon(a.modul));
+    t.beimischen = KONFIG.beimischen.indexOf(Number(t.beimischen)) >= 0 ? Number(t.beimischen) : 0;
+    t.auto = t.auto !== false; t.pflicht = !!t.pflicht;
+    return t;
+  }
+
+  /* Zielstufe für ein neues Ziel: die jetzt erreichbare Stufe */
+  function zielFuer(profil, modulId) { const m = modulVon(modulId); return m && ZZ.maxStufe ? ZZ.maxStufe(m, profil) : 1; }
+
+  function fortschritt(profil, auftrag) {
+    const s = (profil.stand || {})[auftrag.modul] || {}, ziel = auftrag.ziel || zielFuer(profil, auftrag.modul);
+    const stufe = s.stufe || 0, v = Array.isArray(s.verlauf) ? s.verlauf : [];
+    const treffer = v.reduce((a, b) => a + b, 0);
+    const schonErreicht = !!(profil.training && profil.training.erreicht && profil.training.erreicht[auftrag.id]);
+    const erreicht = schonErreicht || stufe > ziel || (stufe >= ziel && v.length >= KONFIG.zielQuote[1] && treffer >= KONFIG.zielQuote[0]);
+    // Balken: jede Stufe ein Stück, auf der Zielstufe zählen die Treffer
+    const teil = stufe >= ziel ? Math.min(1, treffer / KONFIG.zielQuote[0]) : 0;
+    const anteil = erreicht ? 1 : Math.max(0, Math.min(0.99, (Math.min(stufe, ziel) - 1 + teil) / Math.max(1, ziel)));
+    return { stufe, ziel, anteil, erreicht, erreichtAm: schonErreicht ? profil.training.erreicht[auftrag.id] : null };
+  }
+
+  /* Was übt die Mission gerade? [{ modul, auftrag|null, f }] – offene Aufträge, sonst (auto) Schwächen */
+  function themen(profil, r) {
+    const t = einstellung(r);
+    const offen = t.auftraege.map(a => ({ modul: a.modul, auftrag: a, f: fortschritt(profil, a) })).filter(x => !x.f.erreicht);
+    if (offen.length || !t.auto || !ZZ.lernstand) return offen;
+    let ids = [];
+    try { ids = ZZ.lernstand.analysieren(profil).trainingVorschlag.slice(0, KONFIG.autoThemen); } catch (e) { ids = []; }
+    return ids.map(id => { const a = { id: 'auto-' + id, modul: id, ziel: zielFuer(profil, id) }; return { modul: id, auftrag: null, f: fortschritt(profil, a) }; });
+  }
+  const missionenAm = (profil, tag) => (profil.training && profil.training.missionen && profil.training.missionen[tag]) || 0;
+
+  window.ZZ = window.ZZ || {};
+  ZZ.training = { KONFIG, STANDARD, einstellung, zielFuer, fortschritt, themen, titel, missionenAm };
+
+  /* ===================== Teil 2: im Spiel ===================== */
+  if (!ZZ.spiel || !ZZ.bei) return;
+  const G = ZZ.spiel, Z = G.zustand;
+  const regel = P => G.spielzeiten && P ? G.spielzeiten.regelFuer(P) : null;      // null = kein Plus
+  function speicherTeil(P) {
+    P.training = P.training && typeof P.training === 'object' ? P.training : {};
+    P.training.erreicht = P.training.erreicht || {}; P.training.missionen = P.training.missionen || {};
+    return P.training;
+  }
+  // Themen-Merker, damit die Auswertung nicht bei jeder Aufgabe neu läuft
+  const merk = { pid: null, zeit: 0, liste: [] };
+  function aktuelleThemen(P, frisch) {
+    const r = regel(P); if (!r) return [];
+    if (frisch || merk.pid !== P.id || Date.now() - merk.zeit > 60000) { merk.pid = P.id; merk.zeit = Date.now(); merk.liste = themen(P, r); }
+    return merk.liste;
+  }
+  const pflichtOffen = P => { const r = regel(P); return !!(r && einstellung(r).pflicht && aktuelleThemen(P).length && !missionenAm(P, tagHeute())); };
+
+  /* Mission starten: Gebiet passend zum ersten Thema (sonst das zuletzt freigeschaltete) */
+  function missionStarten() {
+    const P = Z.P, liste = aktuelleThemen(P, true); if (!liste.length) return;
+    const frei = ZZ.ui && ZZ.ui.freieGebiete ? ZZ.ui.freieGebiete() : [];
+    if (!frei.length) return;
+    const m = modulVon(liste[0].modul);
+    const g = frei.filter(x => m && x.bereiche.indexOf(m.bereich) >= 0).pop() || frei[frei.length - 1];
+    G.starteKampf(g, false, { mission: { ids: liste.map(x => x.modul), auftraege: liste.filter(x => x.auftrag).map(x => x.auftrag.id), erreicht: [] } });
+  }
+
+  /* Missionskarte über dem Tagesauftrag */
+  ZZ.bei('karte', ctx => {
+    const alt = document.getElementById('trainingsmission'); if (alt) alt.remove();
+    const P = ctx.P, liste = P ? aktuelleThemen(P, true) : [];
+    if (!liste.length) return;
+    const heute = missionenAm(P, tagHeute()), pflicht = pflichtOffen(P);
+    const d = G.el('div', 'quest mission');
+    d.id = 'trainingsmission';
+    d.innerHTML = '<div class="quest-text"><b>🎯 Trainingsmission</b><span>' + (pflicht ? 'Heute zuerst die Mission – dann geht es frei weiter!' : heute ? 'Heute geschafft ✓ – gern noch eine!' : 'Werde stärker in:') + '</span>' +
+      '<div class="mission-themen">' + liste.map(x => '<div class="mission-thema"><em>' + G.esc(titel(x.modul)) + '</em><div class="quest-balken"><span style="width:' + Math.round(100 * x.f.anteil) + '%"></span></div></div>').join('') + '</div></div>' +
+      '<button class="knopf gruen" id="mission-los">Mission starten</button>';
+    const q = document.getElementById('quest'); q.parentNode.insertBefore(d, q);
+    d.querySelector('#mission-los').onclick = missionStarten;
+  });
+
+  /* Pflicht: normale Kämpfe erst nach der Mission des Tages */
+  ZZ.bei('kampfVorher', ctx => {
+    if (ctx.abbrechen || (ctx.extra && ctx.extra.mission) || !pflichtOffen(ctx.P)) return;
+    ctx.abbrechen = true;
+    const k = G.overlay('<h2>🎯 Erst die Mission!</h2><p>Heute steht zuerst deine Trainingsmission an. Danach kannst du frei kämpfen.</p><div class="reihe"><button class="knopf gruen" id="m-los">Mission starten</button><button class="knopf hell" id="m-zu">Später</button></div>');
+    k.querySelector('#m-zu').onclick = G.schliesseOverlay;
+    k.querySelector('#m-los').onclick = () => { G.schliesseOverlay(); missionStarten(); };
+  });
+
+  ZZ.bei('kampfStart', ctx => {
+    if (!ctx.kampf.mission) return;
+    ctx.kampf.hp = ctx.kampf.hpMax = KONFIG.missionAufgaben;
+  });
+  ZZ.bei('arena', ctx => {
+    if (!ctx.kampf.mission) return;
+    const m = G.el('div', 'missionsmarke', '🎯 Trainingsmission'); ctx.arena.appendChild(m);
+  });
+
+  /* Aufgabenwahl: in der Mission nur Missionsthemen, sonst optional beimischen */
+  ZZ.bei('modulVorrang', ctx => {
+    const K = Z.kampf;
+    if (K && K.mission) { ctx.ids = K.mission.ids; ctx.anteil = 1; return; }
+    if (!K || K.boss || K.event || !ctx.profil) return;
+    const r = regel(ctx.profil), t = r && einstellung(r);
+    if (!t || !t.beimischen) return;
+    const liste = aktuelleThemen(ctx.profil); if (!liste.length) return;
+    ctx.ids = liste.map(x => x.modul); ctx.anteil = t.beimischen / 100; ctx.hinweis = '🎯 Trainingsaufgabe.';
+  });
+
+  /* Ziel erreicht? Nach jeder Antwort in einem Trainingsthema prüfen */
+  ZZ.bei('antwort', ctx => {
+    const P = ctx.P, a = ctx.aufgabe; if (!P || !a || !a.modul) return;
+    const r = regel(P); if (!r) return;
+    einstellung(r).auftraege.forEach(auf => {
+      if (auf.modul !== a.modul.id) return;
+      const T = speicherTeil(P); if (T.erreicht[auf.id]) return;
+      if (fortschritt(P, auf).erreicht) {
+        T.erreicht[auf.id] = Date.now(); merk.zeit = 0;
+        if (Z.kampf && Z.kampf.mission) Z.kampf.mission.erreicht.push(auf.modul);
+        else if (G.sprechToast) G.sprechToast('🏆 Ziel erreicht: ' + titel(auf.modul) + '!');
+      }
+    });
+  });
+
+  ZZ.bei('sieg', ctx => {
+    const M = ctx.kampf && ctx.kampf.mission; if (!M) return;
+    const T = speicherTeil(ctx.P), tag = tagHeute();
+    T.missionen[tag] = (T.missionen[tag] || 0) + 1;
+    Object.keys(T.missionen).sort().slice(0, -60).forEach(k => { delete T.missionen[k]; });
+    ctx.bonus += KONFIG.bonusMuenzen; merk.zeit = 0;
+    ctx.html.push('<p class="mission-sieg">🎯 Trainingsmission geschafft! +' + KONFIG.bonusMuenzen + ' Münzen</p>');
+    M.erreicht.forEach(id => ctx.html.push('<p class="mission-sieg">🏆 Ziel erreicht: ' + G.esc(titel(id)) + '!</p>'));
+  });
+
+  G.training = { aktuelleThemen, missionStarten, pflichtOffen };
 })();
 
 </script>

@@ -28,12 +28,15 @@
   const TON = G.TON;
 
   /* ===== Kampf ===== */
-  function starteKampf(g, boss) {
+  /* extra = { mission } für Sonderkämpfe (kern/training.js). Vor dem Start dürfen Erweiterungen
+     abbrechen (Andockpunkt 'kampfVorher': Lernzeit vorbei, Pflicht-Mission …). */
+  function starteKampf(g, boss, extra) {
+    if (ZZ.ausloesen('kampfVorher', { P: Z.P, g, boss, extra: extra || null, abbrechen: false }).abbrechen) return;
     const gi = GEBIETE.indexOf(g);
     const artId = boss ? g.boss : ZZ.h.wahl(g.monster);
     const K = B.kampf;
     const hp = boss ? K.hpBoss[gi] : K.hpNormal[gi];
-    Z.kampf = { tierStart: Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null, g, boss, artId, art: MONSTER[artId], hp, hpMax: hp, herzen: K.herzen, herzenMax: K.herzen, wut: false, serie: 0, richtig: 0, falsch: 0, aufgabe: null, letzte: null, sperre: false, eingabe: '' };
+    Z.kampf = { tierStart: Z.P.begleiter && Z.P.haustiere[Z.P.begleiter] ? ZZ.tiere.stufe(Z.P.haustiere[Z.P.begleiter].xp) : null, g, boss, artId, art: MONSTER[artId], hp, hpMax: hp, herzen: K.herzen, herzenMax: K.herzen, wut: false, serie: 0, richtig: 0, falsch: 0, aufgabe: null, letzte: null, sperre: false, eingabe: '', mission: extra && extra.mission || null };
     ZZ.ausloesen('kampfStart', { P: Z.P, kampf: Z.kampf, ui: ZZ.ui });
     if (Z.kampf.event) { Z.kampf.hp = Z.kampf.hpMax = K.hpEvent; }
     const art = Z.kampf.art;
@@ -126,6 +129,7 @@
     Z.kampf.sperre = true;
     const a = Z.kampf.aufgabe, ok = ZZ.pruefe(a, wert);
     const wechsel = ZZ.bewerte(Z.P, a, ok);
+    ZZ.ausloesen('antwort', { P: Z.P, aufgabe: a, richtig: ok, wechsel });   // Lernprotokoll, Training
     quest().geloest++;
     const S = Z.P.statistik, tag = S.tage[heute()] = S.tage[heute()] || { a: 0, r: 0 };
     S.aufgaben++; tag.a++; if (ok) { S.richtig++; tag.r++; }

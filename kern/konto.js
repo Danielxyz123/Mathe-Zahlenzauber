@@ -75,6 +75,7 @@
     const a = await anfrage('/auth/v1/token?grant_type=password', { methode: 'POST', daten: { email, password: passwort } });
     sitzungSetzen(ausAntwort(a)); K.status = 'bereit';
     await abgleichen('anmeldung');
+    if (G.spielzeiten) G.spielzeiten.holen();      // Plus-Spielzeiten des Kontos
   }
   async function registrieren(email, passwort) {
     const a = await anfrage('/auth/v1/signup?redirect_to=' + encodeURIComponent(zurueckAdresse()), { methode: 'POST', daten: { email, password: passwort } });
@@ -389,7 +390,7 @@
     zeigeStatus();
     document.getElementById('el-konto-an').hidden = an;
     document.getElementById('el-konto-neu').hidden = an;
-    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen'].forEach(id => { document.getElementById(id).hidden = !an; });
+    ['el-konto-sync', 'el-konto-ab', 'el-konto-loeschen', 'el-konto-portal'].forEach(id => { document.getElementById(id).hidden = !an; });
     document.getElementById('el-konto-an').onclick = () => anmeldeDialog('anmelden');
     document.getElementById('el-konto-neu').onclick = () => anmeldeDialog('registrieren');
     document.getElementById('el-konto-sync').onclick = () => abgleichen('manuell');
@@ -401,7 +402,7 @@
     };
   }
 
-  G.konto = { aktiv, sitzung, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
+  G.konto = { aktiv, sitzung, zugang, anfrage, anmeldeDialog, elternAbschnitt, abgleichen, statusHtml };
 
   /* Beim Start: Rückkehr aus E-Mail-Link auswerten, sonst abgleichen */
   window.addEventListener('load', async () => {

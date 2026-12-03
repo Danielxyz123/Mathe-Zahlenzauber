@@ -52,3 +52,23 @@
 .konto-wahl .knopf { display: flex; flex-direction: column; gap: 4px; height: auto; padding: 12px; text-align: center; }
 .konto-wahl small { font-weight: 700; font-size: .8rem; opacity: .85; line-height: 1.3; }
 .lesefrei-marke { font-size: .7rem; font-weight: 800; background: #e6f6ff; color: #1f66d1; border-radius: 999px; padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
+
+/* Plus: Sperrbildschirm, wenn die Spielzeit der Eltern vorbei ist */
+.spielpause { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(20, 10, 60, .75); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 25; }
+.spielpause .overlay-karte { background: linear-gradient(180deg, #2b2470, #4a3a9a); color: #fff; }
+.spielpause .overlay-karte h2, .spielpause .overlay-karte p { color: #fff; }
+.spielpause .leise { opacity: .8; font-weight: 600; }
+.pause-mond { font-size: 3.4rem; line-height: 1; margin-bottom: 6px; }
+a.knopf { display: inline-block; text-decoration: none; }
+.toast.spielzeit-hinweis { background: #3b2f7a; font-size: 1.05rem; padding: 14px 22px; border-radius: 20px; z-index: 30; }
+
+/* Plus: Trainingsmission (kern/training.js) */
+.quest.mission { background: linear-gradient(135deg, #fff, #e6f7ff); }
+.quest.mission::before { background: radial-gradient(circle, rgba(91,140,255,.35), transparent 70%); }
+.quest.mission .quest-text span { color: #2a5bb8; }
+.mission-themen { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mission-thema { display: flex; align-items: center; gap: 10px; }
+.mission-thema em { font-style: normal; font-weight: 700; font-size: .9rem; flex: 0 0 45%; }
+.mission-thema .quest-balken { height: 14px; flex: 1 1 auto; }
+.missionsmarke { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #2a5bb8; color: #fff; font-weight: 800; padding: 6px 14px; border-radius: 999px; font-size: .95rem; z-index: 3; }
+.mission-sieg { color: #2a5bb8; }

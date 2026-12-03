@@ -247,6 +247,14 @@ gleich. Text oder Uhrzeiten werden als Auswahl (`typ: 'auswahl'`) gestellt.
 `kampfStart`, `arena`, `richtig`, `sieg` und `karte` (Details in `kern/engine.js`).
 Hilfsfunktionen des Spiels stehen unter `ZZ.ui` bereit (overlay, toast, speichern, karte …).
 
+## Plus, Elternportal und Verwaltung
+
+- **Elternportal** `eltern.html`: Anmeldung mit dem Elternkonto; zeigt pro Kind eine Auswertung (letzte 7 Tage, Stärken, Übungsbedarf), Kinder lassen sich löschen. Mit **Plus**: Wochenplan (ganzer Tag / von–bis / spielfrei), Lernzeit pro Tag (Standard 20 Min.), Ankündigung vor dem Ende (Standard 5 Min. vorher), Höchstzeit in Laden/Tieren/Avatar am Stück (Standard 2 Min., danach nur Rechnen), „Jetzt sperren“, „30 Min. / 1 Std. freigeben“. Das Spiel übernimmt Änderungen innerhalb von etwa 2 Minuten, aber nie mitten in einem Kampf.
+- **Lernstand (Plus)**: Einschätzung zum Lehrplan der Klasse/des Quartals. Gemessen wird die erreichte Schwierigkeitsstufe (nicht die Trefferquote – das Spiel hält sie absichtlich bei etwa 75 %). Abdeckung der fälligen Themen, Bereiche, Entwicklung der letzten 2 Wochen, Empfehlungen, alle Themen im Detail (`kern/lernstand.js`, Schwellen in `GRENZEN`).
+- **Trainingsmission (Plus)**: Eltern klicken bei einer Schwäche „Trainieren lassen“ (oder lassen die Automatik wählen). Das Kind sieht auf der Karte die Trainingsmission: kurzer Kampf nur mit diesen Themen, Extra-Münzen; ist das Ziel erreicht, endet der Auftrag von selbst. Optional: jeden Tag zuerst die Mission, oder 20 % Trainingsaufgaben in normalen Kämpfen (`kern/training.js`, Werte in `KONFIG`).
+- **Verwaltung** `admin.html` (nicht verlinkt): Konten, Aktivität der letzten 30 Tage, Plus freischalten/beenden, Protokoll. Zugriff nur für Konten in der Tabelle `admins`.
+- **Einrichtung:** `supabase/plus.sql` im Supabase SQL Editor ausführen, dann das eigene Konto als Admin eintragen (Befehl steht oben in der Datei).
+
 ## Speicher und Sicherung
 
 Spielstände liegen im `localStorage` des Browsers (Schlüssel `zahlenzauber.v1`), alle
